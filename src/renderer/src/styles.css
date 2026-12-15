@@ -268,7 +268,10 @@ button {
 }
 
 .verse-text {
-  font-family: 'Cairo', system-ui, sans-serif;
+  /* Cairo has none of the Uthmani marks (U+06D6–U+06ED), so a waqf sign came
+     out as an empty box. The Quranic face draws them, and Cairo stays as the
+     fallback for anything outside the Quran's own range. */
+  font-family: 'Amiri Quran', 'Cairo', system-ui, sans-serif;
   font-size: 24px;
   font-weight: 500;
   line-height: 2.05;

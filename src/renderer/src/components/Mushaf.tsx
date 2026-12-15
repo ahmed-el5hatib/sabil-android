@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { arabicError, count, countWords } from '../lib/format'
+import { arabicError, count, countWords, toArabicDigits } from '../lib/format'
 
 interface Sura {
   n: number
@@ -609,7 +609,7 @@ export default function Mushaf({
       <header className="page-head">
         <div>
           <h1 className="display">المصحف</h1>
-          <p className="muted">صفحة {page} من {meta.pageCount} · الصفحات على ترتيب مصحف المدينة، وتقسيم السطور جوه الصفحة من عندنا</p>
+          <p className="muted">صفحة {toArabicDigits(page)} من {toArabicDigits(meta.pageCount)} · الصفحات على ترتيب مصحف المدينة، وتقسيم السطور جوه الصفحة من عندنا</p>
         </div>
         <div className="row">
           <div className="chips">
@@ -738,7 +738,7 @@ export default function Mushaf({
               }}
             >
               <span>{match.text}</span>
-              <span className="muted small">صفحة {match.page}</span>
+              <span className="muted small">صفحة {toArabicDigits(match.page)}</span>
             </button>
           ))}
         </div>
@@ -763,7 +763,7 @@ export default function Mushaf({
         <button type="button" className="ghost-button" onClick={() => go(page - 1)} disabled={page <= 1}>
           الصفحة اللي قبل
         </button>
-        <span className="muted small">{page} / {meta.pageCount}</span>
+        <span className="muted small">{toArabicDigits(page)} / {toArabicDigits(meta.pageCount)}</span>
         <button type="button" className="ghost-button" onClick={() => go(page + 1)} disabled={page >= meta.pageCount}>
           الصفحة اللي بعد
         </button>
