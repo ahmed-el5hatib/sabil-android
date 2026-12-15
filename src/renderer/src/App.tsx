@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import type { AppState, DownloadJob, DuaCategory, Settings, WirdDay } from '../../shared/types'
+import type { AppState, DownloadJob, DuaCategory, PlaybackPosition, Settings, WirdDay } from '../../shared/types'
 import DownloadTray from './components/DownloadTray'
 import Duas from './components/Duas'
 import Home from './components/Home'
+import Player, { type Track } from './components/Player'
+import ShareCard from './components/ShareCard'
 import Lessons from './components/Lessons'
 import Logo from './components/Logo'
 import SettingsPanel from './components/Settings'
@@ -22,19 +24,25 @@ export default function App(): React.JSX.Element {
   const [duas, setDuas] = useState<DuaCategory[]>([])
   const [jobs, setJobs] = useState<DownloadJob[]>([])
   const [tab, setTab] = useState<Tab>((window.sabil.initialTab as Tab | null) ?? 'home')
+  const [track, setTrack] = useState<Track | null>(null)
+  const [queue, setQueue] = useState<Track[]>([])
+  const [recent, setRecent] = useState<PlaybackPosition[]>([])
+  const [sharing, setSharing] = useState(false)
 
   useEffect(() => {
     void (async () => {
-      const [next, day, categories, list] = await Promise.all([
+      const [next, day, categories, list, places] = await Promise.all([
         window.sabil.state(),
         window.sabil.wird(),
         window.sabil.duas(),
-        window.sabil.jobs()
+        window.sabil.jobs(),
+        window.sabil.positions()
       ])
       setState(next)
       setWird(day)
       setDuas(categories)
       setJobs(list)
+      setRecent(places)
     })()
     const offJobs = window.sabil.onJobs(setJobs)
     const offTools = window.sabil.onTools((tools) => setState((prev) => (prev ? { ...prev, tools } : prev)))
@@ -52,6 +60,37 @@ export default function App(): React.JSX.Element {
   const setChannels = useCallback((channels: AppState['channels']) => {
     setState((prev) => (prev ? { ...prev, channels } : prev))
   }, [])
+
+  const play = useCallback((next: Track) => {
+    setTrack(next)
+    setQueue((prev) => [next, ...prev.filter((item) => item.videoId !== next.videoId)].slice(0, 20))
+    window.setTimeout(() => {
+      void window.sabil.positions().then(setRecent)
+    }, 3000)
+  }, [])
+
+  const nextTrack = useCallback(() => {
+    setQueue((prev) => {
+      if (prev.length < 2) {
+        setTrack(null)
+        return prev
+      }
+      setTrack(prev[1])
+      return prev.slice(1)
+    })
+  }, [])
+
+  useEffect(() => {
+    const auto = window.sabil.autoPlay
+    if (!auto) return
+    play({
+      videoId: auto,
+      title: 'درس تجريبي للتأكد من المشغل',
+      channel: 'مصطفى حسني',
+      durationSeconds: 757,
+      kind: 'audio'
+    })
+  }, [play])
 
   if (!state) {
     return (
@@ -91,7 +130,7 @@ export default function App(): React.JSX.Element {
       </aside>
 
       <main className="main">
-        {tab === 'home' && <Home wird={wird} />}
+        {tab === 'home' && <Home wird={wird} recent={recent} onShare={() => setSharing(true)} onPlay={play} />}
         {tab === 'lessons' && (
           <Lessons
             channels={state.channels}
@@ -100,6 +139,7 @@ export default function App(): React.JSX.Element {
             onChannels={setChannels}
             onSettings={patchSettings}
             onOpenSettings={() => setTab('settings')}
+            onPlay={play}
           />
         )}
         {tab === 'duas' && <Duas categories={duas} />}
@@ -112,6 +152,8 @@ export default function App(): React.JSX.Element {
         )}
       </main>
 
+      {track ? <Player track={track} queue={queue} onNext={nextTrack} onClose={() => setTrack(null)} /> : null}
+      {sharing ? <ShareCard onClose={() => setSharing(false)} /> : null}
       <DownloadTray jobs={jobs} />
     </div>
   )

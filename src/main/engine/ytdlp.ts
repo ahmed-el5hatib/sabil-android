@@ -282,6 +282,9 @@ export async function listVideoInfo(url: string, options: ListOptions): Promise<
     '--socket-timeout',
     '20'
   ]
+  // Ask YouTube for Arabic metadata: the channels are Arabic, and without this
+  // the lister hands back English localised titles.
+  args.push('--extractor-args', 'youtube:lang=ar')
   if (options.cookiesFromBrowser) args.push('--cookies-from-browser', options.cookiesFromBrowser)
   args.push(url)
 

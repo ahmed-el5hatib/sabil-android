@@ -1275,3 +1275,280 @@ a {
   line-height: 1.3;
   opacity: 0.72;
 }
+
+/* Thumbnail tile: holds its shape whether or not the picture loads. */
+.thumb {
+  display: block;
+  position: relative;
+  background: rgba(22, 32, 58, 0.08);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ------------------------------------------------- contrast, both themes */
+/* Text that sits on the navy field is fixed cream: it must not follow the
+   theme, or it turns dark on dark. Gold stays legible rather than dimming. */
+:root {
+  --on-navy: #f4ede1;
+  --on-navy-dim: rgba(244, 237, 225, 0.72);
+  --gold-on-navy: #e8c765;
+  --navy-fixed: #14213d;
+  --navy-fixed-deep: #0e1830;
+}
+
+.sidebar,
+.sidebar * {
+  color: var(--on-navy);
+}
+
+.sidebar {
+  background: var(--navy-fixed-deep);
+}
+
+.brand-name {
+  color: var(--on-navy);
+}
+
+.brand-sub,
+.sidebar-foot,
+.nav-item {
+  color: var(--on-navy-dim);
+}
+
+.nav-item:hover {
+  color: var(--on-navy);
+}
+
+.nav-item.active {
+  color: var(--on-navy);
+  background: rgba(232, 199, 101, 0.18);
+  box-shadow: inset -3px 0 0 var(--gold-on-navy);
+}
+
+.verse {
+  background: var(--navy-fixed);
+}
+
+.verse-text,
+.verse .ref {
+  color: var(--on-navy);
+}
+
+.verse .ref {
+  color: var(--on-navy-dim);
+}
+
+/* The logo tile needs a visible edge on the dark field. */
+.brand .logo,
+.brand svg,
+.brand img {
+  box-shadow: 0 0 0 1px rgba(244, 237, 225, 0.35);
+  border-radius: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  .nav-item.active {
+    background: rgba(232, 199, 101, 0.22);
+  }
+
+  .badge {
+    color: #f0d79a;
+    background: rgba(232, 199, 101, 0.2);
+  }
+
+  .ghost-button {
+    border-color: rgba(236, 227, 212, 0.24);
+  }
+
+  .chip.active {
+    background: var(--gold-on-navy);
+    border-color: var(--gold-on-navy);
+    color: #10182b;
+  }
+
+  .primary {
+    background: var(--gold-on-navy);
+    color: #10182b;
+  }
+}
+
+/* ------------------------------------------------------------- the player */
+.player-bar-global {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto;
+  grid-template-areas: 'info controls' 'error error';
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--navy-fixed-deep);
+  color: var(--on-navy);
+  border-top: 1px solid rgba(244, 237, 225, 0.12);
+}
+
+.player-bar-global .player-info {
+  grid-area: info;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.player-cover {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(232, 199, 101, 0.5), rgba(244, 237, 225, 0.15));
+  flex: none;
+}
+
+.player-text {
+  min-width: 0;
+}
+
+.player-title {
+  font-size: var(--fs-ui);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--on-navy);
+}
+
+.player-bar-global .muted {
+  color: var(--on-navy-dim);
+}
+
+.player-controls {
+  grid-area: controls;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.player-seek {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.player-seek input[type='range'] {
+  width: 220px;
+  accent-color: var(--gold-on-navy);
+}
+
+.player-bar-global .icon-button,
+.player-bar-global .play-button {
+  background: transparent;
+  border: 1px solid rgba(244, 237, 225, 0.24);
+  color: var(--on-navy);
+  border-radius: var(--radius-sm);
+  height: 34px;
+  min-width: 38px;
+  padding: 0 8px;
+  font-size: var(--fs-small);
+}
+
+.player-bar-global .play-button {
+  background: var(--gold-on-navy);
+  border-color: var(--gold-on-navy);
+  color: #10182b;
+  min-width: 44px;
+}
+
+.player-rate {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.player-rate select {
+  background: rgba(244, 237, 225, 0.1);
+  border: 1px solid rgba(244, 237, 225, 0.24);
+  color: var(--on-navy);
+  border-radius: var(--radius-sm);
+  height: 34px;
+  padding: 0 6px;
+  font: inherit;
+  font-size: var(--fs-small);
+}
+
+.player-error {
+  grid-area: error;
+  margin: 0;
+  color: #f0b7a8;
+  font-size: var(--fs-small);
+}
+
+.player-queue {
+  color: var(--on-navy-dim);
+}
+
+.player-media {
+  width: 100%;
+  max-height: 40vh;
+  border-radius: var(--radius-sm);
+  background: #000;
+}
+
+.player-bar-global.with-video {
+  grid-template-areas: 'media media' 'info controls' 'error error';
+  grid-template-columns: minmax(180px, 1fr) auto;
+}
+
+.player-bar-global.with-video .player-media {
+  grid-area: media;
+}
+
+/* Share action in the hero card's corner. */
+.verse {
+  position: relative;
+}
+
+.verse-share {
+  position: absolute;
+  inset-block-start: var(--sp-2);
+  inset-inline-start: var(--sp-2);
+  height: 32px;
+  padding: 0 var(--sp-2);
+  border-radius: var(--radius-sm);
+  background: rgba(244, 237, 225, 0.12);
+  border: 1px solid rgba(244, 237, 225, 0.28);
+  color: var(--on-navy);
+  font-size: var(--fs-small);
+}
+
+.verse-share:hover {
+  background: rgba(244, 237, 225, 0.2);
+}
+
+/* Continue listening, on the home screen. */
+.continue {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.continue-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: var(--sp-2) 0;
+  text-align: right;
+  font-size: var(--fs-ui);
+}
+
+.continue-item:first-child {
+  border-top: 0;
+}

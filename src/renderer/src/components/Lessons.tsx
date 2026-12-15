@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import type { Track } from './Player'
 import type { AppState, Channel, ChannelLessons, Settings, ToolState } from '../../../shared/types'
 import { errorDetail } from '../lib/format'
 import { arabicError, humanDuration } from '../lib/format'
@@ -11,9 +12,10 @@ interface Props {
   onChannels: (channels: AppState['channels']) => void
   onSettings: (patch: Partial<Settings>) => Promise<void>
   onOpenSettings: () => void
+  onPlay: (track: Track) => void
 }
 
-export default function Lessons({ channels, settings, tools, onChannels, onSettings, onOpenSettings }: Props): React.JSX.Element {
+export default function Lessons({ channels, settings, tools, onChannels, onSettings, onOpenSettings, onPlay }: Props): React.JSX.Element {
   const [selected, setSelected] = useState<string | null>(null)
   const [lessons, setLessons] = useState<ChannelLessons | null>(null)
   const [loading, setLoading] = useState(false)
@@ -187,58 +189,54 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
                 </div>
               ) : null}
 
-              {playing ? (
-                <div className={`player${audioOnly ? ' audio-only' : ''}`}>
-                  <div className="player-frame">
-                    <iframe
-                      key={playing.videoId}
-                      title={playing.title}
-                      src={`https://www.youtube.com/embed/${playing.videoId}?rel=0&modestbranding=1&playsinline=1`}
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                      allowFullScreen
-                    />
-                    {audioOnly ? <div className="player-mask">صوت بس</div> : null}
-                  </div>
-                  <div className="player-bar">
-                    <span className="player-title">{playing.title}</span>
-                    <label className="toggle">
-                      <input
-                        type="checkbox"
-                        checked={audioOnly}
-                        onChange={(event) => {
-                          setAudioOnly(event.target.checked)
-                          void onSettings({ audioOnly: event.target.checked })
-                        }}
-                      />
-                      صوت بس
-                    </label>
-                  </div>
-                  <p className="muted small">
-                    «صوت بس» بيخلي الفيديو مخفي والصوت شغال. الاختيار ده لسه مفتوح، وممكن تقفله من هنا.
-                  </p>
-                </div>
-              ) : null}
-
               <ul className="lesson-list">
                 {(lessons?.lessons ?? []).map((lesson) => (
                   <li key={lesson.videoId}>
-                    <img
-                      className="thumb"
-                      src={`https://i.ytimg.com/vi/${lesson.videoId}/mqdefault.jpg`}
-                      alt=""
-                      loading="lazy"
-                    />
+                    {/* A missing thumbnail is a quiet blank tile, not a broken image. */}
+                    <span className="thumb">
+                      <img
+                        src={`https://i.ytimg.com/vi/${lesson.videoId}/mqdefault.jpg`}
+                        alt=""
+                        loading="lazy"
+                        onError={(event) => {
+                          event.currentTarget.style.display = 'none'
+                        }}
+                      />
+                    </span>
                     <div className="lesson-text">
                       <button
                         type="button"
                         className="lesson-title"
-                        onClick={() => setPlaying({ videoId: lesson.videoId, title: lesson.title })}
+                        onClick={() =>
+                          onPlay({
+                            videoId: lesson.videoId,
+                            title: lesson.title,
+                            channel: channel.name,
+                            durationSeconds: lesson.durationSeconds,
+                            kind: settings.audioOnly ? 'audio' : 'video'
+                          })
+                        }
                       >
                         {lesson.title}
                       </button>
                       <span className="muted small">{humanDuration(lesson.durationSeconds)}</span>
                     </div>
                     <div className="lesson-actions">
+                      <button
+                        type="button"
+                        className="ghost-button small"
+                        onClick={() =>
+                          onPlay({
+                            videoId: lesson.videoId,
+                            title: lesson.title,
+                            channel: channel.name,
+                            durationSeconds: lesson.durationSeconds,
+                            kind: settings.audioOnly ? 'audio' : 'video'
+                          })
+                        }
+                      >
+                        شغّل
+                      </button>
                       <button
                         type="button"
                         className="ghost-button small"

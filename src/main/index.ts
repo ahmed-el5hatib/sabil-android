@@ -11,6 +11,7 @@ import type {
   DownloadJob,
   DownloadRequest,
   DuaCategory,
+  PlaybackPosition,
   Settings,
   ToolState,
   WirdDay,
@@ -19,8 +20,9 @@ import type {
 import { DownloadQueue } from './engine/queue.js'
 import { describeChannel, fetchChannelLessons } from './engine/lessons.js'
 import { installFfmpeg, installYtDlp, installYtDlpNewest } from './engine/install-tools.js'
+import { resolveStream } from './engine/stream.js'
 import { toolTrust } from './engine/tool-integrity.js'
-import { splitBi } from '../shared/i18n-error.js'
+import { bi, splitBi } from '../shared/i18n-error.js'
 import { normalizeSettings, readJson, writeJson } from './engine/store.js'
 import { resolveFfmpeg, resolveYtDlp } from './engine/ytdlp.js'
 
@@ -34,6 +36,7 @@ const toolsDir = (): string => path.join(userData(), 'bin')
 const settingsFile = (): string => path.join(userData(), 'settings.json')
 const channelsFile = (): string => path.join(userData(), 'channels.json')
 const lessonsCacheFile = (): string => path.join(userData(), 'lessons-cache.json')
+const positionsFile = (): string => path.join(userData(), 'playback.json')
 const bundledDir = (): string | null => (app.isPackaged ? path.join(process.resourcesPath, 'bin') : null)
 
 /** A folder the app owns, with a name that makes sense on every platform. */
@@ -263,6 +266,42 @@ function registerIpc(): void {
     window?.webContents.send('sabil:tools', await toolState())
     return next
   })
+  // Where each lesson stopped, newest first. Kept on the device only.
+  ipcMain.handle('sabil:positions', () => {
+    const list = readJson<PlaybackPosition[]>(positionsFile(), [])
+    return list.filter((item) => item && item.videoId && item.seconds > 3).sort((a, b) => b.at - a.at)
+  })
+
+  ipcMain.handle('sabil:position-set', (_event, position: PlaybackPosition) => {
+    const list = readJson<PlaybackPosition[]>(positionsFile(), []).filter((item) => item.videoId !== position.videoId)
+    list.unshift(position)
+    writeJson(positionsFile(), list.slice(0, 60))
+    return { ok: true }
+  })
+
+  ipcMain.handle('sabil:position-clear', (_event, videoId: string) => {
+    const list = readJson<PlaybackPosition[]>(positionsFile(), []).filter((item) => item.videoId !== videoId)
+    writeJson(positionsFile(), list)
+    return { ok: true }
+  })
+
+  /** The address our own player loads: a downloaded file if there is one. */
+  ipcMain.handle('sabil:stream', async (_event, input: { videoId: string; kind: 'audio' | 'video' }) => {
+    const current = settings()
+    const tool = await resolveYtDlp({ configuredPath: current.ytdlpPath, toolsDir: toolsDir(), bundledDir: bundledDir() })
+    if (!tool) throw new Error(bi('مش قادرين نشغّل حاجة دلوقتي. جرّب تاني بعد شوية.', 'engine missing'))
+    const done = queue
+      .list()
+      .find((job) => job.status === 'done' && job.filePath && job.url.includes(input.videoId))
+    return resolveStream({
+      tool,
+      url: `https://www.youtube.com/watch?v=${input.videoId}`,
+      kind: input.kind,
+      localPath: done?.filePath ?? null,
+      cookiesFromBrowser: current.cookiesFromBrowser
+    })
+  })
+
   ipcMain.handle('sabil:choose-binary', async (_event, which: 'ytdlp' | 'ffmpeg') => {
     const exe = process.platform === 'win32' ? '.exe' : ''
     const result = await dialog.showOpenDialog(window!, {

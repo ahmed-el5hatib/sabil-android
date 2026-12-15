@@ -7,7 +7,9 @@ import type {
   DownloadRequest,
   DuaCategory,
   SaveResult,
+  PlaybackPosition,
   Settings,
+  StreamSource,
   ToolProgress,
   ToolState,
   WirdDay
@@ -16,6 +18,8 @@ import type {
 const api = {
   /** SABIL_TAB=lessons opens the window on that tab, for screenshots and demos. */
   initialTab: process.env['SABIL_TAB'] ?? null,
+  /** SABIL_PLAY=<videoId> opens the player on that lesson, for screenshots. */
+  autoPlay: process.env['SABIL_PLAY'] ?? null,
   state: (): Promise<AppState> => ipcRenderer.invoke('sabil:state'),
   wird: (): Promise<WirdDay> => ipcRenderer.invoke('sabil:wird'),
   duas: (): Promise<DuaCategory[]> => ipcRenderer.invoke('sabil:duas'),
@@ -37,6 +41,11 @@ const api = {
   chooseBinary: (which: 'ytdlp' | 'ffmpeg'): Promise<ToolState | null> =>
     ipcRenderer.invoke('sabil:choose-binary', which),
   tools: (): Promise<ToolState> => ipcRenderer.invoke('sabil:tools'),
+  stream: (input: { videoId: string; kind: 'audio' | 'video' }): Promise<StreamSource> =>
+    ipcRenderer.invoke('sabil:stream', input),
+  positions: (): Promise<PlaybackPosition[]> => ipcRenderer.invoke('sabil:positions'),
+  savePosition: (position: PlaybackPosition) => ipcRenderer.invoke('sabil:position-set', position),
+  clearPosition: (videoId: string) => ipcRenderer.invoke('sabil:position-clear', videoId),
   installTool: (which: 'ytdlp' | 'ytdlp-newest' | 'ffmpeg'): Promise<ToolState> => ipcRenderer.invoke('sabil:install-tool', which),
   saveImage: (dataUrl: string, suggestedName: string): Promise<SaveResult> =>
     ipcRenderer.invoke('sabil:save-image', dataUrl, suggestedName),

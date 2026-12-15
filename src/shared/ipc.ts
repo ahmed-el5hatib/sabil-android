@@ -7,8 +7,10 @@ export type {
   DuaCategory,
   JobStatus,
   Lesson,
+  PlaybackPosition,
   Quality,
   Settings,
+  StreamSource,
   ToolState,
   WirdDay,
   WirdItem

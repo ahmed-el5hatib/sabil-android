@@ -108,3 +108,19 @@ export interface AppState {
   version: string
   platform: NodeJS.Platform
 }
+
+/** Where a lesson stopped, so it can carry on from the same place next time. */
+export interface PlaybackPosition {
+  videoId: string
+  title: string
+  channel: string | null
+  seconds: number
+  durationSeconds: number | null
+  at: number
+}
+
+export interface StreamSource {
+  url: string
+  local: boolean
+  kind: 'audio' | 'video'
+}
