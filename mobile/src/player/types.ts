@@ -7,4 +7,6 @@ export interface Track {
   url?: string
   /** The YouTube playlist, for kind 'video'. */
   playlistId?: string
+  /** One YouTube video, for kind 'video': a single lesson rather than a series. */
+  videoId?: string
 }

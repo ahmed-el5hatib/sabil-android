@@ -177,6 +177,34 @@ export default function App(): React.JSX.Element {
     return () => window.removeEventListener('sabil:playlist', onPlaylist)
   }, [play])
 
+  // One lesson is one video: it opens in our player with the lesson's own name,
+  // because a link handed to another app is a lesson that never starts.
+  useEffect(() => {
+    const onVideo = (event: Event): void => {
+      const detail = (event as CustomEvent<{ videoId: string | null; playlistId: string | null; title: string }>)
+        .detail
+      const series = detail.playlistId
+        ? (seriesData.series as Array<{ playlistId: string; title: string; author: string }>).find(
+            (entry) => entry.playlistId === detail.playlistId
+          )
+        : undefined
+      play(
+        [
+          {
+            kind: 'video',
+            title: detail.title || series?.title || 'درس',
+            subtitle: series?.author ?? 'يوتيوب',
+            videoId: detail.videoId ?? undefined,
+            playlistId: detail.playlistId ?? undefined
+          }
+        ],
+        0
+      )
+    }
+    window.addEventListener('sabil:video', onVideo)
+    return () => window.removeEventListener('sabil:video', onVideo)
+  }, [play])
+
   // ?play=<n> opens the player on a reciter's first sura, so a capture run can
   // photograph the player the way it really looks.
   useEffect(() => {

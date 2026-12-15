@@ -45,9 +45,20 @@ export default function Player({ queue, index, onIndex, onClose }: Props): React
   const [unavailable, setUnavailable] = useState(false)
   const sent = useRef<string>('')
   const native = window.SabilNative
+  const track = queue[index]
+  /** A lesson is a YouTube video: it draws here, and the audio service stays out of it. */
+  const isVideo = track?.kind === 'video'
+  const embed = isVideo
+    ? track?.videoId
+      ? `https://www.youtube-nocookie.com/embed/${track.videoId}?playsinline=1&rel=0&modestbranding=1&autoplay=1`
+      : track?.playlistId
+        ? `https://www.youtube-nocookie.com/embed/videoseries?list=${track.playlistId}&playsinline=1&rel=0&autoplay=1`
+        : null
+    : null
 
   /** One command carries the whole queue; the service walks it from there. */
   useEffect(() => {
+    if (isVideo) return
     if (!native?.playQueue) {
       setUnavailable(true)
       return
@@ -56,10 +67,10 @@ export default function Player({ queue, index, onIndex, onClose }: Props): React
     if (sent.current === key) return
     sent.current = key
     native.playQueue(JSON.stringify(queue), index)
-  }, [native, queue, index])
+  }, [native, queue, index, isVideo])
 
   useEffect(() => {
-    if (!native?.playerState) return
+    if (isVideo || !native?.playerState) return
     const tick = (): void => {
       const raw = native.playerState?.()
       if (!raw) return
@@ -75,7 +86,7 @@ export default function Player({ queue, index, onIndex, onClose }: Props): React
     tick()
     const timer = window.setInterval(tick, 600)
     return () => window.clearInterval(timer)
-  }, [native, index, onIndex])
+  }, [native, index, onIndex, isVideo])
 
   const toggle = useCallback(() => native?.playerToggle?.(), [native])
   const seek = useCallback((ms: number) => native?.playerSeek?.(ms), [native])
@@ -91,8 +102,8 @@ export default function Player({ queue, index, onIndex, onClose }: Props): React
   const playing = state?.playing ?? false
   const position = state?.position ?? 0
   const duration = state?.duration ?? 0
-  const title = state?.title || queue[index]?.title || ''
-  const subtitle = state?.subtitle || queue[index]?.subtitle || ''
+  const title = (isVideo ? track?.title : state?.title) || queue[index]?.title || ''
+  const subtitle = (isVideo ? track?.subtitle : state?.subtitle) || queue[index]?.subtitle || ''
 
   return (
     <div className="m-player" role="dialog" aria-label="المشغل">
@@ -106,6 +117,20 @@ export default function Player({ queue, index, onIndex, onClose }: Props): React
         </div>
       </div>
 
+      {isVideo ? (
+        embed ? (
+          <iframe
+            className="m-video"
+            src={embed}
+            title={title}
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowFullScreen
+          />
+        ) : (
+          <p className="m-player-note">الدرس ده مش متاح للتشغيل هنا.</p>
+        )
+      ) : (
+        <>
       <input
         className="m-seek"
         type="range"
@@ -150,6 +175,8 @@ export default function Player({ queue, index, onIndex, onClose }: Props): React
           </button>
         ))}
       </div>
+        </>
+      )}
 
       {unavailable ? (
         <p className="m-player-note">التشغيل بيشتغل على الموبايل. الشاشة دي معاينة في المتصفح.</p>

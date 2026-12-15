@@ -15,7 +15,7 @@ import channelsContent from '../../src/shared/content/channels.json'
 import duasContent from '../../src/shared/content/duas.json'
 import seriesContent from '../../src/shared/content/series.json'
 import wirdContent from '../../src/shared/content/wird.json'
-import { openExternal, readJson, writeJson } from './storage'
+import { openExternal, readJson, watchClicks, writeJson } from './storage'
 import pkg from '../package.json'
 
 /** One version, read from the project itself so it cannot drift from the APK. */
@@ -160,4 +160,6 @@ export function checkForUpdate(): void {
 
 export function installSabilApi(): void {
   window.sabil = api
+  // The row he taps tells the player what the lesson is called.
+  watchClicks()
 }

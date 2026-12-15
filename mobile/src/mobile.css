@@ -607,3 +607,14 @@ body {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* A lesson draws inside the player: 16:9, black behind it, nothing else. */
+.m-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin: 14px 0 8px;
+  border: 0;
+  border-radius: 14px;
+  background: #000;
+}
