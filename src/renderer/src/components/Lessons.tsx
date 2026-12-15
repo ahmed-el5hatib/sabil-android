@@ -348,12 +348,14 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
                         <button type="button" className="lesson-title" onClick={() => play(row.lesson, row.title)}>
                           {row.title}
                         </button>
-                        <span className="muted small">{humanDuration(row.lesson.durationSeconds)}</span>
+                        <span className="lesson-meta">
+                          <span className="muted small">{humanDuration(row.lesson.durationSeconds)}</span>
+                          {progressOf(row.lesson.videoId) ? (
+                            <span className="progress-label">{progressOf(row.lesson.videoId)}</span>
+                          ) : null}
+                        </span>
                       </div>
                       <div className="lesson-actions">
-                        {progressOf(row.lesson.videoId) ? (
-                          <span className="muted small progress-label">{progressOf(row.lesson.videoId)}</span>
-                        ) : null}
                         <button type="button" className="primary small" onClick={() => play(row.lesson, row.title)}>
                           شغّل
                         </button>

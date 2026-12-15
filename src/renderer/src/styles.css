@@ -1979,3 +1979,14 @@ a {
 .update-line:hover {
   border-color: var(--bronze);
 }
+
+/* Duration and how far he got belong to the lesson, not to the row's controls. */
+.lesson-meta {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+}
+.progress-label {
+  color: var(--bronze);
+  font-size: 12px;
+}
