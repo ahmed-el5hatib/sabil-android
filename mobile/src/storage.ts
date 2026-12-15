@@ -131,3 +131,98 @@ export function openExternal(url: string): void {
   }
   window.open(url, '_blank', 'noopener')
 }
+
+/* ---- what he keeps: his playlists, his favourites, where he stopped ---- */
+
+export interface SavedTrack {
+  kind: 'audio' | 'video'
+  title: string
+  subtitle: string
+  url?: string
+  playlistId?: string
+  videoId?: string
+}
+
+export interface Playlist {
+  id: string
+  name: string
+  tracks: SavedTrack[]
+  at: number
+}
+
+const PLAYLISTS_KEY = 'sabil.playlists'
+const FAVORITES_KEY = 'sabil.favorites'
+const RECENT_KEY = 'sabil.recent'
+const RECENT_MAX = 20
+
+const same = (a: SavedTrack, b: SavedTrack): boolean =>
+  (a.url ?? '') === (b.url ?? '') && (a.videoId ?? '') === (b.videoId ?? '') && a.title === b.title
+
+export function playlists(): Playlist[] {
+  return readJson<Playlist[]>(PLAYLISTS_KEY, [])
+}
+
+export function savePlaylists(list: Playlist[]): void {
+  writeJson(PLAYLISTS_KEY, list)
+}
+
+export function createPlaylist(name: string): Playlist {
+  const list = playlists()
+  const created: Playlist = { id: `pl-${Date.now()}`, name: name.trim() || 'قائمة', tracks: [], at: Date.now() }
+  savePlaylists([created, ...list])
+  return created
+}
+
+export function deletePlaylist(id: string): void {
+  savePlaylists(playlists().filter((entry) => entry.id !== id))
+}
+
+export function addToPlaylist(id: string, track: SavedTrack): void {
+  savePlaylists(
+    playlists().map((entry) =>
+      entry.id === id && !entry.tracks.some((known) => same(known, track))
+        ? { ...entry, tracks: [...entry.tracks, track], at: Date.now() }
+        : entry
+    )
+  )
+}
+
+export function removeFromPlaylist(id: string, track: SavedTrack): void {
+  savePlaylists(
+    playlists().map((entry) =>
+      entry.id === id ? { ...entry, tracks: entry.tracks.filter((known) => !same(known, track)) } : entry
+    )
+  )
+}
+
+export function favorites(): SavedTrack[] {
+  return readJson<SavedTrack[]>(FAVORITES_KEY, [])
+}
+
+export function isFavorite(track: SavedTrack): boolean {
+  return favorites().some((known) => same(known, track))
+}
+
+/** Returns the state after the tap, so the button can say what it did. */
+export function toggleFavorite(track: SavedTrack): boolean {
+  const list = favorites()
+  const kept = list.filter((known) => !same(known, track))
+  const added = kept.length === list.length
+  writeJson(FAVORITES_KEY, added ? [track, ...kept] : kept)
+  return added
+}
+
+export interface RecentEntry {
+  track: SavedTrack
+  at: number
+}
+
+export function recent(): RecentEntry[] {
+  return readJson<RecentEntry[]>(RECENT_KEY, [])
+}
+
+/** Where he stopped: the last thing he played, so «كمّل اللي بدأته» means it. */
+export function remember(track: SavedTrack): void {
+  const list = recent().filter((entry) => !same(entry.track, track))
+  writeJson(RECENT_KEY, [{ track, at: Date.now() }, ...list].slice(0, RECENT_MAX))
+}

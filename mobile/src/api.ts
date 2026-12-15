@@ -18,6 +18,7 @@ import wirdContent from '../../src/shared/content/wird.json'
 import { openExternal, readJson, watchClicks, writeJson } from './storage'
 import { thumbnailFor } from './thumbs'
 import pkg from '../package.json'
+import { RECITERS } from './player/queue'
 
 /** One version, read from the project itself so it cannot drift from the APK. */
 export const APP_VERSION: string = pkg.version
@@ -117,9 +118,52 @@ const api = {
 
   openExternal: async (url: string): Promise<void> => openExternal(url),
 
-  /* ---- not on the phone yet: the desktop shell owns these today ---- */
+  /* ---- what the phone can answer from its own bundle ---- */
+  reciters: async () => ({ reciters: RECITERS }),
+
+  /* ---- not on the phone yet: the desktop shell owns these today ----
+   * Every one of them answers instead of throwing: a shared screen that asks for
+   * something the phone cannot do should read as empty, not break the screen. */
   jobs: async () => [],
   positions: async () => [],
+  lessons: async () => ({ lessons: [], engine: false }),
+  lessonsIndex: async () => ({ channels: [], engine: false }),
+  seriesLessons: async () => ({ lessons: [], engine: false }),
+  mushafMeta: async () => ({ pages: 0, available: false }),
+  mushafPage: async () => ({ page: 0, lines: [], available: false }),
+  mushafOpen: async () => ({ available: false }),
+  mushafSearch: async () => ({ results: [], available: false }),
+  mushafBookmark: async () => ({ ok: false }),
+  suraPages: async () => ({ pages: [], available: false }),
+  playlists: async () => [],
+  playlistCreate: async () => ({ playlists: [] }),
+  playlistAdd: async () => ({ playlists: [] }),
+  playlistDelete: async () => ({ playlists: [] }),
+  playlistRename: async () => ({ playlists: [] }),
+  playlistImport: async () => ({ playlists: [] }),
+  playlistCode: async () => ({ code: '' }),
+  khatmas: async () => [],
+  khatmaCreate: async () => ({ khatmas: [] }),
+  khatmaApply: async () => ({ khatmas: [] }),
+  khatmaPage: async () => ({ available: false }),
+  khatmaCode: async () => ({ code: '' }),
+  startDownload: async () => ({ ok: false, message: 'النزول مش على الموبايل لسه' }),
+  stopDownload: async () => ({ ok: false }),
+  retryDownload: async () => ({ ok: false }),
+  removeDownload: async () => ({ ok: false }),
+  reciteDownload: async () => ({ ok: false, message: 'النزول مش على الموبايل لسه' }),
+  recitePlan: async () => ({ plan: [] }),
+  stream: async () => ({ url: null }),
+  savePosition: async () => ({ ok: false }),
+  saveImage: async () => ({ ok: false }),
+  reveal: async () => ({ ok: false }),
+  openFile: async () => ({ ok: false }),
+  chooseFolder: async () => ({ path: null }),
+  addChannel: async () => ({ channels: [] }),
+  removeChannel: async () => ({ channels: [] }),
+  installTool: async () => ({ ok: false, message: 'مش على الموبايل' }),
+  installUpdate: async () => ({ ok: false }),
+  reportDump: async () => ({ ok: false }),
   onJobs: noop,
   onTools: noop,
   onUpdate: noop,

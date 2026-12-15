@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toArabicDigits } from '../../../src/renderer/src/lib/format'
+import { addToPlaylist, createPlaylist, isFavorite, playlists, remember, toggleFavorite } from '../storage'
 import type { Track } from './types'
 
 interface Props {
@@ -43,6 +44,9 @@ export default function Player({ queue, index, onIndex, onClose }: Props): React
   const [state, setState] = useState<State | null>(null)
   const [speed, setSpeed] = useState(1)
   const [unavailable, setUnavailable] = useState(false)
+  const [favourite, setFavourite] = useState(false)
+  const [lists, setLists] = useState<Array<{ id: string; name: string }>>([])
+  const [added, setAdded] = useState('')
   const sent = useRef<string>('')
   const native = window.SabilNative
   const track = queue[index]
@@ -88,6 +92,21 @@ export default function Player({ queue, index, onIndex, onClose }: Props): React
     return () => window.clearInterval(timer)
   }, [native, index, onIndex, isVideo])
 
+  // Whatever starts playing is what «كمّل اللي بدأته» remembers.
+  useEffect(() => {
+    if (!track) return
+    remember({
+      kind: track.kind,
+      title: track.title,
+      subtitle: track.subtitle,
+      url: track.url,
+      playlistId: track.playlistId,
+      videoId: track.videoId
+    })
+    setFavourite(isFavorite(track))
+    setLists(playlists().map((entry) => ({ id: entry.id, name: entry.name })))
+  }, [track])
+
   const toggle = useCallback(() => native?.playerToggle?.(), [native])
   const seek = useCallback((ms: number) => native?.playerSeek?.(ms), [native])
   const changeSpeed = useCallback(
@@ -115,7 +134,65 @@ export default function Player({ queue, index, onIndex, onClose }: Props): React
           <div className="m-player-title">{title}</div>
           <div className="m-player-sub">{subtitle}</div>
         </div>
+        <button
+          type="button"
+          className={`m-heart${favourite ? ' on' : ''}`}
+          aria-label={favourite ? 'شيل من المفضلة' : 'ضيف للمفضلة'}
+          onClick={() => {
+            if (!track) return
+            const now = toggleFavorite({
+              kind: track.kind,
+              title: track.title,
+              subtitle: track.subtitle,
+              url: track.url,
+              playlistId: track.playlistId,
+              videoId: track.videoId
+            })
+            setFavourite(now)
+            setAdded(now ? 'بقى في المفضلة' : 'اتشال من المفضلة')
+          }}
+        >
+          {favourite ? '♥' : '♡'}
+        </button>
       </div>
+
+      {track ? (
+        <div className="m-addrow">
+          <select
+            className="m-addselect"
+            value=""
+            aria-label="ضيف لقائمة"
+            onChange={(event) => {
+              if (!track) return
+              let id = event.target.value
+              if (id === '__new') {
+                const created = createPlaylist(track.title)
+                id = created.id
+              }
+              if (!id) return
+              addToPlaylist(id, {
+                kind: track.kind,
+                title: track.title,
+                subtitle: track.subtitle,
+                url: track.url,
+                playlistId: track.playlistId,
+                videoId: track.videoId
+              })
+              setLists(playlists().map((entry) => ({ id: entry.id, name: entry.name })))
+              setAdded('اتضاف للقائمة')
+            }}
+          >
+            <option value="">ضيف لقائمة…</option>
+            {lists.map((entry) => (
+              <option key={entry.id} value={entry.id}>
+                {entry.name}
+              </option>
+            ))}
+            <option value="__new">قائمة جديدة باسم الدرس</option>
+          </select>
+          {added ? <span className="m-addnote">{added}</span> : null}
+        </div>
+      ) : null}
 
       {isVideo ? (
         embed ? (

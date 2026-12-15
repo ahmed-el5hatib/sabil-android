@@ -6,6 +6,7 @@ import Landing from '../../src/renderer/src/components/Landing'
 import Logo from '../../src/renderer/src/components/Logo'
 import seriesData from '../../src/shared/content/series.json'
 import About from './screens/About'
+import Playlists from './screens/Playlists'
 import Recitations from './screens/Recitations'
 import Player from './player/Player'
 import { RECITERS, suraQueue } from './player/queue'
@@ -37,7 +38,7 @@ const SECTIONS: Section[] = [
   { id: 'lessons', label: 'دروس', ready: false },
   { id: 'recitations', label: 'تلاوات', ready: true },
   { id: 'wird', label: 'وردي', ready: true },
-  { id: 'playlists', label: 'قوائمي', ready: false },
+  { id: 'playlists', label: 'قوائمي', ready: true },
   { id: 'khatma', label: 'ختمة', ready: false },
   { id: 'duas', label: 'دعاء', ready: true },
   { id: 'settings', label: 'الإعدادات', ready: false },
@@ -220,6 +221,7 @@ export default function App(): React.JSX.Element {
   const screen = useMemo(() => {
     if (tab === 'about') return <About version={state?.version ?? ''} />
     if (tab === 'recitations') return <Recitations onPlay={play} />
+    if (tab === 'playlists') return <Playlists onPlay={play} />
     if (tab === 'duas') return <Duas categories={duas} />
     if (tab === 'wird') {
       return <Home wird={wird} recent={[]} onShare={() => void share()} onPlay={() => undefined} />
