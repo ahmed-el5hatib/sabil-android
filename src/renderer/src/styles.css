@@ -1838,24 +1838,16 @@ a {
   min-height: 0;
 }
 
-/* Rosette around the ayah number, the way a mushaf sets it. */
+/* The rosette is the font's own end-of-ayah sign (U+06DD): Amiri Quran draws
+   the ornament and sets the number inside it, so nothing is nudged by hand. */
 .mushaf-marker {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.35em;
-  height: 1.35em;
-  margin: 0 0.18em;
-  padding: 0 0.12em;
-  border: 1px solid var(--bronze);
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, var(--gold-soft), transparent 70%);
-  font-family: 'Cairo', sans-serif;
-  font-size: 0.5em;
+  font-family: 'Amiri Quran', serif;
+  font-size: 0.62em;
   line-height: 1;
   color: var(--bronze);
+  padding: 0 0.06em;
   vertical-align: middle;
-  text-align: center;
+  white-space: nowrap;
 }
 
 .mushaf-sura {
