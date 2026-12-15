@@ -1,11 +1,56 @@
 {
-  "note": "قايمة القنوات من بحث اتعمل على يوتيوب في 15 ديسمبر 2026. كل قناة متحقق منها إنها بتاعة الشيخ نفسه أو مؤسسته، ما عدا اللي مكتوب في ملاحظتها إنها لسه بتتأكد.",
+  "note": "ترتيب القنوات مقصود: التفسير أولاً، وبعده الدروس العامة، ومصطفى حسني في الآخر. القنوات اللي لسه بتتأكد مكتوب عليها كده ومفيش محتوى بيتعرض باسمها.",
   "channels": [
     {
-      "id": "mostafa-hosny",
-      "name": "مصطفى حسني",
-      "url": "https://www.youtube.com/@MustafaHosny/videos",
-      "channelId": "UCwttCEi9Fq1DgTd5Anil6rQ",
+      "id": "sharawy",
+      "name": "الشيخ محمد متولي الشعراوي",
+      "url": "https://www.youtube.com/@alsharawiofficial/videos",
+      "channelId": "UCijSEIUA72pyzSNOf_lx5ng",
+      "verified": false,
+      "note": "ملكية القناة لسه بتتأكد: مفيش ربط رسمي بصفحة العيلة. اللي فيها مادة قديمة بتنزل، مش دروس جديدة",
+      "addedAt": 1765830000000
+    },
+    {
+      "id": "huwayni",
+      "name": "الشيخ أبو إسحاق الحويني",
+      "url": "https://www.youtube.com/@alhuwayni/videos",
+      "channelId": "UC43bHWI3eZwfxOONWdQBi-w",
+      "verified": true,
+      "note": "قناة مؤسسته. اللي بينزل أرشيف قديم بيتنشر، مش دروس جديدة",
+      "addedAt": 1765830000000
+    },
+    {
+      "id": "nabulsy",
+      "name": "موسوعة النابلسي للعلوم الإسلامية",
+      "url": "https://www.youtube.com/@nabulsiencyclopedia/videos",
+      "channelId": "UC7naRnmAOTwDPu738W2SljQ",
+      "verified": true,
+      "note": "القناة الرسمية للموسوعة. في قنوات معجبين أكبر منها بالاسم، مش هي اللي بتتعرض هنا",
+      "addedAt": 1765830000000
+    },
+    {
+      "id": "amgad-samir-science",
+      "name": "أمجد سمير | القناة العلمية",
+      "url": "https://www.youtube.com/channel/UCoFflcHXUS78RlNMQJDbNGw/videos",
+      "channelId": "UCoFflcHXUS78RlNMQJDbNGw",
+      "verified": true,
+      "note": "قناته التانية الرسمية، شرح كتب وسلاسل طويلة",
+      "addedAt": 1765830000000
+    },
+    {
+      "id": "amgad-samir",
+      "name": "أمجد سمير",
+      "url": "https://www.youtube.com/@amgad_samir/videos",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "verified": true,
+      "note": null,
+      "addedAt": 1765830000000
+    },
+    {
+      "id": "ahmed-elaraby",
+      "name": "د. أحمد العربي",
+      "url": "https://www.youtube.com/@Drahmedelarabyofficial/videos",
+      "channelId": "UCF3kYy_SVFZVj5-YbFriKpQ",
       "verified": true,
       "note": null,
       "addedAt": 1765830000000
@@ -29,15 +74,6 @@
       "addedAt": 1765830000000
     },
     {
-      "id": "mohamed-hassan",
-      "name": "الشيخ د. محمد حسان",
-      "url": "https://www.youtube.com/channel/UCr4Kz8-cozLWzGYa1WICePw/videos",
-      "channelId": "UCr4Kz8-cozLWzGYa1WICePw",
-      "verified": true,
-      "note": null,
-      "addedAt": 1765830000000
-    },
-    {
       "id": "samir-mostafa",
       "name": "الشيخ سمير مصطفى",
       "url": "https://www.youtube.com/@samirmoustafa/videos",
@@ -47,57 +83,21 @@
       "addedAt": 1765830000000
     },
     {
-      "id": "amgad-samir",
-      "name": "أمجد سمير",
-      "url": "https://www.youtube.com/@amgad_samir/videos",
-      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "id": "mohamed-hassan",
+      "name": "الشيخ د. محمد حسان",
+      "url": "https://www.youtube.com/channel/UCr4Kz8-cozLWzGYa1WICePw/videos",
+      "channelId": "UCr4Kz8-cozLWzGYa1WICePw",
       "verified": true,
       "note": null,
       "addedAt": 1765830000000
     },
     {
-      "id": "amgad-samir-science",
-      "name": "أمجد سمير | القناة العلمية",
-      "url": "https://www.youtube.com/channel/UCoFflcHXUS78RlNMQJDbNGw/videos",
-      "channelId": "UCoFflcHXUS78RlNMQJDbNGw",
-      "verified": true,
-      "note": "قناته التانية الرسمية، شرح كتب وسلاسل طويلة",
-      "addedAt": 1765830000000
-    },
-    {
-      "id": "ahmed-elaraby",
-      "name": "د. أحمد العربي",
-      "url": "https://www.youtube.com/@Drahmedelarabyofficial/videos",
-      "channelId": "UCF3kYy_SVFZVj5-YbFriKpQ",
+      "id": "mostafa-hosny",
+      "name": "مصطفى حسني",
+      "url": "https://www.youtube.com/@MustafaHosny/videos",
+      "channelId": "UCwttCEi9Fq1DgTd5Anil6rQ",
       "verified": true,
       "note": null,
-      "addedAt": 1765830000000
-    },
-    {
-      "id": "nabulsy",
-      "name": "موسوعة النابلسي للعلوم الإسلامية",
-      "url": "https://www.youtube.com/@nabulsiencyclopedia/videos",
-      "channelId": "UC7naRnmAOTwDPu738W2SljQ",
-      "verified": true,
-      "note": "القناة الرسمية للموسوعة. في قنوات معجبين أكبر منها بالاسم، مش هي اللي بتتعرض هنا",
-      "addedAt": 1765830000000
-    },
-    {
-      "id": "sharawy",
-      "name": "الشيخ محمد متولي الشعراوي",
-      "url": "https://www.youtube.com/@alsharawiofficial/videos",
-      "channelId": "UCijSEIUA72pyzSNOf_lx5ng",
-      "verified": false,
-      "note": "ملكية القناة لسه بتتأكد: مفيش ربط رسمي بصفحة العيلة. اللي فيها مادة قديمة بتنزل، مش دروس جديدة",
-      "addedAt": 1765830000000
-    },
-    {
-      "id": "huwayni",
-      "name": "الشيخ أبو إسحاق الحويني",
-      "url": "https://www.youtube.com/@alhuwayni/videos",
-      "channelId": "UC43bHWI3eZwfxOONWdQBi-w",
-      "verified": true,
-      "note": "قناة مؤسسته. اللي بينزل أرشيف قديم بيتنشر، مش دروس جديدة",
       "addedAt": 1765830000000
     }
   ]
