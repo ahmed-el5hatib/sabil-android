@@ -57,12 +57,13 @@
     },
     {
       "id": "UCKtLDrh3IgxwcZtxiTvOQAA",
-      "name": "Dr. Ayman Swaid",
+      "name": "أ.د أيمن سويد",
       "category": "تجويد",
       "url": "https://www.youtube.com/channel/UCKtLDrh3IgxwcZtxiTvOQAA/videos",
       "channelId": "UCKtLDrh3IgxwcZtxiTvOQAA",
       "verified": true,
-      "note": null
+      "note": null,
+      "sourceName": "Dr. Ayman Swaid"
     },
     {
       "id": "UCszBO4J7l4d0YtmVuod3hLA",
@@ -75,21 +76,23 @@
     },
     {
       "id": "UCzUq5H8yLQSVZs2FROXpnhw",
-      "name": "Global Committee for Quranic Reflection",
+      "name": "اللجنة العالمية للتدبر القرآني",
       "category": "تدبر",
       "url": "https://www.youtube.com/channel/UCzUq5H8yLQSVZs2FROXpnhw/videos",
       "channelId": "UCzUq5H8yLQSVZs2FROXpnhw",
       "verified": true,
-      "note": null
+      "note": null,
+      "sourceName": "Global Committee for Quranic Reflection"
     },
     {
       "id": "UCCFclvIzI-oqdzQcJ-OOhEg",
-      "name": "Dr. Ragheb El Sergany",
+      "name": "د. راغب السرجاني",
       "category": "السيرة",
       "url": "https://www.youtube.com/channel/UCCFclvIzI-oqdzQcJ-OOhEg/videos",
       "channelId": "UCCFclvIzI-oqdzQcJ-OOhEg",
       "verified": true,
-      "note": null
+      "note": null,
+      "sourceName": "Dr. Ragheb El Sergany"
     },
     {
       "id": "UCch6Y4YgssEzMa4Q5zw4xjw",
@@ -129,12 +132,13 @@
     },
     {
       "id": "UCBoe29aQT-zMECFyyyO7H4Q",
-      "name": "برنامج أكاديمية زاد - Zad academy",
+      "name": "أكاديمية زاد",
       "category": "دورات",
       "url": "https://www.youtube.com/channel/UCBoe29aQT-zMECFyyyO7H4Q/videos",
       "channelId": "UCBoe29aQT-zMECFyyyO7H4Q",
       "verified": true,
-      "note": null
+      "note": null,
+      "sourceName": "برنامج أكاديمية زاد - Zad academy"
     },
     {
       "id": "UC_FFy2YxiElNMba-t-6VwTA",
@@ -156,12 +160,13 @@
     },
     {
       "id": "UCwttCEi9Fq1DgTd5Anil6rQ",
-      "name": "Mustafa Hosny",
+      "name": "مصطفى حسني",
       "category": "دروس عامة",
       "url": "https://www.youtube.com/channel/UCwttCEi9Fq1DgTd5Anil6rQ/videos",
       "channelId": "UCwttCEi9Fq1DgTd5Anil6rQ",
       "verified": true,
-      "note": null
+      "note": null,
+      "sourceName": "Mustafa Hosny"
     }
   ]
 }

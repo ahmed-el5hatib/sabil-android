@@ -11,6 +11,8 @@ export interface Channel {
    */
   verified: boolean
   note: string | null
+  /** The name the channel uses itself, when we show an Arabic one. */
+  sourceName?: string | null
   addedAt: number
 }
 

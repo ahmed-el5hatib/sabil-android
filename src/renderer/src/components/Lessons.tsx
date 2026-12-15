@@ -68,6 +68,7 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
   const [loading, setLoading] = useState(false)
   const [suras, setSuras] = useState<Array<{ n: number; name: string; tname?: string }>>([])
   const [query, setQuery] = useState('')
+  const [places, setPlaces] = useState<Record<string, { seconds: number; durationSeconds: number | null }>>({})
   const [audioOnly, setAudioOnly] = useState(settings.audioOnly)
   const [adding, setAdding] = useState('')
   const [addError, setAddError] = useState<string | null>(null)
@@ -90,6 +91,14 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
     },
     []
   )
+
+  useEffect(() => {
+    void window.sabil.positions().then((list) => {
+      const map: Record<string, { seconds: number; durationSeconds: number | null }> = {}
+      for (const item of list) map[item.videoId] = { seconds: item.seconds, durationSeconds: item.durationSeconds }
+      setPlaces(map)
+    })
+  }, [selected])
 
   useEffect(() => {
     void window.sabil.mushafMeta().then((meta) => {
@@ -187,6 +196,17 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
     return `تفسير سورة ${name} — الآيات ${range}`
   }
 
+  /** Where he stopped in a lesson, or that he finished it. */
+  const progressOf = (videoId: string): string | null => {
+    const place = places[videoId]
+    if (!place || place.seconds < 5) return null
+    const total = place.durationSeconds
+    if (total && place.seconds >= total - 20) return 'خلصت'
+    const minutes = Math.floor(place.seconds / 60)
+    const seconds = String(place.seconds % 60).padStart(2, '0')
+    return `وقفت عند ${minutes}:${seconds}`
+  }
+
   const play = (lesson: Lesson, title: string): void => {
     onPlay({
       videoId: lesson.videoId,
@@ -275,6 +295,7 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
                   {channel.name}
                   {channel.verified ? <span className="badge verified" title={channel.note ?? ''}>موثّقة</span> : null}
                 </h2>
+                {channel.sourceName ? <span className="muted small channel-source">{channel.sourceName}</span> : null}
                 <button
                   type="button"
                   className="ghost-button small"
@@ -330,6 +351,9 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
                         <span className="muted small">{humanDuration(row.lesson.durationSeconds)}</span>
                       </div>
                       <div className="lesson-actions">
+                        {progressOf(row.lesson.videoId) ? (
+                          <span className="muted small progress-label">{progressOf(row.lesson.videoId)}</span>
+                        ) : null}
                         <button type="button" className="primary small" onClick={() => play(row.lesson, row.title)}>
                           شغّل
                         </button>

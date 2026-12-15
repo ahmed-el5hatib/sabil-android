@@ -82,6 +82,7 @@ interface SeedChannel {
   channelId?: string
   verified?: boolean
   note?: string | null
+  sourceName?: string | null
   addedAt?: number
 }
 
