@@ -11,13 +11,13 @@ import path from 'node:path'
 import { bi } from '../../shared/i18n-error.js'
 
 export interface ReciterEntry {
-  slug: string
+  id: string
   name: string
   rewaya: string
   style: string
   ayahBase: string | null
   surahBase: string | null
-  surahs: number
+  suras: number
 }
 
 export interface RecitePlan {
@@ -31,8 +31,9 @@ export interface RecitePlan {
 
 const pad = (value: number, size: number): string => String(value).padStart(size, '0')
 
-export function audioDir(root: string, slug: string, sura: number): string {
-  return path.join(root, 'audio', slug, pad(sura, 3))
+export function audioDir(root: string, editionId: string, sura: number): string {
+  const safe = editionId.replace(/[^\w-]/g, '_')
+  return path.join(root, 'audio', safe, pad(sura, 3))
 }
 
 function ayahNames(sura: number, ayahCount: number): string[] {
@@ -46,7 +47,7 @@ export function planFor(
   ayahCount: number,
   root: string
 ): RecitePlan {
-  const dir = audioDir(root, reciter.slug, sura)
+  const dir = audioDir(root, reciter.id, sura)
 
   // Without an ayah count there is no per-ayah plan to build, so fall back to
   // the whole-sura file rather than handing back an empty list.
@@ -85,7 +86,7 @@ export async function downloadSura(
   root: string,
   onProgress?: (done: number, total: number) => void
 ): Promise<{ dir: string; files: number; kind: 'ayah' | 'surah' }> {
-  const dir = audioDir(root, reciter.slug, sura)
+  const dir = audioDir(root, reciter.id, sura)
 
   // Without an ayah count there is no per-ayah plan to build, so fall back to
   // the whole-sura file rather than handing back an empty list.

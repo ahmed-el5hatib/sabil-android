@@ -300,14 +300,14 @@ function registerIpc(): void {
   // The Mushaf: text and page boundaries from Tanzil, read from disk.
   ipcMain.handle('sabil:reciters', () => reciterSeed)
 
-  ipcMain.handle('sabil:recite-plan', (_event, slug: string, sura: number, ayahCount: number) => {
-    const reciter = (reciterSeed.reciters as ReciterEntry[]).find((entry) => entry.slug === slug)
+  ipcMain.handle('sabil:recite-plan', (_event, editionId: string, sura: number, ayahCount: number) => {
+    const reciter = (reciterSeed.reciters as ReciterEntry[]).find((entry) => entry.id === editionId)
     if (!reciter) throw new Error('قارئ غير معروف')
     return planFor(reciter, sura, ayahCount, userData())
   })
 
-  ipcMain.handle('sabil:recite-download', async (_event, slug: string, sura: number, ayahCount: number) => {
-    const reciter = (reciterSeed.reciters as ReciterEntry[]).find((entry) => entry.slug === slug)
+  ipcMain.handle('sabil:recite-download', async (_event, editionId: string, sura: number, ayahCount: number) => {
+    const reciter = (reciterSeed.reciters as ReciterEntry[]).find((entry) => entry.id === editionId)
     if (!reciter) throw new Error('قارئ غير معروف')
     return downloadSura(reciter, sura, ayahCount, userData())
   })

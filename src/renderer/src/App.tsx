@@ -140,7 +140,7 @@ export default function App(): React.JSX.Element {
             <UpdateLine />
           </>
         )}
-        {tab === 'mushaf' && <Mushaf />}
+        {tab === 'mushaf' && <Mushaf settings={state?.settings ?? null} onSettings={patchSettings} />}
         {tab === 'lessons' && (
           <Lessons
             channels={state.channels}

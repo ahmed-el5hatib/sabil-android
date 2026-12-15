@@ -188,16 +188,37 @@ function bare(text: string): string {
 }
 
 interface Reciter {
-  slug: string
+  id: string
   name: string
   rewaya: string
   style: string
   ayahBase: string | null
   surahBase: string | null
-  surahs: number
+  suras: number
 }
 
-export default function Mushaf(): React.JSX.Element {
+/**
+ * The Egyptian Quran Radio generation, in the order he asked for. These are
+ * matched against the names mp3quran publishes, and a name it does not carry
+ * simply does not appear.
+ */
+const RADIO_GENERATION = [
+  'محمود خليل الحصري',
+  'مصطفى إسماعيل',
+  'محمود علي البنا',
+  'محمد رفعت',
+  'محمد الطبلاوي',
+  'عبدالباسط عبدالصمد',
+  'محمد صديق المنشاوي'
+]
+
+export default function Mushaf({
+  settings,
+  onSettings
+}: {
+  settings: { favouriteReciters?: string[] } | null
+  onSettings: (patch: { favouriteReciters: string[] }) => void
+}): React.JSX.Element {
   const [meta, setMeta] = useState<Meta | null>(null)
   const [data, setData] = useState<PageData | null>(null)
   const [page, setPage] = useState(1)
@@ -213,6 +234,8 @@ export default function Mushaf(): React.JSX.Element {
   const [reciting, setReciting] = useState(false)
   const [reciteNote, setReciteNote] = useState<string | null>(null)
   const [downloaded, setDownloaded] = useState(false)
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [pickerQuery, setPickerQuery] = useState('')
   const audioRef = useRef<HTMLAudioElement | null>(null)
 
   useEffect(() => {
@@ -266,14 +289,50 @@ export default function Mushaf(): React.JSX.Element {
 
   // The first reciter is ready to play, so the button is never a dead end.
   useEffect(() => {
-    if (!reciter && reciters.length > 0) setReciter(reciters[0].slug)
-  }, [reciter, reciters])
+    if (reciter || reciters.length === 0) return
+    // A favourite if he has one, else المنشاوي مرتل, which has per-ayah files;
+    // never the alphabetically first name, which means nothing to anybody.
+    const favourite = reciters.find((entry) => (settings?.favouriteReciters ?? []).includes(entry.id))
+    const minshawi = reciters.find(
+      (entry) => entry.name === 'محمد صديق المنشاوي' && entry.ayahBase && entry.style.includes('مرتل')
+    )
+    setReciter((favourite ?? minshawi ?? reciters[0]).id)
+  }, [reciter, reciters, settings?.favouriteReciters])
 
   /** The sura the open page starts with, which is what a recitation follows. */
   const openSura = data?.headers[0]?.sura ?? data?.ayahs[0]?.sura ?? null
   const suraInfo = meta && openSura ? meta.suras.find((sura) => sura.n === openSura) ?? null : null
   const suraName = suraInfo?.name ?? null
-  const chosen = reciters.find((entry) => entry.slug === reciter) ?? null
+  const chosen = reciters.find((entry) => entry.id === reciter) ?? null
+  const favourites = settings?.favouriteReciters ?? []
+
+  /** Favourites first, then the radio generation, then rewaya, then the name. */
+  const ordered = useMemo(() => {
+    const rank = (entry: Reciter): [number, number, string, string] => {
+      const fav = favourites.includes(entry.id) ? 0 : 1
+      const radio = RADIO_GENERATION.indexOf(entry.name)
+      return [fav, radio === -1 ? 99 : radio, entry.rewaya, entry.name]
+    }
+    return [...reciters].sort((a, b) => {
+      const [fa, ra, wa, na] = rank(a)
+      const [fb, rb, wb, nb] = rank(b)
+      if (fa !== fb) return fa - fb
+      if (ra !== rb) return ra - rb
+      const byRewaya = wa.localeCompare(wb, 'ar')
+      return byRewaya !== 0 ? byRewaya : na.localeCompare(nb, 'ar')
+    })
+  }, [reciters, favourites])
+
+  const visible = useMemo(() => {
+    const needle = bare(pickerQuery)
+    if (!needle) return ordered
+    return ordered.filter((entry) => bare(entry.name).includes(needle) || bare(entry.rewaya).includes(needle))
+  }, [ordered, pickerQuery])
+
+  const toggleFavourite = (id: string): void => {
+    const next = favourites.includes(id) ? favourites.filter((entry) => entry !== id) : [...favourites, id]
+    onSettings({ favouriteReciters: next })
+  }
 
   const startRecite = async (): Promise<void> => {
     if (!reciter || !suraInfo) return
@@ -352,22 +411,11 @@ export default function Mushaf(): React.JSX.Element {
     <section className="page mushaf">
       <div className="recite-bar">
         <span className="recite-label">تلاوة</span>
-        <div className="recite-chips">
-          {reciters.map((entry) => (
-            <button
-              key={entry.slug}
-              type="button"
-              className={`chip${reciter === entry.slug ? ' active' : ''}`}
-              onClick={() => {
-                setReciter(entry.slug)
-                stopRecite()
-                setReciteNote(null)
-              }}
-            >
-              {entry.name}
-            </button>
-          ))}
-        </div>
+        <button type="button" className="reciter-current" onClick={() => setPickerOpen(true)}>
+          <span>{chosen ? chosen.name : 'اختار قارئ'}</span>
+          {chosen ? <span className="muted small">{[chosen.rewaya, chosen.style].filter(Boolean).join(' · ')}</span> : null}
+          <span className="muted small">{chosen && !chosen.ayahBase ? 'سورة كاملة' : chosen ? 'آية آية' : ''}</span>
+        </button>
         <button
           type="button"
           className="primary small"
@@ -393,11 +441,59 @@ export default function Mushaf(): React.JSX.Element {
         <span className="muted small recite-note">
           {reciteNote ??
             (chosen
-              ? `${chosen.rewaya}${chosen.ayahBase ? '' : ' — السورة كاملة، من غير تقسيم آيات'} · من mp3quran.net`
+              ? `${[chosen.rewaya, chosen.style].filter(Boolean).join(' · ')}${
+                  chosen.ayahBase ? '' : ' — السورة كاملة، من غير تقسيم آيات'
+                } · من mp3quran.net`
               : '')}
           {playing && files.length > 1 ? ` · الآية ${audioIndex + 1} من ${files.length}` : ''}
         </span>
       </div>
+
+      {pickerOpen ? (
+        <div className="sheet-backdrop" onClick={() => setPickerOpen(false)}>
+          <div className="sheet" onClick={(event) => event.stopPropagation()}>
+            <div className="sheet-head">
+              <h2 className="card-title">القرّاء</h2>
+              <input
+                className="sheet-search"
+                value={pickerQuery}
+                autoFocus
+                placeholder="دوّر باسم القارئ أو الرواية"
+                onChange={(event) => setPickerQuery(event.target.value)}
+              />
+              <button type="button" className="link" onClick={() => setPickerOpen(false)}>
+                إغلاق
+              </button>
+            </div>
+            <ul className="reciter-list">
+              {visible.map((entry) => (
+                <li key={entry.id} className={entry.id === reciter ? 'active' : ''}>
+                  <button type="button" className="star" onClick={() => toggleFavourite(entry.id)} aria-label="مفضّل">
+                    {favourites.includes(entry.id) ? '★' : '☆'}
+                  </button>
+                  <button
+                    type="button"
+                    className="reciter-pick"
+                    onClick={() => {
+                      setReciter(entry.id)
+                      stopRecite()
+                      setReciteNote(null)
+                      setPickerOpen(false)
+                    }}
+                  >
+                    <span className="reciter-name">{entry.name}</span>
+                    <span className="muted small">{[entry.rewaya, entry.style].filter(Boolean).join(' · ')}</span>
+                  </button>
+                  <span className={`badge ${entry.ayahBase ? 'ok' : 'soft'}`}>
+                    {entry.ayahBase ? 'آية آية' : 'سورة كاملة'}
+                  </span>
+                </li>
+              ))}
+              {visible.length === 0 ? <li className="muted small">مفيش قارئ بالاسم ده.</li> : null}
+            </ul>
+          </div>
+        </div>
+      ) : null}
 
       <header className="page-head">
         <div>

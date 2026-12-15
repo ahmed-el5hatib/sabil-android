@@ -48,9 +48,24 @@ export interface Settings {
   /** Shorts live on their own tab; this only decides whether they are listed too. */
   showShorts: boolean
   maxConcurrent: number
+  /** Recitation editions he starred; they float to the top of the list. */
+  favouriteReciters: string[]
   ytdlpPath: string | null
   ffmpegPath: string | null
   cookiesFromBrowser: string | null
+}
+
+/** One recitation edition: a reciter in a particular rewaya. */
+export interface RecitationEdition {
+  id: string
+  name: string
+  rewaya: string
+  style: string
+  /** Per-ayah files, when the source has them. */
+  ayahBase: string | null
+  /** Whole-sura files. */
+  surahBase: string | null
+  suras: number
 }
 
 export type JobStatus = 'queued' | 'running' | 'done' | 'failed' | 'stopped'
