@@ -1,7 +1,7 @@
 {
   "note": "السلاسل من الكتالوجين اللي جابهم صاحب التطبيق. العنوان والمؤلف وعدد الحلقات زي ما في الملف، والتصنيف مشتّق من العنوان ومكان القناة.",
   "counts": {
-    "series": 248,
+    "series": 247,
     "people": 29,
     "channels": 31
   },
@@ -28,7 +28,7 @@
       "category": "تفسير"
     },
     {
-      "title": "شرح صحيح البخاري - أ.د. يسري جبر (كاملا)",
+      "title": "شرح صحيح البخاري — أ.د. يسري جبر (كاملا)",
       "author": "أ.د. يسري جبر",
       "channelName": "Dr. Yosry Gabr أ.د. يسري جبر",
       "channelId": "UCHUZYEvS7utmviL1C3EYrwA",
@@ -118,7 +118,7 @@
       "category": "فقه"
     },
     {
-      "title": "شرح زاد المستقنع - حلقات إذاعية (194 حلقة)",
+      "title": "شرح زاد المستقنع — حلقات إذاعية (194 حلقة)",
       "author": "العلامة صالح بن فوزان الفوزان",
       "channelName": "العلامة الدكتور صالح الفوزان",
       "channelId": "UCi7vzSJrU3beV_6Sdgpowng",
@@ -188,7 +188,7 @@
       "category": "حديث"
     },
     {
-      "title": "جميع سور القرآن الكريم | الختمة التعليمية",
+      "title": "جميع سور القرآن الكريم — الختمة التعليمية",
       "author": "د. يحيى الغوثاني",
       "channelName": "قناة الدكتور يحيى الغوثاني",
       "channelId": "UChJFcmZKa0nnJ2LmmIKY2ZQ",
@@ -198,7 +198,7 @@
       "category": "تجويد"
     },
     {
-      "title": "عبدالرشيد صوفي - تلاوات",
+      "title": "عبدالرشيد صوفي — تلاوات",
       "author": "إسلام أون لاين",
       "channelName": "IslamOnline - إسلام أون لاين",
       "channelId": "apple:1676027535",
@@ -238,7 +238,7 @@
       "category": "فقه"
     },
     {
-      "title": "سلسلة سيرة الحبيب ـ الشيخ سعيد الكملي",
+      "title": "سيرة الحبيب ـ الشيخ سعيد الكملي",
       "author": "الشيخ سعيد الكملي",
       "channelName": "قناة الشَّيخ سَعيد الكَمَلي",
       "channelId": "UCASAOTD6fMPEg8jmO4nPblQ",
@@ -318,7 +318,7 @@
       "category": "تزكية"
     },
     {
-      "title": "سلسلة أحكام التلاوة - الشيخ أحمد عامر - 002 سورة البقرة",
+      "title": "أحكام التلاوة — سورة البقرة",
       "author": "أحمد عامر",
       "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
       "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
@@ -488,7 +488,7 @@
       "category": "سيرة"
     },
     {
-      "title": "دورة أحكام التجويد المتكاملة || المجانية",
+      "title": "دورة أحكام التجويد المتكاملة — — المجانية",
       "author": "فارس عنتر",
       "channelName": "فارس عنتر",
       "channelId": "UCgr7jBDh_e08bw7ifVAHb6g",
@@ -508,7 +508,7 @@
       "category": "تفسير"
     },
     {
-      "title": "شرح الأربعين النووية - مشروع كبار العلماء",
+      "title": "شرح الأربعين النووية — مشروع كبار العلماء",
       "author": "العلامة صالح بن فوزان الفوزان",
       "channelName": "العلامة الدكتور صالح الفوزان",
       "channelId": "UCi7vzSJrU3beV_6Sdgpowng",
@@ -518,7 +518,7 @@
       "category": "فقه"
     },
     {
-      "title": "مجالس الموطأ - كتاب الجامع",
+      "title": "مجالس الموطأ — كتاب الجامع",
       "author": "الشيخ سعيد الكملي",
       "channelName": "قناة الشَّيخ سَعيد الكَمَلي",
       "channelId": "UCASAOTD6fMPEg8jmO4nPblQ",
@@ -528,7 +528,7 @@
       "category": "حديث"
     },
     {
-      "title": "سيرة رسول الله ﷺ | أحمد السيد",
+      "title": "سيرة رسول الله ﷺ — أحمد السيد",
       "author": "أحمد بن يوسف السيد",
       "channelName": "أحمد السيد",
       "channelId": "UC7AbKZa30XPMInZIsViiBOQ",
@@ -598,7 +598,7 @@
       "category": "تزكية"
     },
     {
-      "title": "قصص القرآن - علاء حامد",
+      "title": "قصص القرآن",
       "author": "علاء حامد",
       "channelName": "Alaa Hamed - علاء حامد",
       "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
@@ -628,7 +628,7 @@
       "category": "تزكية"
     },
     {
-      "title": "سلسلة الطريق إلى القرآن",
+      "title": "الطريق إلى القرآن",
       "author": "د. حازم شومان",
       "channelName": "د . حازم شومان - Dr . Hazem Shouman",
       "channelId": "UCPuLTQ4ftEgpxfdSlN3Guhg",
@@ -748,7 +748,7 @@
       "category": "تزكية"
     },
     {
-      "title": "السيرة النبوية - أحمد عامر",
+      "title": "السيرة النبوية",
       "author": "أحمد عامر",
       "channelName": "Ahmed Amer",
       "channelId": "UCah56qawts736uNxZA3inLQ",
@@ -788,7 +788,7 @@
       "category": "سيرة"
     },
     {
-      "title": "تدبر كتاب رياض الصالحين - أحمد عامر",
+      "title": "تدبر كتاب رياض الصالحين",
       "author": "أحمد عامر",
       "channelName": "Ahmed Amer",
       "channelId": "UCah56qawts736uNxZA3inLQ",
@@ -798,7 +798,7 @@
       "category": "تفسير"
     },
     {
-      "title": "برنامج جوامع الدعاء | شرح الأدعية النبوية",
+      "title": "برنامج جوامع الدعاء — شرح الأدعية النبوية",
       "author": "علاء حامد",
       "channelName": "Alaa Hamed - علاء حامد",
       "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
@@ -848,7 +848,7 @@
       "category": "تجويد"
     },
     {
-      "title": "بودكاست استراحة - أحمد عامر",
+      "title": "بودكاست استراحة",
       "author": "أحمد عامر",
       "channelName": "Ahmed Amer",
       "channelId": "UCah56qawts736uNxZA3inLQ",
@@ -898,7 +898,7 @@
       "category": "سيرة"
     },
     {
-      "title": "مجالس القرآن - تدبر الجزء ٢٧ و٢٨ و٢٩ - أحمد عامر",
+      "title": "مجالس القرآن — تدبر الجزء ٢٧ و٢٨ و٢٩",
       "author": "أحمد عامر",
       "channelName": "Ahmed Amer",
       "channelId": "UCah56qawts736uNxZA3inLQ",
@@ -928,7 +928,7 @@
       "category": "تزكية"
     },
     {
-      "title": "البداية في أحكام التلاوة | دورة التجويد المستوى الأول",
+      "title": "البداية في أحكام التلاوة — دورة التجويد المستوى الأول",
       "author": "مؤسسة زاد الرحيل الشرعية",
       "channelName": "مؤسسة زاد الرحيل الشرعية",
       "channelId": "UCV_KsEnvibqSG0krPm0aMtA",
@@ -938,7 +938,7 @@
       "category": "تجويد"
     },
     {
-      "title": "أصحاب رسول الله ﷺ - أحمد عامر",
+      "title": "أصحاب رسول الله ﷺ",
       "author": "أحمد عامر",
       "channelName": "Ahmed Amer",
       "channelId": "UCah56qawts736uNxZA3inLQ",
@@ -1078,7 +1078,7 @@
       "category": "تفسير"
     },
     {
-      "title": "سلسلة القصص",
+      "title": "القصص",
       "author": "أحمد عامر (وعي)",
       "channelName": "وعي",
       "channelId": "UC2qcjzOEX3lxE73cyroWdiw",
@@ -1088,7 +1088,7 @@
       "category": "سيرة"
     },
     {
-      "title": "مدرسة الذاريات - تفسير جزء الذاريات",
+      "title": "مدرسة الذاريات — تفسير جزء الذاريات",
       "author": "علاء حامد",
       "channelName": "Alaa Hamed - علاء حامد",
       "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
@@ -1098,7 +1098,7 @@
       "category": "تفسير"
     },
     {
-      "title": "ربع المهلكات | مختصر منهاج القاصدين",
+      "title": "ربع المهلكات — مختصر منهاج القاصدين",
       "author": "أمجد سمير",
       "channelName": "أمجد سمير | القناة العلمية",
       "channelId": "UCoFflcHXUS78RlNMQJDbNGw",
@@ -1248,7 +1248,7 @@
       "category": "سيرة"
     },
     {
-      "title": "أنوار الصحيحين | كتاب فضائل القرآن | شرح الجمع بين الصحيحين",
+      "title": "أنوار الصحيحين — كتاب فضائل القرآن — شرح الجمع بين الصحيحين",
       "author": "أحمد بن يوسف السيد",
       "channelName": "أحمد السيد",
       "channelId": "UC7AbKZa30XPMInZIsViiBOQ",
@@ -1268,7 +1268,7 @@
       "category": "تزكية"
     },
     {
-      "title": "رحلة إلى الدار الآخرة - أحمد عامر",
+      "title": "رحلة إلى الدار الآخرة",
       "author": "أحمد عامر",
       "channelName": "Ahmed Amer",
       "channelId": "UCah56qawts736uNxZA3inLQ",
@@ -1308,7 +1308,7 @@
       "category": "تزكية"
     },
     {
-      "title": "القصص النبوي  ( دورة علمني رسول الله )",
+      "title": "القصص النبوي ( دورة علمني رسول الله )",
       "author": "علاء حامد",
       "channelName": "Alaa Hamed - علاء حامد",
       "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
@@ -1338,7 +1338,7 @@
       "category": "تزكية"
     },
     {
-      "title": "سلسلة أنوار الكهف 💖",
+      "title": "أنوار الكهف 💖",
       "author": "علاء حامد",
       "channelName": "Alaa Hamed - علاء حامد",
       "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
@@ -1348,7 +1348,7 @@
       "category": "تزكية"
     },
     {
-      "title": "أنوار الصحيحين | كتاب الإيمان | شرح الجمع بين الصحيحين",
+      "title": "أنوار الصحيحين — كتاب الإيمان — شرح الجمع بين الصحيحين",
       "author": "أحمد بن يوسف السيد",
       "channelName": "أحمد السيد",
       "channelId": "UC7AbKZa30XPMInZIsViiBOQ",
@@ -1418,7 +1418,7 @@
       "category": "تزكية"
     },
     {
-      "title": "سلسلة بناء النفس المطمئنة 🍃🌺",
+      "title": "بناء النفس المطمئنة 🍃🌺",
       "author": "علاء حامد",
       "channelName": "Alaa Hamed - علاء حامد",
       "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
@@ -1458,7 +1458,7 @@
       "category": "تفسير"
     },
     {
-      "title": "سلسلة الأخلاق",
+      "title": "الأخلاق",
       "author": "أحمد عامر (وعي)",
       "channelName": "وعي",
       "channelId": "UC2qcjzOEX3lxE73cyroWdiw",
@@ -1488,7 +1488,7 @@
       "category": "تفسير"
     },
     {
-      "title": "سلسلة أمهات المؤمنين",
+      "title": "أمهات المؤمنين",
       "author": "علاء حامد",
       "channelName": "Alaa Hamed - علاء حامد",
       "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
@@ -1508,7 +1508,7 @@
       "category": "تجويد"
     },
     {
-      "title": "سلسلة أسماء الله الحسنى - أحمد عامر",
+      "title": "أسماء الله الحسنى",
       "author": "أحمد عامر",
       "channelName": "Ahmed Amer",
       "channelId": "UCah56qawts736uNxZA3inLQ",
@@ -1538,7 +1538,7 @@
       "category": "تفسير"
     },
     {
-      "title": "سلسلة فن الحياة 🌺",
+      "title": "فن الحياة 🌺",
       "author": "علاء حامد",
       "channelName": "Alaa Hamed - علاء حامد",
       "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
@@ -1548,7 +1548,7 @@
       "category": "تزكية"
     },
     {
-      "title": "سلسلة تدبر سورة الحجرات 🌹",
+      "title": "تدبر سورة الحجرات 🌹",
       "author": "علاء حامد",
       "channelName": "Alaa Hamed - علاء حامد",
       "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
@@ -1578,7 +1578,7 @@
       "category": "حديث"
     },
     {
-      "title": "مجالس القرآن - قصص القرآن - أحمد عامر",
+      "title": "مجالس القرآن — قصص القرآن",
       "author": "أحمد عامر",
       "channelName": "Ahmed Amer",
       "channelId": "UCah56qawts736uNxZA3inLQ",
@@ -1638,7 +1638,7 @@
       "category": "تفسير"
     },
     {
-      "title": "المصحف المعلم - التجويد للمبتدئين",
+      "title": "المصحف المعلم — التجويد للمبتدئين",
       "author": "فارس عنتر",
       "channelName": "فارس عنتر",
       "channelId": "UCgr7jBDh_e08bw7ifVAHb6g",
@@ -1748,7 +1748,7 @@
       "category": "تفسير"
     },
     {
-      "title": "سلسلة الصحابة",
+      "title": "الصحابة",
       "author": "أحمد عامر (وعي)",
       "channelName": "وعي",
       "channelId": "UC2qcjzOEX3lxE73cyroWdiw",
@@ -1858,7 +1858,7 @@
       "category": "تزكية"
     },
     {
-      "title": "سلسلة الناجون من عصر التفاهة",
+      "title": "الناجون من عصر التفاهة",
       "author": "علاء حامد",
       "channelName": "Alaa Hamed - علاء حامد",
       "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
@@ -1898,7 +1898,7 @@
       "category": "سيرة"
     },
     {
-      "title": "قصص السنة - أحمد عامر",
+      "title": "قصص السنة",
       "author": "أحمد عامر",
       "channelName": "Ahmed Amer",
       "channelId": "UCah56qawts736uNxZA3inLQ",
@@ -1908,7 +1908,7 @@
       "category": "سيرة"
     },
     {
-      "title": "مجالس القرآن - تدبر سورة إبراهيم - أحمد عامر",
+      "title": "مجالس القرآن — تدبر سورة إبراهيم",
       "author": "أحمد عامر",
       "channelName": "Ahmed Amer",
       "channelId": "UCah56qawts736uNxZA3inLQ",
@@ -1918,7 +1918,7 @@
       "category": "تفسير"
     },
     {
-      "title": "مجالس القرآن - كلام ربي",
+      "title": "مجالس القرآن — كلام ربي",
       "author": "أحمد عامر",
       "channelName": "Ahmed Amer",
       "channelId": "UCah56qawts736uNxZA3inLQ",
@@ -1988,7 +1988,7 @@
       "category": "تفسير"
     },
     {
-      "title": "سلسلة داء القلوب و دواؤها💕",
+      "title": "داء القلوب و دواؤها💕",
       "author": "علاء حامد",
       "channelName": "Alaa Hamed - علاء حامد",
       "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
@@ -2008,7 +2008,7 @@
       "category": "تجويد"
     },
     {
-      "title": "اهدنا | تدبر سورة الفاتحة",
+      "title": "اهدنا — تدبر سورة الفاتحة",
       "author": "أمجد سمير",
       "channelName": "أمجد سمير",
       "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
@@ -2028,7 +2028,7 @@
       "category": "تزكية"
     },
     {
-      "title": "هداية الراغب شرح عمدة الطالب | كتاب الصيام (للمبتدئين)",
+      "title": "هداية الراغب شرح عمدة الطالب — كتاب الصيام (للمبتدئين)",
       "author": "أمجد سمير",
       "channelName": "أمجد سمير",
       "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
@@ -2058,7 +2058,7 @@
       "category": "تزكية"
     },
     {
-      "title": "سلسلة لازم تتحرر",
+      "title": "لازم تتحرر",
       "author": "فاهم بودكاست",
       "channelName": "فاهم بودكاست",
       "channelId": "UCuIayeub56xP83u7u-_d-SQ",
@@ -2068,7 +2068,7 @@
       "category": "بودكاست"
     },
     {
-      "title": "مجالس القرآن - سورة فاطر - أحمد عامر",
+      "title": "مجالس القرآن — سورة فاطر",
       "author": "أحمد عامر",
       "channelName": "Ahmed Amer",
       "channelId": "UCah56qawts736uNxZA3inLQ",
@@ -2148,7 +2148,7 @@
       "category": "تفسير"
     },
     {
-      "title": "شرح كتاب الصيام | متن عمدة الطالب",
+      "title": "شرح كتاب الصيام — متن عمدة الطالب",
       "author": "أمجد سمير",
       "channelName": "أمجد سمير",
       "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
@@ -2308,7 +2308,7 @@
       "category": "حديث"
     },
     {
-      "title": "سلسلة تذوق العبادات",
+      "title": "تذوق العبادات",
       "author": "فاهم بودكاست",
       "channelName": "فاهم بودكاست",
       "channelId": "UCuIayeub56xP83u7u-_d-SQ",
@@ -2318,7 +2318,7 @@
       "category": "بودكاست"
     },
     {
-      "title": "سلسلة نقض الإلحاد",
+      "title": "نقض الإلحاد",
       "author": "فاهم بودكاست",
       "channelName": "فاهم بودكاست",
       "channelId": "UCuIayeub56xP83u7u-_d-SQ",
@@ -2328,7 +2328,7 @@
       "category": "عقيدة"
     },
     {
-      "title": "سلسلة حدثني عن ربي",
+      "title": "حدثني عن ربي",
       "author": "فاهم بودكاست",
       "channelName": "فاهم بودكاست",
       "channelId": "UCuIayeub56xP83u7u-_d-SQ",
@@ -2398,16 +2398,6 @@
       "category": "تفسير"
     },
     {
-      "title": "قصص القرآن",
-      "author": "علاء حامد",
-      "channelName": "Alaa Hamed - علاء حامد",
-      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
-      "playlistId": "PL1i_D1Vw3d5Olis_Ip4qcSaaBomBvdk13",
-      "episodes": 3,
-      "kind": "videos",
-      "category": "سيرة"
-    },
-    {
       "title": "رمضان 2021",
       "author": "أمجد سمير",
       "channelName": "أمجد سمير",
@@ -2418,7 +2408,7 @@
       "category": "تزكية"
     },
     {
-      "title": "سلسلة خبائث القلب",
+      "title": "خبائث القلب",
       "author": "فاهم بودكاست",
       "channelName": "فاهم بودكاست",
       "channelId": "UCuIayeub56xP83u7u-_d-SQ",
@@ -2458,7 +2448,7 @@
       "category": "تفسير"
     },
     {
-      "title": "سلسلة رحلة الخلود",
+      "title": "رحلة الخلود",
       "author": "فاهم بودكاست",
       "channelName": "فاهم بودكاست",
       "channelId": "UCuIayeub56xP83u7u-_d-SQ",
@@ -2478,7 +2468,7 @@
       "category": "حديث"
     },
     {
-      "title": "سلسلة أحكام التلاوة - الشيخ أحمد عامر - 001 سورة الفاتحة",
+      "title": "أحكام التلاوة — سورة الفاتحة",
       "author": "أحمد عامر",
       "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
       "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
@@ -2488,7 +2478,7 @@
       "category": "تفسير"
     },
     {
-      "title": "سلسلة من نبيك؟",
+      "title": "من نبيك؟",
       "author": "فاهم بودكاست",
       "channelName": "فاهم بودكاست",
       "channelId": "UCuIayeub56xP83u7u-_d-SQ",

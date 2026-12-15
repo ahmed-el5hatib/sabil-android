@@ -3,7 +3,7 @@ import type { Lesson } from '../../../shared/types'
 import type { Track } from './Player'
 import type { AppState, Channel, ChannelLessons, Settings, ToolState } from '../../../shared/types'
 import { errorDetail } from '../lib/format'
-import { arabicError, humanDuration } from '../lib/format'
+import { arabicError, humanDuration, toArabicDigits } from '../lib/format'
 import DownloadDialog, { type DownloadChoice } from './DownloadDialog'
 
 interface Props {
@@ -286,7 +286,7 @@ export default function Lessons({
     if (total && place.seconds >= total - 20) return 'خلصت'
     const minutes = Math.floor(place.seconds / 60)
     const seconds = String(place.seconds % 60).padStart(2, '0')
-    return `وقفت عند ${minutes}:${seconds}`
+    return `وقفت عند ${toArabicDigits(`${minutes}:${seconds}`)}`
   }
 
   const play = (lesson: Lesson, title: string): void => {

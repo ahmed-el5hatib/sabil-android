@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { PlaybackPosition, WirdDay } from '../../../shared/types'
-import { count, countWords } from '../lib/format'
+import { count, countWords, toArabicDigits } from '../lib/format'
 import { todayLabel } from '../lib/format'
 import type { Track } from './Player'
 
@@ -15,7 +15,7 @@ function clock(seconds: number): string {
   const total = Math.max(0, Math.floor(seconds))
   const m = Math.floor(total / 60)
   const s = total % 60
-  return `${m}:${String(s).padStart(2, '0')}`
+  return toArabicDigits(`${m}:${String(s).padStart(2, '0')}`)
 }
 
 const ITEMS = [

@@ -6,8 +6,8 @@ export function humanDuration(seconds: number | null): string {
   const hours = Math.floor(total / 3600)
   const minutes = Math.floor((total % 3600) / 60)
   const rest = total % 60
-  if (hours > 0) return `${hours}:${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`
-  return `${minutes}:${String(rest).padStart(2, '0')}`
+  if (hours > 0) return toArabicDigits(`${hours}:${String(minutes).padStart(2, '0')}:${String(rest).padStart(2, '0')}`)
+  return toArabicDigits(`${minutes}:${String(rest).padStart(2, '0')}`)
 }
 
 export function humanBytes(bytes: number | null): string {

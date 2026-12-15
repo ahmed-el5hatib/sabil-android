@@ -161,6 +161,31 @@ function parseCsv(text) {
   return rows.filter((entry) => entry.length > 1).map((entry) => Object.fromEntries(header.map((key, index) => [key, entry[index] ?? ''])))
 }
 
+/**
+ * Catalogue titles come out with the channel's own housekeeping in them: the
+ * person's name repeated, «سلسلة» on the front, a zero-padded episode number.
+ * None of that belongs on his screen, so it is taken off here, in one place,
+ * rather than patched in the view.
+ */
+function tidyTitle(raw, author) {
+  let title = clean(raw)
+  const name = clean(author)
+  const segments = title.split(/\s+[-–—]\s+/)
+  const kept = segments.filter((segment) => {
+    const bare_segment = bare(segment)
+    if (!bare_segment) return false
+    if (!name) return true
+    const bare_name = bare(name)
+    return bare_segment !== bare_name && bare_segment !== bare(`الشيخ ${name}`) && bare_segment !== bare(`د. ${name}`)
+  })
+  title = kept.join(' — ')
+  title = title.replace(/^سلسلة\s+/, '')
+  title = title.replace(/(^|— )0*\d{2,4}\s+/g, '$1')
+  title = title.replace(/\s*\|\s*/g, ' — ')
+  title = title.replace(/\s{2,}/g, ' ').trim()
+  return title || clean(raw)
+}
+
 const channelCategories = new Map()
 try {
   const seed = JSON.parse(await readFile(CHANNELS, 'utf8'))
@@ -181,9 +206,9 @@ for (const source of SOURCES) {
     continue
   }
   for (const row of parseCsv(text)) {
-    const title = clean(row['series_title'])
     const channelId = clean(row['channel_id'])
     const person = clean(row['person']) || clean(row['channel_name'])
+    const title = tidyTitle(row['series_title'], person)
     if (!title || !channelId) continue
     // A playlist that is only clips is not a series, whatever it is called.
     if (/مقاطع|شورت|shorts|ريلز|reels/i.test(title)) continue

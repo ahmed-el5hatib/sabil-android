@@ -27,6 +27,7 @@ interface Props {
 export default function Landing({ wird, onOpenWird }: Props): React.JSX.Element {
   const [series, setSeries] = useState<SeriesEntry[]>([])
   const [category, setCategory] = useState<string | null>('تفسير')
+  const [person, setPerson] = useState<string | null>(null)
   const [done, setDone] = useState(0)
   const [streak, setStreak] = useState(0)
 
@@ -56,9 +57,19 @@ export default function Landing({ wird, onOpenWird }: Props): React.JSX.Element 
       .map(([name, total]) => ({ name, total }))
   }, [series])
 
+  /** The teachers in the chosen category, so the screen is never one man's shelf. */
+  const people = useMemo(() => {
+    const inCategory = category ? series.filter((entry) => entry.category === category) : series
+    const totals = new Map<string, number>()
+    for (const entry of inCategory) totals.set(entry.author, (totals.get(entry.author) ?? 0) + 1)
+    return [...totals.entries()].sort((a, b) => b[1] - a[1]).map(([name, total]) => ({ name, total }))
+  }, [series, category])
+
   /** One group per teacher, so a category reads as people and their series. */
   const groups = useMemo(() => {
-    const list = category ? series.filter((entry) => entry.category === category) : series
+    const list = (category ? series.filter((entry) => entry.category === category) : series).filter(
+      (entry) => person === null || entry.author === person
+    )
     const byAuthor = new Map<string, SeriesEntry[]>()
     for (const entry of list) {
       const author = entry.author || 'غير معروف'
@@ -70,7 +81,7 @@ export default function Landing({ wird, onOpenWird }: Props): React.JSX.Element 
         items: items.sort((a, b) => b.episodes - a.episodes)
       }))
       .sort((a, b) => b.items.length - a.items.length)
-  }, [series, category])
+  }, [series, category, person])
 
   return (
     <section className="page landing">
@@ -95,7 +106,10 @@ export default function Landing({ wird, onOpenWird }: Props): React.JSX.Element 
         <button
           type="button"
           className={`chip${category === null ? ' active' : ''}`}
-          onClick={() => setCategory(null)}
+          onClick={() => {
+            setCategory(null)
+            setPerson(null)
+          }}
         >
           الكل
         </button>
@@ -104,13 +118,38 @@ export default function Landing({ wird, onOpenWird }: Props): React.JSX.Element 
             key={entry.name}
             type="button"
             className={`chip${category === entry.name ? ' active' : ''}`}
-            onClick={() => setCategory(entry.name)}
+            onClick={() => {
+              setCategory(entry.name)
+              setPerson(null)
+            }}
           >
             {entry.name}
             <span className="chip-count">{toArabicDigits(entry.total)}</span>
           </button>
         ))}
       </div>
+
+      {people.length > 1 ? (
+        <div className="landing-people">
+          <button
+            type="button"
+            className={`person-chip${person === null ? ' active' : ''}`}
+            onClick={() => setPerson(null)}
+          >
+            الكل
+          </button>
+          {people.map((entry) => (
+            <button
+              key={entry.name}
+              type="button"
+              className={`person-chip${person === entry.name ? ' active' : ''}`}
+              onClick={() => setPerson(entry.name)}
+            >
+              {entry.name}
+            </button>
+          ))}
+        </div>
+      ) : null}
 
       <div className="landing-series">
         {groups.length === 0 ? (

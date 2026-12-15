@@ -202,6 +202,11 @@ export default function SettingsPanel({ state, onSettings, onTools }: Props): Re
           <div>سبيل</div>
           <span className="muted small">نسخة {state.version}</span>
         </div>
+        <p className="about-note">
+          سَبيل صدقةٌ جارية، نبتغي به الأجر من الله. مجاني، لا يحتاج إلى حساب ولا إلى
+          خادم، وكل شيء فيه على جهازك. شفرته مفتوحة، ومصادر النص والتلاوة والخطوط
+          مبيَّنة في الداخل.
+        </p>
         <p className="muted small">
           نص القرآن من مشروع تنزيل (بترخيص CC BY 3.0، من غير تعديل)، وبيانات الصفحات
           والأجزاء من ملفهم. الأذكار والأدعية من حصن المسلم. صفحات المصحف على ترتيب
