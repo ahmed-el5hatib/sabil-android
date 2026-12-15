@@ -1898,3 +1898,28 @@ a {
   unicode-bidi: isolate;
   direction: rtl;
 }
+
+/* The selected tab: a navy surface with the bronze bar, cream label. */
+.nav-item.active {
+  background: #2b3d68;
+  color: #fdf8ee;
+  font-weight: 600;
+  box-shadow: inset -4px 0 0 var(--bronze);
+}
+
+/* The pane title wraps to two lines with Aref Ruqaa: give it room. */
+.lesson-pane-head {
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-1);
+}
+
+.lesson-pane-head .card-title {
+  line-height: 1.9;
+  margin-bottom: 0;
+}
+
+.lesson-note {
+  padding: 0 0 var(--sp-2);
+  line-height: 1.9;
+}

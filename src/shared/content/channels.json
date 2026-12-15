@@ -3,11 +3,11 @@
   "channels": [
     {
       "id": "sharawy",
-      "name": "الشيخ محمد متولي الشعراوي",
-      "url": "https://www.youtube.com/@alsharawiofficial/videos",
-      "channelId": "UCijSEIUA72pyzSNOf_lx5ng",
-      "verified": false,
-      "note": "ملكية القناة لسه بتتأكد: مفيش ربط رسمي بصفحة العيلة. اللي فيها مادة قديمة بتنزل، مش دروس جديدة",
+      "name": "الشعراوي — التفسير",
+      "url": "https://www.youtube.com/channel/UCFBMhX6A_VmT4QIMDbiZ-jA/videos",
+      "channelId": "UCFBMhX6A_VmT4QIMDbiZ-jA",
+      "verified": true,
+      "note": "التحقق من موقع الشيخ نفسه: صفحات حلقات التفسير على sharawe.com بتضمّن فيديوهات القناة دي، فهي المرجع اللي العيلة بتشير له",
       "addedAt": 1765830000000
     },
     {

@@ -172,8 +172,14 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
             <>
               <div className="lesson-pane-head">
                 <h2 className="card-title">{channel.name}</h2>
-                <button type="button" className="link" onClick={() => void load(channel.id, true)} disabled={loading}>
-                  {loading ? 'بيجيب…' : 'حدّث'}
+                <button
+                  type="button"
+                  className="ghost-button small"
+                  onClick={() => void load(channel.id, true)}
+                  disabled={loading}
+                  title="يجيب آخر الدروس من القناة"
+                >
+                  {loading ? 'بيجيب…' : 'تحديث القائمة'}
                 </button>
               </div>
 
