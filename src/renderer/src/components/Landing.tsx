@@ -2,6 +2,31 @@ import { useEffect, useMemo, useState } from 'react'
 import type { WirdDay } from '../../../shared/types'
 import { countWords, toArabicDigits } from '../lib/format'
 
+/**
+ * The series' own picture, when the shell can fetch one.
+ *
+ * The desktop and the phone both render this row; only the phone answers, and a
+ * row with no picture is exactly the row we had before.
+ */
+function SeriesThumb({ playlistId, title }: { playlistId: string; title: string }): React.JSX.Element | null {
+  const [src, setSrc] = useState<string | null>(null)
+
+  useEffect(() => {
+    const ask = (window as unknown as { SabilThumbnail?: (id: string) => Promise<string | null> }).SabilThumbnail
+    if (!ask || !playlistId) return
+    let alive = true
+    void ask(playlistId).then((url) => {
+      if (alive && url) setSrc(url)
+    })
+    return () => {
+      alive = false
+    }
+  }, [playlistId])
+
+  if (!src) return null
+  return <img className="series-thumb" src={src} alt="" loading="lazy" referrerPolicy="no-referrer" title={title} />
+}
+
 interface SeriesEntry {
   title: string
   author: string

@@ -79,6 +79,16 @@ public class MainActivity extends Activity {
     // Recitations start from a tap, and the page must be allowed to start them.
     settings.setMediaPlaybackRequiresUserGesture(false);
 
+    // YouTube's embed inside a WebView treats a bare cookie jar as a stranger and
+    // answers with "sign in to confirm you're not a bot". A normal phone browser
+    // user agent and a shared cookie jar are what make the embed behave.
+    android.webkit.CookieManager cookies = android.webkit.CookieManager.getInstance();
+    cookies.setAcceptCookie(true);
+    cookies.setAcceptThirdPartyCookies(web, true);
+    settings.setUserAgentString(
+        "Mozilla/5.0 (Linux; Android 14; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) "
+            + "Chrome/124.0.0.0 Mobile Safari/537.36");
+
     web.addJavascriptInterface(new Bridge(), "SabilNative");
     web.setWebViewClient(new WebViewClient() {
       @Override
