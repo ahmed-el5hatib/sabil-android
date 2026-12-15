@@ -506,6 +506,18 @@ body {
 }
 
 /* A cover drawn from the name, in the app's own face: never a grey box. */
+.m-play-dot {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gold-soft);
+  color: var(--ink);
+  font-size: 12px;
+}
+
 .m-cover {
   width: 46px;
   height: 46px;

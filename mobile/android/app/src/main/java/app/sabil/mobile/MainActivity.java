@@ -27,6 +27,7 @@ public class MainActivity extends Activity {
 
   private WebView web;
   private Updater updater;
+  private AssetServer server;
   private volatile boolean drawerOpen = false;
 
   @Override
@@ -72,8 +73,28 @@ public class MainActivity extends Activity {
     if (saved != null) {
       web.restoreState(saved);
     } else {
+      loadApp();
+    }
+  }
+
+  /**
+   * The bundle is served over loopback, not from file://: an opaque origin
+   * cannot start media, and a player that cannot start is the app failing.
+   */
+  private void loadApp() {
+    try {
+      if (server == null) server = new AssetServer(this);
+      int port = server.start();
+      web.loadUrl("http://127.0.0.1:" + port + "/index.html");
+    } catch (Exception failed) {
       web.loadUrl("file:///android_asset/www/index.html");
     }
+  }
+
+  @Override
+  protected void onDestroy() {
+    if (server != null) server.stop();
+    super.onDestroy();
   }
 
   /** A link the app cannot render itself goes to whatever app owns it. */

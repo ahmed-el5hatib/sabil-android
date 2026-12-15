@@ -12,6 +12,9 @@ interface Props {
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 2]
 
+/** ٠٫٧٥ not ٠.٧٥: the Arabic decimal separator, and no trailing zeros. */
+const speedLabel = (value: number): string => toArabicDigits(String(value).replace('.', '\u066B'))
+
 function clock(seconds: number): string {
   if (!Number.isFinite(seconds) || seconds < 0) return toArabicDigits('0:00')
   const total = Math.floor(seconds)
@@ -186,7 +189,7 @@ export default function Player({ track, queue, onNext, onPrevious, onClose }: Pr
             className={`m-speed${speed === value ? ' active' : ''}`}
             onClick={() => changeSpeed(value)}
           >
-            {toArabicDigits(value)}×
+            <span dir="ltr">{speedLabel(value)}</span>×
           </button>
         ))}
       </div>
