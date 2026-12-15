@@ -1,0 +1,43 @@
+{
+  "note": "التلاوات من mp3quran.net، بتتسمع وتتنزّل من عندهم وقت التشغيل، ومش متضمّنة في التطبيق.",
+  "source": "https://mp3quran.net",
+  "attribution": "التلاوات من mp3quran.net",
+  "reciters": [
+    {
+      "slug": "minshawi",
+      "name": "محمد صديق المنشاوي",
+      "rewaya": "حفص عن عاصم",
+      "style": "مرتل",
+      "ayahBase": "https://verse.mp3quran.net/arabic/mohammad_alminshawi/128/",
+      "surahBase": "https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/",
+      "surahs": 114
+    },
+    {
+      "slug": "abdulbasit",
+      "name": "عبدالباسط عبدالصمد",
+      "rewaya": "حفص عن عاصم",
+      "style": "مرتل",
+      "ayahBase": "https://verse.mp3quran.net/arabic/abdulbasit_abdulsamad/128/",
+      "surahBase": "https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/",
+      "surahs": 114
+    },
+    {
+      "slug": "dosari",
+      "name": "ياسر الدوسري",
+      "rewaya": "حفص عن عاصم",
+      "style": "مرتل",
+      "ayahBase": "https://verse.mp3quran.net/arabic/yasser_aldossary/128/",
+      "surahBase": "https://cdn.mp3quran.net/audio/yasser-dosari/r1/",
+      "surahs": 114
+    },
+    {
+      "slug": "masarawi",
+      "name": "حفص عن عاصم - مرتل",
+      "rewaya": "حفص عن عاصم",
+      "style": 11,
+      "ayahBase": null,
+      "surahBase": "https://cdn.mp3quran.net/audio/ahmad-masarawi/r1/",
+      "surahs": 114
+    }
+  ]
+}

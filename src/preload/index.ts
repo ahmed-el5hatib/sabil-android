@@ -46,6 +46,11 @@ const api = {
   dump: process.env['SABIL_DUMP'] === '1',
   startPage: process.env['SABIL_MUSHAF_PAGE'] ?? null,
   reportDump: (payload: unknown) => ipcRenderer.invoke('sabil:dump', payload),
+  reciters: () => ipcRenderer.invoke('sabil:reciters'),
+  recitePlan: (slug: string, sura: number, ayahCount: number) =>
+    ipcRenderer.invoke('sabil:recite-plan', slug, sura, ayahCount),
+  reciteDownload: (slug: string, sura: number, ayahCount: number) =>
+    ipcRenderer.invoke('sabil:recite-download', slug, sura, ayahCount),
   updateState: () => ipcRenderer.invoke('sabil:update-state'),
   installUpdate: () => ipcRenderer.invoke('sabil:update-install'),
   onUpdate: (listener: (state: unknown) => void) => {

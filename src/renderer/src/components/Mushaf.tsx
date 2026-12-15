@@ -1,6 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { Channel } from '../../../shared/types'
-import type { Track } from './Player'
 import { arabicError } from '../lib/format'
 
 interface Sura {
@@ -189,7 +187,17 @@ function bare(text: string): string {
     .trim()
 }
 
-export default function Mushaf({ reciters, onPlay }: { reciters: Channel[]; onPlay: (track: Track) => void }): React.JSX.Element {
+interface Reciter {
+  slug: string
+  name: string
+  rewaya: string
+  style: string
+  ayahBase: string | null
+  surahBase: string | null
+  surahs: number
+}
+
+export default function Mushaf(): React.JSX.Element {
   const [meta, setMeta] = useState<Meta | null>(null)
   const [data, setData] = useState<PageData | null>(null)
   const [page, setPage] = useState(1)
@@ -197,9 +205,15 @@ export default function Mushaf({ reciters, onPlay }: { reciters: Channel[]; onPl
   const [index, setIndex] = useState<'sura' | 'juz' | 'page' | null>(null)
   const [query, setQuery] = useState('')
   const [matches, setMatches] = useState<Match[] | null>(null)
+  const [reciters, setReciters] = useState<Reciter[]>([])
   const [reciter, setReciter] = useState<string | null>(null)
+  const [files, setFiles] = useState<string[]>([])
+  const [audioIndex, setAudioIndex] = useState(0)
+  const [playing, setPlaying] = useState(false)
   const [reciting, setReciting] = useState(false)
   const [reciteNote, setReciteNote] = useState<string | null>(null)
+  const [downloaded, setDownloaded] = useState(false)
+  const audioRef = useRef<HTMLAudioElement | null>(null)
 
   useEffect(() => {
     void (async () => {
@@ -243,43 +257,88 @@ export default function Mushaf({ reciters, onPlay }: { reciters: Channel[]; onPl
     setIndex(null)
   }
 
+  useEffect(() => {
+    void (async () => {
+      const seed = (await window.sabil.reciters()) as { reciters: Reciter[] }
+      setReciters(seed.reciters ?? [])
+    })()
+  }, [])
+
   // The first reciter is ready to play, so the button is never a dead end.
   useEffect(() => {
-    if (!reciter && reciters.length > 0) setReciter(reciters[0].id)
+    if (!reciter && reciters.length > 0) setReciter(reciters[0].slug)
   }, [reciter, reciters])
 
-  /** The sura the open page starts with, which is what a recitation would follow. */
+  /** The sura the open page starts with, which is what a recitation follows. */
   const openSura = data?.headers[0]?.sura ?? data?.ayahs[0]?.sura ?? null
-  const suraName = meta && openSura ? (meta.suras.find((sura) => sura.n === openSura)?.name ?? null) : null
+  const suraInfo = meta && openSura ? meta.suras.find((sura) => sura.n === openSura) ?? null : null
+  const suraName = suraInfo?.name ?? null
+  const chosen = reciters.find((entry) => entry.slug === reciter) ?? null
 
-  const recite = async (): Promise<void> => {
-    if (!reciter || !suraName) return
+  const startRecite = async (): Promise<void> => {
+    if (!reciter || !suraInfo) return
     setReciting(true)
     setReciteNote(null)
     try {
-      const channel = reciters.find((entry) => entry.id === reciter)
-      const list = await window.sabil.lessons(reciter)
-      const wanted = bare(suraName)
-      const found = (list.lessons ?? []).filter((lesson) => bare(lesson.title).includes(wanted))
-      if (found.length === 0) {
-        setReciteNote(`مفيش تلاوة لسورة ${suraName} عند ${channel?.name ?? 'القارئ'} — جرّب قارئ تاني.`)
-        return
+      const plan = (await window.sabil.recitePlan(reciter, suraInfo.n, suraInfo.ayahs)) as {
+        kind: 'ayah' | 'surah'
+        files: string[]
+        local: boolean
       }
-      const lesson = found[0]
-      onPlay({
-        videoId: lesson.videoId,
-        title: lesson.title,
-        channel: channel?.name ?? '',
-        durationSeconds: lesson.durationSeconds,
-        kind: 'audio'
-      })
-      setReciteNote(null)
+      setFiles(plan.files)
+      setAudioIndex(0)
+      setDownloaded(plan.local)
+      setPlaying(true)
+    } catch (error) {
+      setReciteNote(arabicError(error instanceof Error ? error.message : String(error)))
+      setPlaying(false)
+    } finally {
+      setReciting(false)
+    }
+  }
+
+  const stopRecite = (): void => {
+    setPlaying(false)
+    setFiles([])
+    setAudioIndex(0)
+  }
+
+  const downloadRecite = async (): Promise<void> => {
+    if (!reciter || !suraInfo) return
+    setReciting(true)
+    setReciteNote('بينزّل السورة…')
+    try {
+      const result = (await window.sabil.reciteDownload(reciter, suraInfo.n, suraInfo.ayahs)) as {
+        files: number
+        kind: 'ayah' | 'surah'
+      }
+      setDownloaded(true)
+      setReciteNote(
+        result.kind === 'ayah'
+          ? `اتنزّلت السورة (${result.files} آية). هتشتغل من غير إنترنت.`
+          : 'اتنزّلت السورة. هتشتغل من غير إنترنت.'
+      )
     } catch (error) {
       setReciteNote(arabicError(error instanceof Error ? error.message : String(error)))
     } finally {
       setReciting(false)
     }
   }
+
+  // Drive the audio element from state, and roll on to the next ayah by itself.
+  useEffect(() => {
+    const element = audioRef.current
+    if (!element) return
+    if (!playing || files.length === 0) {
+      element.pause()
+      return
+    }
+    if (element.getAttribute('src') !== files[audioIndex]) element.setAttribute('src', files[audioIndex])
+    void element.play().catch((error: unknown) => {
+      setReciteNote(arabicError(error instanceof Error ? error.message : String(error)))
+      setPlaying(false)
+    })
+  }, [playing, files, audioIndex])
 
   if (!meta || !data) {
     return (
@@ -296,19 +355,48 @@ export default function Mushaf({ reciters, onPlay }: { reciters: Channel[]; onPl
         <div className="recite-chips">
           {reciters.map((entry) => (
             <button
-              key={entry.id}
+              key={entry.slug}
               type="button"
-              className={`chip${reciter === entry.id ? ' active' : ''}`}
-              onClick={() => setReciter(entry.id)}
+              className={`chip${reciter === entry.slug ? ' active' : ''}`}
+              onClick={() => {
+                setReciter(entry.slug)
+                stopRecite()
+                setReciteNote(null)
+              }}
             >
               {entry.name}
             </button>
           ))}
         </div>
-        <button type="button" className="primary small" disabled={!reciter || reciting} onClick={() => void recite()}>
-          {reciting ? 'بيجيب التلاوة…' : suraName ? `اسمع سورة ${suraName}` : 'اسمع السورة'}
+        <button
+          type="button"
+          className="primary small"
+          disabled={!reciter || reciting || !suraInfo}
+          onClick={() => (playing ? stopRecite() : void startRecite())}
+        >
+          {playing ? 'وقف' : reciting ? 'بيجهّز…' : suraName ? `اسمع سورة ${suraName}` : 'اسمع السورة'}
         </button>
-        {reciteNote ? <span className="muted small recite-note">{reciteNote}</span> : null}
+        <button type="button" className="ghost-button small" disabled={!reciter || reciting || downloaded} onClick={() => void downloadRecite()}>
+          {downloaded ? 'محمّلة' : 'نزّلها'}
+        </button>
+        <audio
+          ref={audioRef}
+          onEnded={() => {
+            if (audioIndex + 1 < files.length) setAudioIndex(audioIndex + 1)
+            else setPlaying(false)
+          }}
+          onError={() => {
+            setReciteNote('التلاوة مش راضية تشتغل. جرّب تاني أو نزّلها الأول.')
+            setPlaying(false)
+          }}
+        />
+        <span className="muted small recite-note">
+          {reciteNote ??
+            (chosen
+              ? `${chosen.rewaya}${chosen.ayahBase ? '' : ' — السورة كاملة، من غير تقسيم آيات'} · من mp3quran.net`
+              : '')}
+          {playing && files.length > 1 ? ` · الآية ${audioIndex + 1} من ${files.length}` : ''}
+        </span>
       </div>
 
       <header className="page-head">

@@ -9,7 +9,41 @@
       "channelId": "UCFBMhX6A_VmT4QIMDbiZ-jA",
       "verified": true,
       "note": "القناة اللي صفحات حلقات التفسير على موقع الشيخ نفسه بتضمّن فيديوهاتها",
-      "kind": "lesson"
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLRFzC_sNSH0jiTiIsTZCgpxE2Bcdr7BZM",
+          "title": "Surah Al-Baqarah - Sheikh El-Sahrawy's reflections on Holy Quran"
+        },
+        {
+          "id": "PLRFzC_sNSH0hSOMvud5J3_UF8NIqqKoXW",
+          "title": "سورة رقم 58"
+        },
+        {
+          "id": "PLRFzC_sNSH0gZHs3tBMiUrSNNgJ9TE5rJ",
+          "title": "سورة رقم 54"
+        },
+        {
+          "id": "PLRFzC_sNSH0ibawc-muT-i4frij21f8g7",
+          "title": "سورة رقم 26"
+        },
+        {
+          "id": "PLRFzC_sNSH0gKJ3dzJgxxRDxVDnxbn5sv",
+          "title": "سورة رقم 22"
+        },
+        {
+          "id": "PLRFzC_sNSH0hFt-RMfILrFsf4y45bq8gL",
+          "title": "سورة رقم 18"
+        },
+        {
+          "id": "PLRFzC_sNSH0iwU82e-fb5BQWhusYs6agK",
+          "title": "سورة رقم 14"
+        },
+        {
+          "id": "PLRFzC_sNSH0iSkelQsBMFb3iRUnf4idDA",
+          "title": "سورة رقم 10"
+        }
+      ]
     },
     {
       "id": "UCtF3YygTiodnYSw8vD3UJtQ",
@@ -19,7 +53,41 @@
       "channelId": "UCtF3YygTiodnYSw8vD3UJtQ",
       "verified": true,
       "note": null,
-      "kind": "lesson"
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLiTKQO5a7ZXlBVFXHBQWPa9DuGboQg5LR",
+          "title": "فتاوى في الحج"
+        },
+        {
+          "id": "PLiTKQO5a7ZXkmNg30C-3089mxdbY9DU_v",
+          "title": "فتاوى وتوجيهات"
+        },
+        {
+          "id": "PLiTKQO5a7ZXmjwOd5RJBI80yJpunudiQY",
+          "title": "فواصل مختارة"
+        },
+        {
+          "id": "PLiTKQO5a7ZXmgmTVDaPpdkwyflpAxdJTc",
+          "title": "فتاوى رمضانية"
+        },
+        {
+          "id": "PLiTKQO5a7ZXnW3leLCeeKK0vdUMiYt1OY",
+          "title": "من مشكلات الشباب"
+        },
+        {
+          "id": "PLiTKQO5a7ZXnpr1NQjnPKg_VOpFBaVThu",
+          "title": "برنامج مجالس شهر رمضان"
+        },
+        {
+          "id": "PLiTKQO5a7ZXl2P6rXuyEj-78skHQYWbjt",
+          "title": "فواصل ذي الحجة 38هـ"
+        },
+        {
+          "id": "PLiTKQO5a7ZXk638FPDSpyWQt_Ybwmbhdz",
+          "title": "فواصل جوال الشيخ"
+        }
+      ]
     },
     {
       "id": "UC7naRnmAOTwDPu738W2SljQ",
@@ -29,7 +97,41 @@
       "channelId": "UC7naRnmAOTwDPu738W2SljQ",
       "verified": true,
       "note": null,
-      "kind": "lesson"
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLy3WKANoSSM-BSzoqfbJQDSFNzWVaVB-h",
+          "title": "المناسبات الدينية"
+        },
+        {
+          "id": "PLy3WKANoSSM8NtccnDKWaNMpOyBXGo0sF",
+          "title": "أحاديث رمضان 1445 - خواطر رمضانية"
+        },
+        {
+          "id": "PLy3WKANoSSM_43qz1dVJbzATqdjnhgzAK",
+          "title": "أحاديث رمضان 1444هـ - مقتطفات رمضانية"
+        },
+        {
+          "id": "PLy3WKANoSSM8Xz4SXAEYBbb7MvVDZpNJ0",
+          "title": "الروائع العلمية"
+        },
+        {
+          "id": "PLy3WKANoSSM8m-rfKNSwV8cohm1DVP3dG",
+          "title": "ندوات مختلفة - أوكرانيا"
+        },
+        {
+          "id": "PLy3WKANoSSM_NtHK14lrmnX3cz6WO7VyH",
+          "title": "موضوعات مختلفة في التربية"
+        },
+        {
+          "id": "PLy3WKANoSSM8sfD-MLria7UQyCM_UZtch",
+          "title": "محاضرات خارجية – العراق"
+        },
+        {
+          "id": "PLy3WKANoSSM-wuVv9QREZ9QJU5XDJKna-",
+          "title": "روائع ذكرى السنة الهجرية 1441"
+        }
+      ]
     },
     {
       "id": "UCSdyoKDGT4Y8p6PFeeoCNnw",
@@ -39,7 +141,41 @@
       "channelId": "UCSdyoKDGT4Y8p6PFeeoCNnw",
       "verified": true,
       "note": null,
-      "kind": "recitation"
+      "kind": "recitation",
+      "series": [
+        {
+          "id": "PLTpsvf_ilQek",
+          "title": "بث مباشر"
+        },
+        {
+          "id": "PLAwFv2Pp2unym31V90eZ2BtjXguhAXRW3",
+          "title": "تسجيلات مسجد الإمام الحسين"
+        },
+        {
+          "id": "PLAwFv2Pp2unyOBwW7yUbhUUZ1ptaNoE4A",
+          "title": "المصحف المرتل أجزاء"
+        },
+        {
+          "id": "PLAwFv2Pp2unymNFBVt78y37Cf5R4cnECK",
+          "title": "تسجيلات الكويت"
+        },
+        {
+          "id": "PLAwFv2Pp2unxbr9D6J9hvxUNLA9OpWJL6",
+          "title": "رمضان 2020"
+        },
+        {
+          "id": "PLAwFv2Pp2unwJ4aOyT0tllGI40IL4CDBn",
+          "title": "الشيخ محمد صديق المنشاوي - الجزء  ٦ كاملا - مُجوَّد | Sheikh Al-Menshawy - Juz' 6 - Mujawad"
+        },
+        {
+          "id": "PLAwFv2Pp2unz2EXslLb4wGDCT2UBaikw2",
+          "title": "الشيخ محمد صديق المنشاوي - الجزء ٤ كاملا - مُرتَّل | Sheikh Al-Menshawy - Juz' 4 - Murattal"
+        },
+        {
+          "id": "PLAwFv2Pp2unxwOzPVmt_4brmhlkcMYH_W",
+          "title": "الشيخ محمد صديق المنشاوي - الجزء ٢ كاملا - مُرتَّل | Sheikh Al-Menshawy - Juz' 2 - Murattal"
+        }
+      ]
     },
     {
       "id": "UCt2q-yViX-xRLjt3Si81EFQ",
@@ -49,7 +185,41 @@
       "channelId": "UCt2q-yViX-xRLjt3Si81EFQ",
       "verified": true,
       "note": null,
-      "kind": "recitation"
+      "kind": "recitation",
+      "series": [
+        {
+          "id": "PL-umNy4ftCFG3raja_GtHKn6oRB-QgFN5",
+          "title": "تلاوات مختارة"
+        },
+        {
+          "id": "PL-umNy4ftCFGczOPb9jca8vl-neFR_hOe",
+          "title": "الختمة المجودة"
+        },
+        {
+          "id": "PL-umNy4ftCFGVDyZnvcQH7MIoFU5HCrJ2",
+          "title": "الشيخ عبد الباسط عبد الصمد - الجزء ٧ كاملا - مُجوَّد | Sheikh Abdulbasit - Juz' 7 - Mujawad"
+        },
+        {
+          "id": "PL-umNy4ftCFGWOMrOm1I825LT3hwgBQPM",
+          "title": "الشيخ عبد الباسط عبد الصمد - الجزء ٥ كاملا - مُجوَّد | Sheikh Abdulbasit - Juz' 5 - Mujawad"
+        },
+        {
+          "id": "PL-umNy4ftCFHTyxXHMiRkBrhyoU1-FT38",
+          "title": "الشيخ عبد الباسط عبد الصمد - الجزء ٣ كاملا - مُجوَّد | Sheikh Abdulbasit - Juz' 3 - Mujawad"
+        },
+        {
+          "id": "PL-umNy4ftCFGfXFbjP4BepAPx0AUOooc0",
+          "title": "الشيخ عبد الباسط عبد الصمد - الجزء ١ كاملا - مُرتَّل | Sheikh Abdulbasit - Juz' 1 Murattal"
+        },
+        {
+          "id": "PL-umNy4ftCFEC1KwT_qvYkgQf4Y8bCJ6A",
+          "title": "الشيخ عبد الباسط عبد الصمد - الجزء ٢٩ كاملا - مُجوَّد | Sheikh Abdulbasit - Juz' 29 - Mujawad"
+        },
+        {
+          "id": "PL-umNy4ftCFEcD-oHJIm-B7x1buGyWRju",
+          "title": "الشيخ عبد الباسط عبد الصمد - الجزء ٢٧ كاملا - مُجوَّد | Sheikh Abdulbasit - Juz' 27 - Mujawad"
+        }
+      ]
     },
     {
       "id": "UCf5vl3vN4zU2NSdcL-3Z5Nw",
@@ -59,7 +229,25 @@
       "channelId": "UCf5vl3vN4zU2NSdcL-3Z5Nw",
       "verified": true,
       "note": null,
-      "kind": "recitation"
+      "kind": "recitation",
+      "series": [
+        {
+          "id": "PLJ0OtlZGGQ20",
+          "title": "المصحف المرتل لعام 1447هـ | الشيخ الدكتور ياسر بن راشد الدوسري"
+        },
+        {
+          "id": "PLeMWTwP-JUoj8u6qtr3TTpwk4VDiXSF8S",
+          "title": "فروض 1446هـ"
+        },
+        {
+          "id": "PLeMWTwP-JUoi4LUqzy1aFWPtpNuLtHQ7p",
+          "title": "فروض 1444هـ"
+        },
+        {
+          "id": "PLeMWTwP-JUojDcWwEu5aVcYDqOHufwa6O",
+          "title": "المصحف المرتل للشيخ ياسر الدوسري"
+        }
+      ]
     },
     {
       "id": "UCKtLDrh3IgxwcZtxiTvOQAA",
@@ -70,7 +258,41 @@
       "verified": true,
       "note": null,
       "sourceName": "Dr. Ayman Swaid",
-      "kind": "lesson"
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLIrf_65Z3tD4",
+          "title": "تلقين سورة الأنفال - التلاوة المنهجية"
+        },
+        {
+          "id": "PLT_D3IhlcK68",
+          "title": "How to pronounce Quranic words"
+        },
+        {
+          "id": "PLPOBrN0AKyVs",
+          "title": "تلقين سورة آل عمران - التلاوة المنهجية"
+        },
+        {
+          "id": "PLJi21Zen45zT8_MwsbCgMjDrfNosRl2cz",
+          "title": "فوائد"
+        },
+        {
+          "id": "PLJi21Zen45zTf4hrlsDznvuBxEV91Cr9M",
+          "title": "المنظومات العلمية - مُسرَّعة"
+        },
+        {
+          "id": "PLJi21Zen45zT8XT2u_9a8r_61VWq1BCK7",
+          "title": "برنامج شموس القُرَّاء"
+        },
+        {
+          "id": "PLJi21Zen45zSiKtEd1zAlATEFcvOO2c2X",
+          "title": "برنامج شرح منظومة المفيد في التجويد"
+        },
+        {
+          "id": "PLJi21Zen45zTRjnApAsUVv8utyqG2W3zE",
+          "title": "شرح كتاب التجويد المصور AR"
+        }
+      ]
     },
     {
       "id": "UCszBO4J7l4d0YtmVuod3hLA",
@@ -80,7 +302,29 @@
       "channelId": "UCszBO4J7l4d0YtmVuod3hLA",
       "verified": true,
       "note": null,
-      "kind": "recitation"
+      "kind": "recitation",
+      "series": [
+        {
+          "id": "PLPWwkdrGhGPI",
+          "title": "صحيح البخارى"
+        },
+        {
+          "id": "PLeSwiuLgOF-0",
+          "title": "رواية البزى عن ابن كثير"
+        },
+        {
+          "id": "PLLOxLA649-a0",
+          "title": "رواية ورش من طريق الأصبهانى"
+        },
+        {
+          "id": "PLE8ViOPYAsfgNTI8zryuY4v3wLnpM-MpT",
+          "title": "حكاوي المعصراوي"
+        },
+        {
+          "id": "PLE8ViOPYAsfiHiHI3Soan7d61Jc5fUxFr",
+          "title": "برنامج تصحيح التلاوة والقراءة الصحيح للسور"
+        }
+      ]
     },
     {
       "id": "UCzUq5H8yLQSVZs2FROXpnhw",
@@ -91,7 +335,41 @@
       "verified": true,
       "note": null,
       "sourceName": "Global Committee for Quranic Reflection",
-      "kind": "lesson"
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLI7bQ6bfTLWY",
+          "title": "حكايات حمد  | أركان الإيمان"
+        },
+        {
+          "id": "PLCXe26fjZVbU",
+          "title": "قيام الليل"
+        },
+        {
+          "id": "PLKxHfnUOVy5Q",
+          "title": "بودكاست العراق"
+        },
+        {
+          "id": "PLWzuQTQAppY4",
+          "title": "الشيخ ظافر فالح الهاجري"
+        },
+        {
+          "id": "PLDP9fHfnE0JM",
+          "title": "الدعاء في القرآن | الشيخ صبيح المرى"
+        },
+        {
+          "id": "PLBP3oG2EGFio",
+          "title": "الشيخ حمد بن صالح الدعية"
+        },
+        {
+          "id": "PLTMg8pDoNCXPPV3S6zVY8toZ8Gpn2yedg",
+          "title": "سلسلة ليدبروا | الدكتور نواف العتيبي"
+        },
+        {
+          "id": "PLTMg8pDoNCXN-CFTtECTUfN6qG7axDnFu",
+          "title": "بودكاست تدبر | قطر"
+        }
+      ]
     },
     {
       "id": "UCCFclvIzI-oqdzQcJ-OOhEg",
@@ -102,7 +380,41 @@
       "verified": true,
       "note": null,
       "sourceName": "Dr. Ragheb El Sergany",
-      "kind": "lesson"
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLLzNOxnsSovI",
+          "title": "قصة الدولة الأموية"
+        },
+        {
+          "id": "PLORv40z5iItU",
+          "title": "قصة الفتنة الكبرى"
+        },
+        {
+          "id": "PLSVWH21xe614XZ4vDrwULvD4i-q7f0tTe",
+          "title": "رقائق نسائية"
+        },
+        {
+          "id": "PLSVWH21xe614RW46OKvZ2zcvCIOOGjTlQ",
+          "title": "قصة الإمام أبي حنيفة"
+        },
+        {
+          "id": "PLSVWH21xe616RMxWgN76OF4jEWbZXLUHQ",
+          "title": "قصة الدجال"
+        },
+        {
+          "id": "PLSVWH21xe614dtepdlYr95CFUflR5NakO",
+          "title": "حول ميلاد الرسول ﷺ"
+        },
+        {
+          "id": "PLSVWH21xe617nPX1hhiH5kjpuGqNS32gX",
+          "title": "فتوح الشام في خلافة عمر رضي الله عنه"
+        },
+        {
+          "id": "PLSVWH21xe614Ib-4WXXCRCJCkStWcThuf",
+          "title": "رقائق تاريخية الجزء الثاني [مواقف نسائية]"
+        }
+      ]
     },
     {
       "id": "UCch6Y4YgssEzMa4Q5zw4xjw",
@@ -112,7 +424,41 @@
       "channelId": "UCch6Y4YgssEzMa4Q5zw4xjw",
       "verified": true,
       "note": null,
-      "kind": "lesson"
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLSUcSqxe9RhzSz2UQGU4PZe-HjxDPRJil",
+          "title": "مقاطع عشر ذي الحجة_1447- 2026"
+        },
+        {
+          "id": "PLSUcSqxe9Rhxn8aeXVlHJOFRvyXD8VuRO",
+          "title": "مقاطع طريفة"
+        },
+        {
+          "id": "PLSUcSqxe9RhwGEq_73h6_5WLGgb8PBieF",
+          "title": "مقاطع محاضرة: من مشاعر الحج (3)"
+        },
+        {
+          "id": "PLSUcSqxe9RhxDXYBqBWm4JmTTXm4Tb4UO",
+          "title": "مقاطع محاضرة: رمضان أول مرة ج1"
+        },
+        {
+          "id": "PLSUcSqxe9RhxB2vdekgH9UUxUDkMxGLmO",
+          "title": "الصوفيــة والتصــوف"
+        },
+        {
+          "id": "PLSUcSqxe9Rhw7PhWHDMwsFvcmNquCN62T",
+          "title": "تاريــخ أمتنــا الحافــل"
+        },
+        {
+          "id": "PLSUcSqxe9RhwhziNF7nGaPbxbwVSBVQwb",
+          "title": "مقاطع من خطب الأعياد"
+        },
+        {
+          "id": "PLSUcSqxe9RhyzChEgdcVphQbUqZgyWlWU",
+          "title": "أسماء الله الحسنى"
+        }
+      ]
     },
     {
       "id": "UCpPZKwayH_pWPF20Ls0hgVw",
@@ -122,7 +468,41 @@
       "channelId": "UCpPZKwayH_pWPF20Ls0hgVw",
       "verified": true,
       "note": null,
-      "kind": "lesson"
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLbDRORmj0gydeAkSZ42cMmfwLQ1S-1YHJ",
+          "title": "حلقات الحبيب"
+        },
+        {
+          "id": "PLbDRORmj0gydQDEEDsOUISQTioxsQiAh4",
+          "title": "قصص الأنبياء رمضان 2024"
+        },
+        {
+          "id": "PLbDRORmj0gyfwgvzTOQeLIQ0bnwzLZhjk",
+          "title": "#سلسلة_الحبيب | نبيل العوضي | في #رمضان"
+        },
+        {
+          "id": "PLbDRORmj0gyevDGklUqlVqkxhulsF6IDq",
+          "title": "برنامج الدنيا قصص وعبر"
+        },
+        {
+          "id": "PLbDRORmj0gydNzexxDf-HufsQLbT3GIJl",
+          "title": "مقاطع مميزة من برنامج السيرة النبوية"
+        },
+        {
+          "id": "PLbDRORmj0gyfoBrW4MaEui6jPdcUY4blL",
+          "title": "برنامج الراحمون"
+        },
+        {
+          "id": "PLbDRORmj0gyeIMdG1rvZCMJMoloA6qyvx",
+          "title": "برنامج إلهي / الشيخ نبيل العوضي"
+        },
+        {
+          "id": "PLbDRORmj0gyfpGAgCRnEV9alfDYeERC53",
+          "title": "برنامج هل يستويان الشيخ نبيل العوضي"
+        }
+      ]
     },
     {
       "id": "UCTW4teojDBh2Bs2cDSMgztA",
@@ -132,7 +512,37 @@
       "channelId": "UCTW4teojDBh2Bs2cDSMgztA",
       "verified": true,
       "note": null,
-      "kind": "lesson"
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLZdjw9hH1a70",
+          "title": "سلسلة الدار الآخرة"
+        },
+        {
+          "id": "PLc2-obGCrv20",
+          "title": "برنامج قصة وفكرة | د. طارق السويدان"
+        },
+        {
+          "id": "PLATlJNRzYr-ClrEK9eZoiCOGgWD2_vD4v",
+          "title": "سلسلة هكذا علمني القرآن | د. طارق السويدان"
+        },
+        {
+          "id": "PLATlJNRzYr-DxRzfhP6pJ-XH23l7MmUO3",
+          "title": "قصص رائعة وملهمة | د. طارق السويدان"
+        },
+        {
+          "id": "PLATlJNRzYr-AygXG3IfpgE80zYlc8rYwc",
+          "title": "مقتطفات من برنامج أسرار الحج | د. طارق السويدان"
+        },
+        {
+          "id": "PLATlJNRzYr-D_M4zLVaFuENivRIyPX_b6",
+          "title": "أكاديمية إعداد القادة"
+        },
+        {
+          "id": "PLATlJNRzYr-Can0iz6A_P33ENlBSJiz20",
+          "title": "مقتطفات من برنامج الرسول القائد"
+        }
+      ]
     },
     {
       "id": "UCuIayeub56xP83u7u-_d-SQ",
@@ -142,7 +552,21 @@
       "channelId": "UCuIayeub56xP83u7u-_d-SQ",
       "verified": true,
       "note": null,
-      "kind": "lesson"
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLA4-YB8WmU_0",
+          "title": "سلسلة رحلة الخلود"
+        },
+        {
+          "id": "PLPkYGF_v57Yg",
+          "title": "سلسلة خبائث القلب"
+        },
+        {
+          "id": "PLP5vwT5on1hE",
+          "title": "سلسلة تذوق العبادات"
+        }
+      ]
     },
     {
       "id": "UCBoe29aQT-zMECFyyyO7H4Q",
@@ -153,7 +577,41 @@
       "verified": true,
       "note": null,
       "sourceName": "برنامج أكاديمية زاد - Zad academy",
-      "kind": "lesson"
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLH4NxcjPhgknoMR49to5RYo6I26ED6aNg",
+          "title": "التفسير - الدورة (3) المستوى (4)"
+        },
+        {
+          "id": "PLH4NxcjPhgknMmRM3XmRgTlHxcSeD5zGW",
+          "title": "الفوائد الجنية من كتب الأكاديمية"
+        },
+        {
+          "id": "PLH4NxcjPhgkkvGgrxdYymR0AWolhSxQmn",
+          "title": "الفوائد الجنيَّة من كتب الأكاديمية"
+        },
+        {
+          "id": "PLH4NxcjPhgknBbAskDi5empA0QjXSchOQ",
+          "title": "رمضان"
+        },
+        {
+          "id": "PLH4NxcjPhgklHPTzZhcUfUFInLtpioqA5",
+          "title": "التربية الإسلامية - الدورة (2) المستوى (4)"
+        },
+        {
+          "id": "PLH4NxcjPhgknP8YmUdubHEsuggQFdB9jr",
+          "title": "الفقه - الدورة (2) المستوى (4)"
+        },
+        {
+          "id": "PLH4NxcjPhgklrlRr8SsKMFNF37dHIPkUg",
+          "title": "دورة أصول الفقه شرح كتاب الأصول من علم الأصول لابن عثيمين"
+        },
+        {
+          "id": "PLH4NxcjPhgknv0xuQyLQCSCilTgAriQ4R",
+          "title": "المستوى (3) - العقيدة - الدورة (2)"
+        }
+      ]
     },
     {
       "id": "UC_FFy2YxiElNMba-t-6VwTA",
@@ -163,7 +621,29 @@
       "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
       "verified": true,
       "note": null,
-      "kind": "lesson"
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLZ2CTN6B0iQU",
+          "title": "قدوتكِ"
+        },
+        {
+          "id": "PLfXwNzxm6Q0U",
+          "title": "تأملات في سورة النمل"
+        },
+        {
+          "id": "PLIi5nfiD0RbPpNON_IjQfyHzlB8UBbZUi",
+          "title": "شرح حديث أم زرع"
+        },
+        {
+          "id": "PLIi5nfiD0RbOKIXASbfLLwp7TmSsmCMlE",
+          "title": "مقاطع الفيس بوك القصيرة"
+        },
+        {
+          "id": "PLIi5nfiD0RbO3Om_tOxK_JwMaViuNbHBu",
+          "title": "معلومة × دقيقة"
+        }
+      ]
     },
     {
       "id": "UCF3kYy_SVFZVj5-YbFriKpQ",
@@ -173,7 +653,8 @@
       "channelId": "UCF3kYy_SVFZVj5-YbFriKpQ",
       "verified": true,
       "note": null,
-      "kind": "lesson"
+      "kind": "lesson",
+      "series": []
     },
     {
       "id": "UCwttCEi9Fq1DgTd5Anil6rQ",
@@ -184,7 +665,42 @@
       "verified": true,
       "note": null,
       "sourceName": "Mustafa Hosny",
-      "kind": "lesson"
+      "kind": "lesson",
+      "series": [
+        {
+          "id": "PLRitpJjr6Btg",
+          "title": "دقيقة مميزة - أسوياء 2"
+        },
+        {
+          "id": "PLfdrNMrck8co",
+          "title": "حلقات برنامج \\"
+        },
+        {
+          "id": "PLSZxnimbj25Q",
+          "title": "دقيقة مميزة - تأملات"
+        },
+        {
+          "id": "PLc7ZrBu1UI00",
+          "title": "أدعية برنامج الحصن"
+        },
+        {
+          "id": "PLbl11jsQgDG8",
+          "title": "حلقات برنامج الحصن - مصطفى حسني - رمضان 1447 - 2026"
+        },
+        {
+          "id": "PLPgeZS_he7Xk",
+          "title": "شرح كتاب بداية الهداية - الطريق"
+        },
+        {
+          "id": "PLQ7QvTWzSdMw",
+          "title": "تلاوة قرآنية - نفوس"
+        },
+        {
+          "id": "PLZsfh6VJEoDA",
+          "title": "حلقات برنامج نفوس - مصطفى حسني - رمضان 1446 - 2025"
+        }
+      ]
     }
-  ]
+  ],
+  "seriesNote": "السلاسل دي مقروءة من صفحة القنوات نفسها على يوتيوب وقت البناء، مش مخمّنة من العناوين."
 }

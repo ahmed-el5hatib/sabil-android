@@ -40,3 +40,18 @@ Copyright 2010-2022 The Amiri Quran Project Authors.
 
 ## ترخيص التطبيق
 الكود خاص، والريبو مش مفتوح للعموم.
+
+## Recitation audio
+
+The recitations streamed and downloaded by the app are served by
+[mp3quran.net](https://mp3quran.net), read through their public developer API
+(`mp3quran.net/api`). Nothing is bundled with the app: every file is fetched at
+runtime from their CDN, and each reciter and rewaya is named on the item it
+belongs to.
+
+The app is used for personal, non-commercial listening, which is the same basis
+Quran.com's own terms describe for sound recordings («FOR YOUR PERSONAL,
+NON-COMMERCIAL USE ONLY», section 1.4 of their Terms and Conditions).
+
+If mp3quran.net asks for the audio to be removed, the recitation section is
+removed with it: the app ships no audio of its own.

@@ -2,6 +2,8 @@ import { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, session, shell 
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import channelSeed from '../shared/content/channels.json'
+import reciterSeed from '../shared/content/reciters.json'
+import { downloadSura, planFor, type ReciterEntry } from './engine/recite.js'
 import wirdData from '../shared/content/wird.json'
 import duasData from '../shared/content/duas.json'
 import quranRaw from '../shared/content/quran.json'
@@ -296,6 +298,20 @@ function registerIpc(): void {
     return next
   })
   // The Mushaf: text and page boundaries from Tanzil, read from disk.
+  ipcMain.handle('sabil:reciters', () => reciterSeed)
+
+  ipcMain.handle('sabil:recite-plan', (_event, slug: string, sura: number, ayahCount: number) => {
+    const reciter = (reciterSeed.reciters as ReciterEntry[]).find((entry) => entry.slug === slug)
+    if (!reciter) throw new Error('قارئ غير معروف')
+    return planFor(reciter, sura, ayahCount, userData())
+  })
+
+  ipcMain.handle('sabil:recite-download', async (_event, slug: string, sura: number, ayahCount: number) => {
+    const reciter = (reciterSeed.reciters as ReciterEntry[]).find((entry) => entry.slug === slug)
+    if (!reciter) throw new Error('قارئ غير معروف')
+    return downloadSura(reciter, sura, ayahCount, userData())
+  })
+
   ipcMain.handle('sabil:update-state', () => updateState())
   ipcMain.handle('sabil:update-install', () => installUpdate())
 
@@ -305,7 +321,12 @@ function registerIpc(): void {
   })
 
   ipcMain.handle('sabil:mushaf-meta', () => ({
-    suras: quranData.suras.map((sura) => ({ n: sura.n, name: sura.name, tname: sura.tname ?? '' })),
+    suras: quranData.suras.map((sura) => ({
+      n: sura.n,
+      name: sura.name,
+      tname: sura.tname ?? '',
+      ayahs: sura.ayahs
+    })),
     juzs: quranData.juzs,
     pageCount: quranData.pages.length,
     pages: quranData.pages.map((page) => ({ n: page.n, start: page.start })),
