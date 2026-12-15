@@ -29,6 +29,7 @@ const suras = [...xml.matchAll(/<sura\s+([^/>]+)\/>/g)].map(([, attrs]) => {
   return {
     n: Number(get('index')),
     name: get('name'),
+    tname: get('tname'),
     ayahs: Number(get('ayas')),
     start: Number(get('start')),
     type: get('type')

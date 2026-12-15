@@ -37,6 +37,7 @@ export async function fetchChannelLessons(channel: Channel, options: LessonsOpti
 
   const lessons: Lesson[] = []
   const seen = new Set<string>()
+  const titles = new Set<string>()
   let lastError: Error | null = null
 
   for (const url of lists) {
@@ -49,6 +50,13 @@ export async function fetchChannelLessons(channel: Channel, options: LessonsOpti
       })
       for (const entry of summary.entries) {
         if (!entry.id || seen.has(entry.id)) continue
+        // A course tab fills with clips otherwise: the newest item on some of
+        // these channels is under a minute. Keep lessons, drop the clips, and
+        // drop a repeated upload of the same title.
+        if (typeof entry.durationSeconds === 'number' && entry.durationSeconds > 0 && entry.durationSeconds < 150) continue
+        const titleKey = (entry.title ?? '').trim()
+        if (titleKey && titles.has(titleKey)) continue
+        if (titleKey) titles.add(titleKey)
         seen.add(entry.id)
         lessons.push({
           videoId: entry.id,

@@ -1,104 +1,167 @@
 {
-  "note": "ترتيب القنوات مقصود: التفسير أولاً، وبعده الدروس العامة، ومصطفى حسني في الآخر. القنوات اللي لسه بتتأكد مكتوب عليها كده ومفيش محتوى بيتعرض باسمها.",
+  "note": "ترتيب الطالب: التفسير، التلاوة، التجويد، التدبر، السيرة، البودكاست، الدورات، ثم الدروس العامة. الشعراوي مثبّت أول القايمة ومصطفى حسني آخرها. الأسماء زي ما كتبها أصحابها.",
   "channels": [
     {
       "id": "sharawy",
       "name": "الشعراوي — التفسير",
+      "category": "تفسير",
       "url": "https://www.youtube.com/channel/UCFBMhX6A_VmT4QIMDbiZ-jA/videos",
       "channelId": "UCFBMhX6A_VmT4QIMDbiZ-jA",
       "verified": true,
-      "note": "التحقق من موقع الشيخ نفسه: صفحات حلقات التفسير على sharawe.com بتضمّن فيديوهات القناة دي، فهي المرجع اللي العيلة بتشير له",
-      "addedAt": 1765830000000
+      "note": "القناة اللي صفحات حلقات التفسير على موقع الشيخ نفسه بتضمّن فيديوهاتها"
     },
     {
-      "id": "huwayni",
-      "name": "الشيخ أبو إسحاق الحويني",
-      "url": "https://www.youtube.com/@alhuwayni/videos",
-      "channelId": "UC43bHWI3eZwfxOONWdQBi-w",
+      "id": "UCtF3YygTiodnYSw8vD3UJtQ",
+      "name": "قناة الشيخ محمد ابن عثيمين الرسمية",
+      "category": "تفسير",
+      "url": "https://www.youtube.com/channel/UCtF3YygTiodnYSw8vD3UJtQ/videos",
+      "channelId": "UCtF3YygTiodnYSw8vD3UJtQ",
       "verified": true,
-      "note": "قناة مؤسسته. اللي بينزل أرشيف قديم بيتنشر، مش دروس جديدة",
-      "addedAt": 1765830000000
+      "note": null
     },
     {
-      "id": "nabulsy",
-      "name": "موسوعة النابلسي للعلوم الإسلامية",
-      "url": "https://www.youtube.com/@nabulsiencyclopedia/videos",
+      "id": "UC7naRnmAOTwDPu738W2SljQ",
+      "name": "القناة الرسمية لموسوعة النابلسي للعلوم الإسلامية",
+      "category": "تفسير",
+      "url": "https://www.youtube.com/channel/UC7naRnmAOTwDPu738W2SljQ/videos",
       "channelId": "UC7naRnmAOTwDPu738W2SljQ",
       "verified": true,
-      "note": "القناة الرسمية للموسوعة. في قنوات معجبين أكبر منها بالاسم، مش هي اللي بتتعرض هنا",
-      "addedAt": 1765830000000
+      "note": null
     },
     {
-      "id": "amgad-samir-science",
-      "name": "أمجد سمير | القناة العلمية",
-      "url": "https://www.youtube.com/channel/UCoFflcHXUS78RlNMQJDbNGw/videos",
-      "channelId": "UCoFflcHXUS78RlNMQJDbNGw",
+      "id": "UCSdyoKDGT4Y8p6PFeeoCNnw",
+      "name": "القناة الرسمية للشيخ محمد صديق المنشاوي",
+      "category": "تلاوة",
+      "url": "https://www.youtube.com/channel/UCSdyoKDGT4Y8p6PFeeoCNnw/videos",
+      "channelId": "UCSdyoKDGT4Y8p6PFeeoCNnw",
       "verified": true,
-      "note": "قناته التانية الرسمية، شرح كتب وسلاسل طويلة",
-      "addedAt": 1765830000000
+      "note": null
     },
     {
-      "id": "amgad-samir",
-      "name": "أمجد سمير",
-      "url": "https://www.youtube.com/@amgad_samir/videos",
-      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "id": "UCt2q-yViX-xRLjt3Si81EFQ",
+      "name": "القناة الرسمية للشيخ عبد الباسط عبد الصمد",
+      "category": "تلاوة",
+      "url": "https://www.youtube.com/channel/UCt2q-yViX-xRLjt3Si81EFQ/videos",
+      "channelId": "UCt2q-yViX-xRLjt3Si81EFQ",
       "verified": true,
-      "note": null,
-      "addedAt": 1765830000000
+      "note": null
     },
     {
-      "id": "ahmed-elaraby",
-      "name": "د. أحمد العربي",
-      "url": "https://www.youtube.com/@Drahmedelarabyofficial/videos",
-      "channelId": "UCF3kYy_SVFZVj5-YbFriKpQ",
+      "id": "UCf5vl3vN4zU2NSdcL-3Z5Nw",
+      "name": "أ.د ياسر بن راشد الدوسري",
+      "category": "تلاوة",
+      "url": "https://www.youtube.com/channel/UCf5vl3vN4zU2NSdcL-3Z5Nw/videos",
+      "channelId": "UCf5vl3vN4zU2NSdcL-3Z5Nw",
       "verified": true,
-      "note": null,
-      "addedAt": 1765830000000
+      "note": null
     },
     {
-      "id": "omar-abdelkafy",
-      "name": "عمر عبد الكافي",
-      "url": "https://www.youtube.com/@abdelkafytube/videos",
-      "channelId": "UCKUOmGXE9Ytlc2EzpGqimtw",
+      "id": "UCKtLDrh3IgxwcZtxiTvOQAA",
+      "name": "Dr. Ayman Swaid",
+      "category": "تجويد",
+      "url": "https://www.youtube.com/channel/UCKtLDrh3IgxwcZtxiTvOQAA/videos",
+      "channelId": "UCKtLDrh3IgxwcZtxiTvOQAA",
       "verified": true,
-      "note": null,
-      "addedAt": 1765830000000
+      "note": null
     },
     {
-      "id": "hazem-shouman",
-      "name": "د. حازم شومان",
-      "url": "https://www.youtube.com/channel/UCPuLTQ4ftEgpxfdSlN3Guhg/videos",
-      "channelId": "UCPuLTQ4ftEgpxfdSlN3Guhg",
+      "id": "UCszBO4J7l4d0YtmVuod3hLA",
+      "name": "أ.د. أحمد عيسى المعصراوي",
+      "category": "تجويد",
+      "url": "https://www.youtube.com/channel/UCszBO4J7l4d0YtmVuod3hLA/videos",
+      "channelId": "UCszBO4J7l4d0YtmVuod3hLA",
       "verified": true,
-      "note": null,
-      "addedAt": 1765830000000
+      "note": null
     },
     {
-      "id": "samir-mostafa",
-      "name": "الشيخ سمير مصطفى",
-      "url": "https://www.youtube.com/@samirmoustafa/videos",
+      "id": "UCzUq5H8yLQSVZs2FROXpnhw",
+      "name": "Global Committee for Quranic Reflection",
+      "category": "تدبر",
+      "url": "https://www.youtube.com/channel/UCzUq5H8yLQSVZs2FROXpnhw/videos",
+      "channelId": "UCzUq5H8yLQSVZs2FROXpnhw",
+      "verified": true,
+      "note": null
+    },
+    {
+      "id": "UCCFclvIzI-oqdzQcJ-OOhEg",
+      "name": "Dr. Ragheb El Sergany",
+      "category": "السيرة",
+      "url": "https://www.youtube.com/channel/UCCFclvIzI-oqdzQcJ-OOhEg/videos",
+      "channelId": "UCCFclvIzI-oqdzQcJ-OOhEg",
+      "verified": true,
+      "note": null
+    },
+    {
+      "id": "UCch6Y4YgssEzMa4Q5zw4xjw",
+      "name": "قناة الشيخ سمير مصطفى الرسمية",
+      "category": "السيرة",
+      "url": "https://www.youtube.com/channel/UCch6Y4YgssEzMa4Q5zw4xjw/videos",
       "channelId": "UCch6Y4YgssEzMa4Q5zw4xjw",
       "verified": true,
-      "note": null,
-      "addedAt": 1765830000000
+      "note": null
     },
     {
-      "id": "mohamed-hassan",
-      "name": "الشيخ د. محمد حسان",
-      "url": "https://www.youtube.com/channel/UCr4Kz8-cozLWzGYa1WICePw/videos",
-      "channelId": "UCr4Kz8-cozLWzGYa1WICePw",
+      "id": "UCpPZKwayH_pWPF20Ls0hgVw",
+      "name": "الشيخ نبيل العوضي",
+      "category": "السيرة",
+      "url": "https://www.youtube.com/channel/UCpPZKwayH_pWPF20Ls0hgVw/videos",
+      "channelId": "UCpPZKwayH_pWPF20Ls0hgVw",
       "verified": true,
-      "note": null,
-      "addedAt": 1765830000000
+      "note": null
     },
     {
-      "id": "mostafa-hosny",
-      "name": "مصطفى حسني",
-      "url": "https://www.youtube.com/@MustafaHosny/videos",
+      "id": "UCTW4teojDBh2Bs2cDSMgztA",
+      "name": "د. طارق السويدان",
+      "category": "السيرة",
+      "url": "https://www.youtube.com/channel/UCTW4teojDBh2Bs2cDSMgztA/videos",
+      "channelId": "UCTW4teojDBh2Bs2cDSMgztA",
+      "verified": true,
+      "note": null
+    },
+    {
+      "id": "UCuIayeub56xP83u7u-_d-SQ",
+      "name": "فاهم بودكاست",
+      "category": "بودكاست",
+      "url": "https://www.youtube.com/channel/UCuIayeub56xP83u7u-_d-SQ/videos",
+      "channelId": "UCuIayeub56xP83u7u-_d-SQ",
+      "verified": true,
+      "note": null
+    },
+    {
+      "id": "UCBoe29aQT-zMECFyyyO7H4Q",
+      "name": "برنامج أكاديمية زاد - Zad academy",
+      "category": "دورات",
+      "url": "https://www.youtube.com/channel/UCBoe29aQT-zMECFyyyO7H4Q/videos",
+      "channelId": "UCBoe29aQT-zMECFyyyO7H4Q",
+      "verified": true,
+      "note": null
+    },
+    {
+      "id": "UC_FFy2YxiElNMba-t-6VwTA",
+      "name": "أمجد سمير",
+      "category": "دروس عامة",
+      "url": "https://www.youtube.com/channel/UC_FFy2YxiElNMba-t-6VwTA/videos",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "verified": true,
+      "note": null
+    },
+    {
+      "id": "UCF3kYy_SVFZVj5-YbFriKpQ",
+      "name": "د. أحمد العربي",
+      "category": "دروس عامة",
+      "url": "https://www.youtube.com/channel/UCF3kYy_SVFZVj5-YbFriKpQ/videos",
+      "channelId": "UCF3kYy_SVFZVj5-YbFriKpQ",
+      "verified": true,
+      "note": null
+    },
+    {
+      "id": "UCwttCEi9Fq1DgTd5Anil6rQ",
+      "name": "Mustafa Hosny",
+      "category": "دروس عامة",
+      "url": "https://www.youtube.com/channel/UCwttCEi9Fq1DgTd5Anil6rQ/videos",
       "channelId": "UCwttCEi9Fq1DgTd5Anil6rQ",
       "verified": true,
-      "note": null,
-      "addedAt": 1765830000000
+      "note": null
     }
   ]
 }

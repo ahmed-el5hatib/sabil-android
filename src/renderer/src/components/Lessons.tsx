@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import type { Lesson } from '../../../shared/types'
 import type { Track } from './Player'
 import type { AppState, Channel, ChannelLessons, Settings, ToolState } from '../../../shared/types'
 import { errorDetail } from '../lib/format'
@@ -15,11 +16,58 @@ interface Props {
   onPlay: (track: Track) => void
 }
 
+function toArabic(value: number): string {
+  return String(value)
+    .split('')
+    .map((d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
+    .join('')
+}
+
+/** Normalise a surah name so "Al-Baqara", "al baqara" and "البقرة" all match. */
+function normalise(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+    .replace(/[\u0622\u0623\u0625\u0671]/g, 'ا')
+    .replace(/[-'’`]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+interface Placement {
+  sura: number | null
+  from: number | null
+  to: number | null
+}
+
+/**
+ * Where a lesson sits in the Quran, read from its own title.
+ *
+ * The Sheikh's tafsir titles carry the surah and the ayah range; that mapping
+ * is what orders the list the way a student reads, and what the mushaf link
+ * will use later. A title we cannot read stays unplaced rather than guessed.
+ */
+function placeOf(title: string, suras: Array<{ n: number; name: string; tname?: string }>): Placement {
+  const text = normalise(title)
+  const range = /(?:verses?|ayah|ayat|ايات|الايات|من الاية)\s*(\d+)(?:\s*(?:to|till|-|الى|إلى)\s*(\d+))?/.exec(text)
+  for (const sura of suras) {
+    const names = [normalise(sura.name), normalise(sura.tname ?? '')].filter((name) => name.length > 2)
+    if (!names.some((name) => text.includes(name))) continue
+    return {
+      sura: sura.n,
+      from: range ? Number(range[1]) : null,
+      to: range ? Number(range[2] ?? range[1]) : null
+    }
+  }
+  return { sura: null, from: null, to: null }
+}
+
 export default function Lessons({ channels, settings, tools, onChannels, onSettings, onOpenSettings, onPlay }: Props): React.JSX.Element {
   const [selected, setSelected] = useState<string | null>(null)
   const [lessons, setLessons] = useState<ChannelLessons | null>(null)
   const [loading, setLoading] = useState(false)
-  const [playing, setPlaying] = useState<{ videoId: string; title: string } | null>(null)
+  const [suras, setSuras] = useState<Array<{ n: number; name: string; tname?: string }>>([])
+  const [query, setQuery] = useState('')
   const [audioOnly, setAudioOnly] = useState(settings.audioOnly)
   const [adding, setAdding] = useState('')
   const [addError, setAddError] = useState<string | null>(null)
@@ -42,6 +90,12 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
     },
     []
   )
+
+  useEffect(() => {
+    void window.sabil.mushafMeta().then((meta) => {
+      setSuras((meta as { suras: Array<{ n: number; name: string; tname?: string }> }).suras)
+    })
+  }, [])
 
   // Open the first verified channel, so the tab is never blank.
   useEffect(() => {
@@ -96,6 +150,52 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
   }
 
   const needsTool = !tools.ytdlp.available
+
+  /** Lessons placed in the Quran, ordered by surah then first ayah. */
+  const rows = (() => {
+    const list = (lessons?.lessons ?? []).filter((lesson) => {
+      if (!query.trim()) return true
+      const needle = normalise(query)
+      return normalise(lesson.title).includes(needle) || normalise(arabicTitle(lesson))?.includes(needle)
+    })
+    const placed = list
+      .map((lesson) => ({ lesson, place: placeOf(lesson.title, suras) }))
+      .map((row) => ({
+        ...row,
+        title: arabicTitle(row.lesson),
+        order: row.place.sura === null ? Number.MAX_SAFE_INTEGER : row.place.sura * 10000 + (row.place.from ?? 0)
+      }))
+      .sort((a, b) => a.order - b.order)
+    const out: Array<{ kind: 'sura'; sura: number; name: string } | { kind: 'lesson'; lesson: Lesson; title: string }> = []
+    let currentSura = -1
+    for (const row of placed) {
+      if (row.place.sura !== null && row.place.sura !== currentSura) {
+        currentSura = row.place.sura
+        out.push({ kind: 'sura', sura: currentSura, name: suras.find((item) => item.n === currentSura)?.name ?? '' })
+      }
+      out.push({ kind: 'lesson', lesson: row.lesson, title: row.title })
+    }
+    return out
+  })()
+
+  function arabicTitle(lesson: Lesson): string {
+    const place = placeOf(lesson.title, suras)
+    if (place.sura === null) return lesson.title
+    const name = suras.find((item) => item.n === place.sura)?.name ?? ''
+    if (place.from === null) return `تفسير سورة ${name}`
+    const range = place.to && place.to !== place.from ? `${toArabic(place.from)}–${toArabic(place.to)}` : toArabic(place.from)
+    return `تفسير سورة ${name} — الآيات ${range}`
+  }
+
+  const play = (lesson: Lesson, title: string): void => {
+    onPlay({
+      videoId: lesson.videoId,
+      title,
+      channel: channel?.name ?? null,
+      durationSeconds: lesson.durationSeconds,
+      kind: settings.audioOnly ? 'audio' : 'video'
+    })
+  }
 
   return (
     <section className="page lessons">
@@ -171,7 +271,10 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
           ) : (
             <>
               <div className="lesson-pane-head">
-                <h2 className="card-title">{channel.name}</h2>
+                <h2 className="card-title">
+                  {channel.name}
+                  {channel.verified ? <span className="badge verified" title={channel.note ?? ''}>موثّقة</span> : null}
+                </h2>
                 <button
                   type="button"
                   className="ghost-button small"
@@ -183,7 +286,14 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
                 </button>
               </div>
 
-              {channel.note ? <p className="muted small lesson-note">{channel.note}</p> : null}
+              <div className="lesson-search">
+                <input
+                  className="input"
+                  value={query}
+                  placeholder="دوّر في دروس القناة"
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </div>
 
               {lessons?.error ? (
                 <div className="notice error">
@@ -196,6 +306,40 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
               ) : null}
 
               <ul className="lesson-list">
+                {rows.map((row) =>
+                  row.kind === 'sura' ? (
+                    <li key={`h-${row.sura}`} className="lesson-group">
+                      سورة {row.name}
+                    </li>
+                  ) : (
+                    <li key={row.lesson.videoId}>
+                      <span className="thumb">
+                        <img
+                          src={`https://i.ytimg.com/vi/${row.lesson.videoId}/mqdefault.jpg`}
+                          alt=""
+                          loading="lazy"
+                          onError={(event) => {
+                            event.currentTarget.style.display = 'none'
+                          }}
+                        />
+                      </span>
+                      <div className="lesson-text">
+                        <button type="button" className="lesson-title" onClick={() => play(row.lesson, row.title)}>
+                          {row.title}
+                        </button>
+                        <span className="muted small">{humanDuration(row.lesson.durationSeconds)}</span>
+                      </div>
+                      <div className="lesson-actions">
+                        <button type="button" className="primary small" onClick={() => play(row.lesson, row.title)}>
+                          شغّل
+                        </button>
+                      </div>
+                    </li>
+                  )
+                )}
+              </ul>
+
+              <ul className="lesson-list legacy" hidden>
                 {(lessons?.lessons ?? []).map((lesson) => (
                   <li key={lesson.videoId}>
                     {/* A missing thumbnail is a quiet blank tile, not a broken image. */}

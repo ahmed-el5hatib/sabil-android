@@ -1923,3 +1923,40 @@ a {
   padding: 0 0 var(--sp-2);
   line-height: 1.9;
 }
+
+/* Lessons: grouped by surah, one clear action per row. */
+.lesson-group {
+  display: block;
+  padding: var(--sp-2) 0 var(--sp-1);
+  font-family: 'Aref Ruqaa', serif;
+  font-size: var(--fs-title);
+  color: var(--bronze);
+  border-bottom: 1px solid var(--line);
+}
+
+.lesson-search {
+  margin: 0 0 var(--sp-2);
+}
+
+.lesson-search .input {
+  width: 100%;
+  max-width: 320px;
+}
+
+.badge.verified {
+  margin-inline-start: var(--sp-2);
+  font-family: 'Cairo', sans-serif;
+  font-size: var(--fs-micro);
+  font-weight: 500;
+  vertical-align: middle;
+}
+
+.primary.small {
+  height: 34px;
+  padding: 0 var(--sp-3);
+  font-size: var(--fs-small);
+}
+
+.lesson-list.legacy {
+  display: none;
+}
