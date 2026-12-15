@@ -1,0 +1,761 @@
+@font-face {
+  font-family: 'Aref Ruqaa';
+  src: url('./assets/fonts/ArefRuqaa-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
+
+@font-face {
+  font-family: 'Cairo';
+  src: url('./assets/fonts/Cairo.ttf') format('truetype');
+  font-weight: 200 900;
+  font-display: block;
+}
+
+:root {
+  /* Palette 2: navy, cream, bronze, with a brighter gold for the wordmark. */
+  --navy: #14213d;
+  --navy-deep: #0e1830;
+  --navy-soft: #1d2d52;
+  --cream: #f4ede1;
+  --surface: #fbf7ef;
+  --bronze: #b08d57;
+  --gold: #c9a227;
+  --gold-soft: rgba(201, 162, 39, 0.18);
+  --ink: #16203a;
+  --muted: rgba(22, 32, 58, 0.62);
+  --line: rgba(22, 32, 58, 0.12);
+  --danger: #a13b2a;
+  --radius: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: 'Cairo', system-ui, sans-serif;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.display {
+  font-family: 'Aref Ruqaa', serif;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* ------------------------------------------------------------------ shell */
+
+.boot {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: var(--cream);
+}
+
+.app {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 248px;
+  grid-template-rows: 1fr auto;
+  grid-template-areas:
+    'main sidebar'
+    'tray tray';
+  background: var(--cream);
+}
+
+.sidebar {
+  grid-area: sidebar;
+  background: var(--navy-deep);
+  color: var(--cream);
+  display: flex;
+  flex-direction: column;
+  padding: 22px 18px;
+  gap: 26px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand-name {
+  font-family: 'Aref Ruqaa', serif;
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.brand-sub {
+  font-size: 12px;
+  color: rgba(244, 237, 225, 0.62);
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nav-item {
+  text-align: right;
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: rgba(244, 237, 225, 0.78);
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.nav-item:hover {
+  background: rgba(244, 237, 225, 0.07);
+  color: var(--cream);
+}
+
+.nav-item.active {
+  background: rgba(201, 162, 39, 0.14);
+  color: var(--cream);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+
+.sidebar-foot {
+  margin-top: auto;
+  font-size: 12px;
+  color: rgba(244, 237, 225, 0.45);
+}
+
+.main {
+  grid-area: main;
+  overflow-y: auto;
+  padding: 30px 34px 40px;
+}
+
+.page {
+  max-width: 880px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.page-head h1 {
+  font-size: 32px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.page-head p {
+  margin: 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 12.5px;
+}
+
+.pad {
+  padding: 16px 4px;
+}
+
+.clamp {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 520px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.row.end {
+  justify-content: flex-end;
+}
+
+/* ------------------------------------------------------------------ cards */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  box-shadow: 0 1px 0 rgba(22, 32, 58, 0.04);
+}
+
+.card-title {
+  font-family: 'Aref Ruqaa', serif;
+  font-weight: 400;
+  font-size: 19px;
+  margin: 0 0 10px;
+}
+
+.card-body {
+  margin: 0;
+  font-size: 16.5px;
+  line-height: 2;
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.ref {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.badge {
+  font-size: 12px;
+  background: var(--gold-soft);
+  color: #7d6215;
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+.verse {
+  background: var(--navy);
+  color: var(--cream);
+  border: 0;
+  text-align: center;
+  padding: 40px 28px 32px;
+}
+
+.verse-text {
+  font-family: 'Cairo', system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 2.05;
+  margin: 0 0 14px;
+}
+
+.verse .ref {
+  color: rgba(244, 237, 225, 0.6);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+/* --------------------------------------------------------------- controls */
+
+.primary {
+  background: var(--navy);
+  color: var(--cream);
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 20px;
+}
+
+.primary:disabled,
+.ghost-button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.ghost-button {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 16px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.ghost-button:hover:not(:disabled) {
+  border-color: rgba(22, 32, 58, 0.3);
+}
+
+.ghost-button.small {
+  padding: 5px 12px;
+  font-size: 13px;
+}
+
+.link {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--navy-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-size: 13.5px;
+}
+
+.input {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 12px;
+  min-width: 220px;
+  font: inherit;
+}
+
+.input:focus {
+  outline: 2px solid var(--gold-soft);
+  border-color: var(--gold);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-size: 13.5px;
+}
+
+.chip.active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--cream);
+}
+
+.chip:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+
+.notice {
+  background: var(--gold-soft);
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin: 0;
+  font-size: 13.5px;
+}
+
+.notice.error {
+  background: rgba(161, 59, 42, 0.07);
+  border-color: rgba(161, 59, 42, 0.3);
+  color: var(--danger);
+}
+
+.error-text {
+  color: var(--danger);
+}
+
+/* --------------------------------------------------------------- lessons */
+
+.lessons-body {
+  display: grid;
+  grid-template-columns: 236px 1fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.channel-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.channel-list li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.channel {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 10px 12px;
+  text-align: right;
+}
+
+.channel:hover {
+  background: rgba(22, 32, 58, 0.05);
+}
+
+.channel.active {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.channel.pending .channel-name {
+  color: var(--muted);
+}
+
+.channel-name {
+  font-size: 14.5px;
+}
+
+.channel-state {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.remove {
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font-size: 16px;
+  padding: 0 4px;
+  opacity: 0;
+}
+
+.channel-list li:hover .remove {
+  opacity: 1;
+}
+
+.lesson-pane {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.lesson-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lesson-pane-head .card-title {
+  margin: 0;
+}
+
+.player-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.player-frame iframe,
+.player-frame webview {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.player.audio-only .player-frame iframe,
+.player-frame webview {
+  opacity: 0;
+}
+
+.player-mask {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--navy-deep);
+  color: var(--gold);
+  font-family: 'Aref Ruqaa', serif;
+  font-size: 22px;
+}
+
+.player-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.player-title {
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lesson-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.lesson-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.thumb {
+  width: 92px;
+  height: 52px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: none;
+  background: rgba(22, 32, 58, 0.07);
+}
+
+.lesson-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.lesson-title {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: right;
+  font-size: 14.5px;
+  line-height: 1.5;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.lesson-title:hover {
+  color: var(--navy-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ----------------------------------------------------------------- duas */
+
+.dua-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ------------------------------------------------------------- downloads */
+
+.tray {
+  grid-area: tray;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  max-height: 42vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.tray-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: none;
+  border: 0;
+  padding: 10px 34px;
+  font-size: 13.5px;
+}
+
+.tray-list {
+  list-style: none;
+  margin: 0;
+  padding: 0 34px 14px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.job {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+
+.job-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.job-title {
+  font-size: 13.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.job-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.bar {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(22, 32, 58, 0.09);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  background: var(--gold);
+  transition: width 200ms ease;
+}
+
+/* ---------------------------------------------------------------- modals */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(14, 24, 48, 0.45);
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  z-index: 50;
+}
+
+.modal {
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 24px 26px;
+  width: min(460px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 24px 60px rgba(14, 24, 48, 0.28);
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 24px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-start;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.field {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field legend {
+  font-size: 12.5px;
+  color: var(--muted);
+  padding: 0;
+}
+
+.value {
+  margin: 0;
+  font-size: 14.5px;
+}
+
+.share {
+  width: min(520px, 100%);
+}
+
+.share-canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+/* -------------------------------------------------------------- settings */
+
+.settings .card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.setting-row:first-of-type {
+  border-top: 0;
+  padding-top: 0;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(22, 32, 58, 0.18);
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}

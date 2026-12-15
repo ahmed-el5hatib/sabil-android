@@ -1,0 +1,61 @@
+import { contextBridge, ipcRenderer } from 'electron'
+import type {
+  AppState,
+  Channel,
+  ChannelLessons,
+  DownloadJob,
+  DownloadRequest,
+  DuaCategory,
+  SaveResult,
+  Settings,
+  ToolProgress,
+  ToolState,
+  WirdDay
+} from '../shared/ipc.js'
+
+const api = {
+  /** SABIL_TAB=lessons opens the window on that tab, for screenshots and demos. */
+  initialTab: process.env['SABIL_TAB'] ?? null,
+  state: (): Promise<AppState> => ipcRenderer.invoke('sabil:state'),
+  wird: (): Promise<WirdDay> => ipcRenderer.invoke('sabil:wird'),
+  duas: (): Promise<DuaCategory[]> => ipcRenderer.invoke('sabil:duas'),
+  channels: (): Promise<Channel[]> => ipcRenderer.invoke('sabil:channels'),
+  addChannel: (input: string): Promise<Channel[]> => ipcRenderer.invoke('sabil:channel-add', input),
+  removeChannel: (id: string): Promise<Channel[]> => ipcRenderer.invoke('sabil:channel-remove', id),
+  lessons: (channelId: string, force?: boolean): Promise<ChannelLessons> =>
+    ipcRenderer.invoke('sabil:lessons', channelId, force === true),
+  jobs: (): Promise<DownloadJob[]> => ipcRenderer.invoke('sabil:jobs'),
+  startDownload: (request: DownloadRequest): Promise<DownloadJob> => ipcRenderer.invoke('sabil:download-start', request),
+  stopDownload: (id: string) => ipcRenderer.invoke('sabil:download-stop', id),
+  retryDownload: (id: string) => ipcRenderer.invoke('sabil:download-retry', id),
+  removeDownload: (id: string) => ipcRenderer.invoke('sabil:download-remove', id),
+  clearDownloads: () => ipcRenderer.invoke('sabil:downloads-clear'),
+  reveal: (id: string): Promise<{ ok: boolean }> => ipcRenderer.invoke('sabil:reveal', id),
+  openFile: (id: string): Promise<{ ok: boolean }> => ipcRenderer.invoke('sabil:open-file', id),
+  updateSettings: (patch: Partial<Settings>): Promise<Settings> => ipcRenderer.invoke('sabil:settings-update', patch),
+  chooseFolder: (): Promise<string | null> => ipcRenderer.invoke('sabil:choose-folder'),
+  tools: (): Promise<ToolState> => ipcRenderer.invoke('sabil:tools'),
+  installTool: (which: 'ytdlp' | 'ytdlp-newest' | 'ffmpeg'): Promise<ToolState> => ipcRenderer.invoke('sabil:install-tool', which),
+  saveImage: (dataUrl: string, suggestedName: string): Promise<SaveResult> =>
+    ipcRenderer.invoke('sabil:save-image', dataUrl, suggestedName),
+  openExternal: (url: string): Promise<{ ok: boolean }> => ipcRenderer.invoke('sabil:open-external', url),
+  onJobs: (cb: (jobs: DownloadJob[]) => void) => {
+    const listener = (_event: unknown, jobs: DownloadJob[]): void => cb(jobs)
+    ipcRenderer.on('sabil:jobs', listener)
+    return () => ipcRenderer.removeListener('sabil:jobs', listener)
+  },
+  onTools: (cb: (tools: ToolState) => void) => {
+    const listener = (_event: unknown, tools: ToolState): void => cb(tools)
+    ipcRenderer.on('sabil:tools', listener)
+    return () => ipcRenderer.removeListener('sabil:tools', listener)
+  },
+  onToolProgress: (cb: (progress: ToolProgress) => void) => {
+    const listener = (_event: unknown, progress: ToolProgress): void => cb(progress)
+    ipcRenderer.on('sabil:tool-progress', listener)
+    return () => ipcRenderer.removeListener('sabil:tool-progress', listener)
+  }
+}
+
+export type SabilApi = typeof api
+
+contextBridge.exposeInMainWorld('sabil', api)

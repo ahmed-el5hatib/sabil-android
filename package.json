@@ -1,0 +1,74 @@
+{
+  "name": "sabil",
+  "version": "0.1.0",
+  "description": "سبيل — ورد يومي ودروس من قنوات المشايخ الرسمية.",
+  "main": "./out/main/index.js",
+  "author": { "name": "Ahmed Elkhatib" },
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build",
+    "start": "electron-vite preview",
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
+    "test": "node --experimental-strip-types --import ./tests/ts-register.mjs --test tests/",
+    "content": "node scripts/build-content.mjs",
+    "package:win": "npm run build && electron-builder --win",
+    "package:linux": "npm run build && electron-builder --linux"
+  },
+  "engines": { "node": ">=18" },
+  "keywords": ["arabic", "quran", "dhikr", "yt-dlp", "electron"],
+  "repository": { "type": "git", "url": "git+https://github.com/ahmed-el5hatib/sabil-app.git" },
+  "build": {
+    "appId": "app.sabil.desktop",
+    "productName": "سبيل",
+    "copyright": "Copyright (c) 2026 Ahmed Elkhatib",
+    "directories": { "output": "release", "buildResources": "build" },
+    "files": ["out/**/*", "package.json"],
+    "extraResources": [
+      { "from": "resources/icon.png", "to": "icon.png" },
+      { "from": "resources/icon.ico", "to": "icon.ico" }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Sabil-Setup-${version}.${ext}",
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "سبيل",
+      "runAfterFinish": true
+    },
+    "portable": { "artifactName": "Sabil-${version}-portable.${ext}" },
+    "linux": {
+      "icon": "resources/icon.png",
+      "target": ["AppImage", "deb"],
+      "category": "Education",
+      "maintainer": "Ahmed Elkhatib <ahmed.el5hatib@gmail.com>",
+      "synopsis": "ورد يومي ودروس من قنوات المشايخ الرسمية",
+      "description": "سبيل: ورد يومي يعمل بدون إنترنت، ودروس من قنوات المشايخ الرسمية على يوتيوب."
+    },
+    "appImage": { "artifactName": "Sabil-${version}-${arch}.AppImage" },
+    "deb": { "artifactName": "sabil_${version}_${arch}.deb" }
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
+    "electron-vite": "^6.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

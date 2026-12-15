@@ -1,0 +1,110 @@
+/** A channel the lessons tab reads. A channel is data, never a constant in code. */
+export interface Channel {
+  id: string
+  name: string
+  /** The address the app lists from, usually .../videos. */
+  url: string
+  channelId: string | null
+  /**
+   * True only when the channel has been checked as the person's own or their
+   * institution's. Nothing unverified is presented as theirs.
+   */
+  verified: boolean
+  note: string | null
+  addedAt: number
+}
+
+export interface Lesson {
+  videoId: string
+  title: string
+  durationSeconds: number | null
+  url: string
+}
+
+export interface ChannelLessons {
+  channelId: string
+  lessons: Lesson[]
+  fetchedAt: number | null
+  error: string | null
+}
+
+export type Quality = 'best' | '1080' | '720' | '480'
+
+export interface Settings {
+  downloadDir: string
+  quality: Quality
+  audioOnly: boolean
+  /** Shorts live on their own tab; this only decides whether they are listed too. */
+  showShorts: boolean
+  maxConcurrent: number
+  ytdlpPath: string | null
+  ffmpegPath: string | null
+  cookiesFromBrowser: string | null
+}
+
+export type JobStatus = 'queued' | 'running' | 'done' | 'failed' | 'stopped'
+
+export interface DownloadJob {
+  id: string
+  url: string
+  title: string
+  scope: 'single' | 'playlist'
+  quality: Quality
+  audioOnly: boolean
+  status: JobStatus
+  downloaded: number
+  total: number | null
+  speed: number
+  etaSeconds: number | null
+  filePath: string | null
+  error: string | null
+  log: string[]
+  createdAt: number
+  finishedAt: number | null
+}
+
+export interface DownloadRequest {
+  url: string
+  title: string
+  scope: 'single' | 'playlist'
+  quality: Quality
+  audioOnly: boolean
+}
+
+export interface ToolState {
+  ytdlp: {
+    available: boolean
+    path: string | null
+    version: string | null
+    how: string | null
+    trust: 'missing' | 'verified' | 'unverified'
+  }
+  ffmpeg: { available: boolean; path: string | null }
+}
+
+export interface WirdItem {
+  text: string
+  ref: string
+  repeat?: number
+}
+
+export interface WirdDay {
+  dateKey: string
+  verse: WirdItem
+  dhikr: WirdItem
+  dua: WirdItem
+}
+
+export interface DuaCategory {
+  id: string
+  title: string
+  items: WirdItem[]
+}
+
+export interface AppState {
+  settings: Settings
+  tools: ToolState
+  channels: Channel[]
+  version: string
+  platform: NodeJS.Platform
+}
