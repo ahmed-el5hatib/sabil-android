@@ -100,7 +100,30 @@ body {
 /* The verse card carries a share button in its corner; on a phone the text
    runs into it, so the card gives the button its own band at the top. */
 .m-main .verse {
-  padding: 62px 18px 18px;
+  padding: 58px 16px 18px;
+}
+
+/* A Quran verse is set in the Quran face, not the interface face.
+   Cairo has no Uthmani marks (U+06D6–U+06ED): a waqf mark in وَاشْكُرُوا۟
+   came out as an empty box in it. Amiri Quran carries every codepoint the
+   shipped text uses, which is why the mushaf already sets it.
+   The line is bounded to the card and may break anywhere, so no letter is
+   ever clipped at the edge, at any phone width. */
+.m-main .verse-text {
+  font-family: 'Amiri Quran', 'Cairo', serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: 2.3;
+  max-width: 100%;
+  margin: 0 auto 10px;
+  padding-inline: 2px;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  text-align: center;
+}
+
+.m-main .card-body {
+  overflow-wrap: anywhere;
 }
 
 .m-main .verse-share {

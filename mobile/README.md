@@ -4,7 +4,7 @@
 
 نسخة الموبايل من [سبيل](../README.md): نفس القلب ونفس الشكل، على شاشة صغيرة.
 
-<img src="docs/home.png" width="320" alt="الرئيسية" />
+<img src="docs/home.png" width="300" alt="الرئيسية" /> <img src="docs/wird.png" width="300" alt="ورد اليوم" />
 
 ## اللي فيها دلوقتي
 
@@ -40,6 +40,8 @@ cd android
 - **الشكل**: `src/renderer/src/styles.css` بنفس الخطوط والألوان، وفوقه `src/mobile.css` اللي بيغيّر شكل الهيكل بس (بار فوق، أربع تابات تحت، عمود واحد).
 - **القلب**: `src/shared/wird.ts` (قواعد الورد والسلسلة)، `src/shared/settings.ts`، `src/shared/types.ts`، ومحتوى `src/shared/content/*.json`.
 - **الأرقام**: `src/renderer/src/lib/format.ts` — نفس `count()` و`countWords()` و`pageNumber()`، وبنفس `docs/arabic-numbers.md`.
+
+حاجة واحدة خاصة بالموبايل في الستايل: نص الآية بيتكتب بخط Amiri Quran مش Cairo، لأن Cairo مفيهوش علامات الوقف العثمانية (U+06D6–U+06ED)، وكانت بتطلع مربع فاضي مكان علامة الوقف. Amiri Quran فيه كل الكود بوينتس اللي النص بيستخدمها.
 
 مش مشترك، وخاص بالموبايل: `src/api.ts` (بيفضي `window.sabil` على الموبايل بدل الـIPC)، و`src/storage.ts` (SharedPreferences)، وهيكل أندرويد في `android/`.
 
