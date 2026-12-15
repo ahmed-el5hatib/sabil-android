@@ -1,7 +1,7 @@
 {
   "name": "sabil-mobile",
   "private": true,
-  "version": "0.4.2",
+  "version": "0.5.1",
   "description": "سبيل على أندرويد — نفس القلب ونفس الشكل، على الموبايل.",
   "type": "module",
   "scripts": {
