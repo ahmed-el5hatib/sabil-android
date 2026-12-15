@@ -27,6 +27,7 @@ public class MainActivity extends Activity {
 
   private WebView web;
   private Updater updater;
+  private volatile boolean drawerOpen = false;
 
   @Override
   protected void onCreate(Bundle saved) {
@@ -86,6 +87,17 @@ public class MainActivity extends Activity {
     }
   }
 
+  /** Back closes the drawer before it closes the app. */
+  @Override
+  public void onBackPressed() {
+    if (drawerOpen) {
+      drawerOpen = false;
+      web.evaluateJavascript("window.__sabilCloseDrawer && window.__sabilCloseDrawer()", null);
+      return;
+    }
+    super.onBackPressed();
+  }
+
   @Override
   protected void onSaveInstanceState(Bundle out) {
     super.onSaveInstanceState(out);
@@ -111,6 +123,11 @@ public class MainActivity extends Activity {
     }
 
     /** The About screen asks; the answer comes back through window.__sabilUpdate. */
+    @JavascriptInterface
+    public void setDrawerOpen(boolean open) {
+      drawerOpen = open;
+    }
+
     @JavascriptInterface
     public void checkUpdate() {
       updater.checkForWeb(new Updater.Callback() {

@@ -12,6 +12,8 @@ interface SabilNativeBridge {
   open(url: string): void
   /** Ask GitHub Releases for a newer build; the answer comes back through window.__sabilUpdate. */
   checkUpdate?(): void
+  /** So Android's back button closes the drawer before it closes the app. */
+  setDrawerOpen?(open: boolean): void
 }
 
 declare global {
@@ -20,6 +22,8 @@ declare global {
     SabilNative?: SabilNativeBridge
     /** The shell answers the update check here. */
     __sabilUpdate?: ((json: string) => void) | null
+    /** The shell asks the app to close the drawer when back is pressed. */
+    __sabilCloseDrawer?: (() => void) | null
   }
 }
 

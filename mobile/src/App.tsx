@@ -1,4 +1,4 @@
-import { Component, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { AppState, DuaCategory, WirdDay } from '../../src/shared/types'
 import Duas from '../../src/renderer/src/components/Duas'
 import Home from '../../src/renderer/src/components/Home'
@@ -6,14 +6,26 @@ import Landing from '../../src/renderer/src/components/Landing'
 import Logo from '../../src/renderer/src/components/Logo'
 import About from './screens/About'
 
-type Tab = 'home' | 'wird' | 'duas' | 'about'
+type Tab = 'home' | 'mushaf' | 'lessons' | 'wird' | 'playlists' | 'khatma' | 'duas' | 'settings' | 'about'
 
-/** Four taps at the bottom: what he opens the app for, and nothing else yet. */
-const TABS: Array<{ id: Tab; label: string }> = [
-  { id: 'home', label: 'الرئيسية' },
-  { id: 'wird', label: 'وردي' },
-  { id: 'duas', label: 'دعاء' },
-  { id: 'about', label: 'عن التطبيق' }
+interface Section {
+  id: Tab
+  label: string
+  /** False until the screen is built on the phone; the drawer says so instead of pretending. */
+  ready: boolean
+}
+
+/** The desktop rail, in the desktop's order, on a phone. */
+const SECTIONS: Section[] = [
+  { id: 'home', label: 'الرئيسية', ready: true },
+  { id: 'mushaf', label: 'المصحف', ready: false },
+  { id: 'lessons', label: 'دروس', ready: false },
+  { id: 'wird', label: 'وردي', ready: true },
+  { id: 'playlists', label: 'قوائمي', ready: false },
+  { id: 'khatma', label: 'ختمة', ready: false },
+  { id: 'duas', label: 'دعاء', ready: true },
+  { id: 'settings', label: 'الإعدادات', ready: false },
+  { id: 'about', label: 'عن التطبيق', ready: true }
 ]
 
 /** A blank screen is worse than a sentence, so a broken screen says so. */
@@ -47,9 +59,13 @@ export default function App(): React.JSX.Element {
     // ?tab=wird opens straight on a screen, the way SABIL_TAB does on the desktop,
     // so a capture run can photograph each one.
     const asked = new URLSearchParams(window.location.search).get('tab')
-    return (TABS.some((entry) => entry.id === asked) ? asked : 'home') as Tab
+    return (SECTIONS.some((entry) => entry.id === asked) ? asked : 'home') as Tab
   })
+  const [drawer, setDrawer] = useState(
+    () => new URLSearchParams(window.location.search).get('drawer') === '1'
+  )
   const [toast, setToast] = useState<string | null>(null)
+  const touch = useRef<{ x: number; y: number } | null>(null)
 
   useEffect(() => {
     void (async () => {
@@ -62,6 +78,18 @@ export default function App(): React.JSX.Element {
       setWird(day)
       setDuas(categories)
     })()
+  }, [])
+
+  // Android's back button closes the drawer before it closes the app.
+  useEffect(() => {
+    window.SabilNative?.setDrawerOpen?.(drawer)
+  }, [drawer])
+
+  useEffect(() => {
+    window.__sabilCloseDrawer = () => setDrawer(false)
+    return () => {
+      window.__sabilCloseDrawer = null
+    }
   }, [])
 
   const say = useCallback((message: string) => {
@@ -89,6 +117,20 @@ export default function App(): React.JSX.Element {
     }
   }, [wird, say])
 
+  const go = useCallback(
+    (section: Section) => {
+      setDrawer(false)
+      if (!section.ready) {
+        say('الشاشة دي لسه جاية.')
+        return
+      }
+      setTab(section.id)
+    },
+    [say]
+  )
+
+  const current = SECTIONS.find((entry) => entry.id === tab) ?? SECTIONS[0]
+
   const screen = useMemo(() => {
     if (tab === 'about') return <About version={state?.version ?? ''} />
     if (tab === 'duas') return <Duas categories={duas} />
@@ -106,13 +148,41 @@ export default function App(): React.JSX.Element {
     )
   }
 
+  /** A swipe from the right edge opens it; a swipe back to the right closes it. */
+  const onTouchStart = (event: React.TouchEvent): void => {
+    const point = event.touches[0]
+    touch.current = { x: point.clientX, y: point.clientY }
+  }
+
+  const onTouchEnd = (event: React.TouchEvent): void => {
+    const start = touch.current
+    touch.current = null
+    if (!start) return
+    const point = event.changedTouches[0]
+    const dx = point.clientX - start.x
+    const dy = Math.abs(point.clientY - start.y)
+    if (dy > 60) return
+    if (!drawer && dx < -36) setDrawer(true)
+    if (drawer && dx > 36) setDrawer(false)
+  }
+
   return (
     <div className="m-app">
       <header className="m-head">
-        <Logo size={32} />
+        <button
+          type="button"
+          className="m-menu"
+          onClick={() => setDrawer((open) => !open)}
+          aria-label="الأقسام"
+          aria-expanded={drawer}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
         <div className="m-head-text">
-          <span className="m-name">سبيل</span>
-          <span className="m-sub">ورد ودروس</span>
+          <span className="m-name">{current.label}</span>
+          <span className="m-sub">سبيل · ورد ودروس</span>
         </div>
         <span className="m-ver">نسخة {state.version}</span>
       </header>
@@ -121,18 +191,45 @@ export default function App(): React.JSX.Element {
         <Boundary key={tab}>{screen}</Boundary>
       </main>
 
-      <nav className="m-tabs">
-        {TABS.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            className={`m-tab${tab === item.id ? ' active' : ''}`}
-            onClick={() => setTab(item.id)}
-            aria-current={tab === item.id ? 'page' : undefined}
-          >
-            {item.label}
-          </button>
-        ))}
+      {!drawer ? <div className="m-edge" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} /> : null}
+
+      <div
+        className={`m-scrim${drawer ? ' open' : ''}`}
+        onClick={() => setDrawer(false)}
+        aria-hidden={!drawer}
+      />
+
+      <nav
+        className={`m-drawer${drawer ? ' open' : ''}`}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+        aria-hidden={!drawer}
+      >
+        <div className="m-drawer-brand">
+          <Logo size={44} />
+          <div>
+            <div className="m-drawer-name">سبيل</div>
+            <div className="m-drawer-sub">ورد ودروس</div>
+          </div>
+        </div>
+
+        <ul className="m-nav">
+          {SECTIONS.map((section) => (
+            <li key={section.id}>
+              <button
+                type="button"
+                className={`m-nav-item${tab === section.id ? ' active' : ''}${section.ready ? '' : ' soon'}`}
+                onClick={() => go(section)}
+                aria-current={tab === section.id ? 'page' : undefined}
+              >
+                <span>{section.label}</span>
+                {section.ready ? null : <span className="m-soon">قريب</span>}
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        <div className="m-drawer-foot">نسخة {state.version}</div>
       </nav>
 
       {toast ? <div className="m-toast">{toast}</div> : null}
