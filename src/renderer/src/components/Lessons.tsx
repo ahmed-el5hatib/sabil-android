@@ -158,7 +158,13 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
 
         <div className="lesson-pane">
           {!channel ? (
-            <p className="muted pad">اختار قناة من اليمين.</p>
+            <div className="pad">
+              <p className="muted">
+                {channels.some((entry) => entry.url)
+                  ? 'اختار قناة من اليمين.'
+                  : 'مفيش قناة متحقق منها لسه. القايمة اللي على اليمين أسماء مطلوبة وبتتحقق واحدة واحدة، ومش بنعرض ولا بنشغّل حاجة باسم شيخ قبل ما نتأكد إنها قناته الرسمية. تقدر تجرّب دلوقتي إنك تضيف قناة بنفسك من فوق.'}
+              </p>
+            </div>
           ) : !channel.url ? (
             <div className="pad">
               <p className="muted">
