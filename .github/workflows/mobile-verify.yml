@@ -10,6 +10,10 @@ on:
         description: Branch or tag to build and test
         required: true
         default: mobile/android
+      taps:
+        description: Semicolon separated x,y taps to drive the app
+        required: false
+        default: '831,1745'
 
 jobs:
   run-on-a-phone:
@@ -54,12 +58,11 @@ jobs:
 
       - name: can this machine reach the audio at all
         run: |
-          URL="https://server8.mp3quran.net/afs/001.mp3"
+          URL="https://cdn.mp3quran.net/audio/ibrahim-akhdar/r1/001.mp3"
           echo "checking $URL"
           curl -sSL -o /tmp/stream.bin -D /tmp/stream.headers -w "http=%{http_code} type=%{content_type} size=%{size_download} redirects=%{num_redirects}\n" "$URL" || true
-          head -12 /tmp/stream.headers || true
+          head -8 /tmp/stream.headers || true
           file /tmp/stream.bin || true
-          head -c 200 /tmp/stream.bin | strings | head -5 || true
 
       - name: Enable KVM
         run: |
@@ -79,67 +82,33 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
-            set -x
             adb wait-for-device
-            adb install -r /tmp/sabil.apk
-            adb logcat -c
-            adb shell am start -W -n app.sabil.mobile/.MainActivity
-            sleep 20
-            adb exec-out screencap -p > 01-home.png
-            adb shell uiautomator dump /sdcard/ui.xml && adb pull /sdcard/ui.xml ui-home.xml
+            adb install -r /tmp/sabil.apk || exit 1
+            adb logcat -c || true
+            adb shell am start -W -n app.sabil.mobile/.MainActivity || true
+            sleep 22
+            adb exec-out screencap -p > 01-home.png || true
+            adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/ui.xml ui-home.xml > /dev/null 2>&1 || true
 
-            # What the home screen actually offers, in text, so a tap can aim at it.
-            python3 - <<'PY' > texts.txt
-            import re,sys
-            xml=open('ui-home.xml',encoding='utf-8',errors='replace').read()
-            for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',xml):
-                t=m.group(1).strip()
-                if t: print(t,'|',(int(m.group(2))+int(m.group(4)))//2,(int(m.group(3))+int(m.group(5)))//2)
-            PY
-            cat texts.txt || true
+            i=1
+            for xy in $(echo "${{ inputs.taps }}" | tr ';' ' '); do
+              x=${xy%%,*}
+              y=${xy##*,}
+              echo "tap $x,$y"
+              adb shell input tap "$x" "$y" || true
+              sleep 9
+              i=$((i+1))
+              adb exec-out screencap -p > "0$i-after-tap.png" || true
+            done
 
-            tap_text() {
-              local needle="$1"
-              local hit
-              hit=$(grep -F "$needle" texts.txt | head -1 | awk -F'|' '{print $2, $3}')
-              if [ -n "$hit" ]; then
-                adb shell input tap $hit
-                echo "tapped $needle at $hit"
-                sleep 4
-                return 0
-              fi
-              echo "no row matching $needle"
-              return 1
-            }
-
-            # A lesson from the home screen: the thing he says does nothing.
-            tap_text "درس" || tap_text "سلسلة" || tap_text "دروس"
-            sleep 6
-            adb exec-out screencap -p > 02-after-lesson-tap.png
-            adb shell uiautomator dump /sdcard/ui2.xml && adb pull /sdcard/ui2.xml ui-after-lesson.xml
-
-            # The recitation path: pick تلاوات, then the first reciter.
-            adb shell input keyevent 4 || true
-            tap_text "تلاوات"
-            sleep 3
-            adb exec-out screencap -p > 03-recitations.png
-            adb shell uiautomator dump /sdcard/ui3.xml && adb pull /sdcard/ui3.xml ui-recitations.xml
-            python3 - <<'PY' > texts3.txt
-            import re
-            xml=open('ui-recitations.xml',encoding='utf-8',errors='replace').read()
-            for m in re.finditer(r'text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',xml):
-                t=m.group(1).strip()
-                if t: print(t,'|',(int(m.group(2))+int(m.group(4)))//2,(int(m.group(3))+int(m.group(5)))//2)
-            PY
-            cat texts3.txt || true
-            hit=$(sed -n '4p' texts3.txt | awk -F'|' '{print $2, $3}')
-            if [ -n "$hit" ]; then adb shell input tap $hit; echo "tapped a reciter at $hit"; fi
-            sleep 8
-            adb exec-out screencap -p > 04-player.png
             adb shell dumpsys media_session > media_session.txt || true
-            adb shell dumpsys audio | head -60 > audio.txt || true
-            adb logcat -d > logcat.txt
-            grep -iE "Sabil|chromium|MediaPlayer|ExoPlayer|AndroidRuntime|AudioTrack|youtube" logcat.txt | tail -120 || true
+            adb shell dumpsys audio > audio.txt || true
+            adb logcat -d > logcat.txt || true
+            adb shell uiautomator dump /sdcard/ui2.xml > /dev/null 2>&1 || true
+            adb pull /sdcard/ui2.xml ui-end.xml > /dev/null 2>&1 || true
+            grep -iE "Sabil|chromium|MediaPlayer|ExoPlayer|AndroidRuntime|AudioTrack|ERR_" logcat.txt | tail -100 > app-log.txt || true
+            ls -l *.png || true
 
       - name: Keep the evidence
         if: always()
