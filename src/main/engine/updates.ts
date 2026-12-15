@@ -53,6 +53,16 @@ export function initUpdates(listener: (next: UpdateState) => void): void {
     return
   }
 
+  // A fixed address for the desktop feed. The GitHub provider reads the repo's
+  // atom feed and takes whatever tag is newest, and the newest tag here can be
+  // an Android build that carries no latest.yml, which would leave every
+  // installed copy checking forever and never finding anything. The rolling
+  // tag below is published by the desktop workflow on every release.
+  autoUpdater.setFeedURL({
+    provider: 'generic',
+    url: 'https://github.com/ahmed-el5hatib/sabil-app/releases/download/desktop-latest/'
+  })
+
   autoUpdater.autoDownload = true
   autoUpdater.autoInstallOnAppQuit = false
   autoUpdater.allowPrerelease = false

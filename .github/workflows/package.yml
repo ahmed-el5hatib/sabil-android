@@ -63,3 +63,18 @@ jobs:
             echo "المثبت مش موقّع بكود، فويندوز هيعرض تحذير وقت التثبيت."
           } > notes.md
           gh release create "$TAG" release/*.exe release/*.blockmap release/latest.yml --title "سبيل $TAG" --notes-file notes.md
+      # The app reads this one fixed tag instead of the atom feed, so an Android
+      # release can be the newest tag in the repo without breaking desktop
+      # updates. Only the desktop workflow writes here.
+      - name: publish rolling desktop feed
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          gh release delete desktop-latest --yes --cleanup-tag || true
+          gh release create desktop-latest release/latest.yml release/*.exe release/*.blockmap \
+            --title "آخر نسخة سطح مكتب" \
+            --notes "ده اللي التطبيق بيقرا منه التحديث. النسخ نفسها في صفحة الإصدارات." \
+            --latest=false
