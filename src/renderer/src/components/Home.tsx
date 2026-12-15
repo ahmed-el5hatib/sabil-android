@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { PlaybackPosition, WirdDay } from '../../../shared/types'
-import { count } from '../lib/format'
+import { count, countWords } from '../lib/format'
 import { todayLabel } from '../lib/format'
 import type { Track } from './Player'
 
@@ -80,8 +80,8 @@ export default function Home({ wird, recent, onShare, onPlay }: Props): React.JS
           <h1 className="display">ورد اليوم</h1>
           <p className="muted">{todayLabel()}</p>
           <p className="muted small wird-progress">
-            خلصت {count(done.length)} من ثلاثة
-            {streak > 0 ? ` · ${count(streak)} يوم ورا بعض` : ''}
+            خلصت {countWords(done.length)} من ثلاثة
+            {streak > 0 ? ` · ${streak === 1 ? 'يوم واحد' : `${countWords(streak)} أيام`} ورا بعض` : ''}
           </p>
         </div>
       </header>

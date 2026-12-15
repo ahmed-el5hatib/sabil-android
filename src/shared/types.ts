@@ -18,6 +18,8 @@ export interface Channel {
    * Quran, not teaching, so it belongs with the mushaf and never in lessons.
    */
   kind?: 'lesson' | 'recitation'
+  /** The topic the catalogue lists it under: تفسير، تجويد، سيرة… */
+  category?: string | null
   addedAt: number
 }
 
@@ -48,6 +50,10 @@ export interface Settings {
   /** Shorts live on their own tab; this only decides whether they are listed too. */
   showShorts: boolean
   maxConcurrent: number
+  /** What he said he cares about on first run; editable in settings. */
+  interests: string[]
+  /** Channels he picked as favourites, by id, which lift their lessons. */
+  preferredChannels: string[]
   /** Recitation editions he starred; they float to the top of the list. */
   favouriteReciters: string[]
   ytdlpPath: string | null

@@ -29,6 +29,8 @@ export function defaultSettings(downloadDir: string): Settings {
     audioOnly: true,
     showShorts: false,
     maxConcurrent: 1,
+    interests: [],
+    preferredChannels: [],
     favouriteReciters: [],
     ytdlpPath: null,
     ffmpegPath: null,
@@ -49,6 +51,12 @@ export function normalizeSettings(input: Partial<Settings> | null, downloadDir: 
     audioOnly: input.audioOnly !== false,
     showShorts: input.showShorts === true,
     maxConcurrent: Math.min(3, Math.max(1, Math.round(Number(input.maxConcurrent) || 1))),
+    interests: Array.isArray(input.interests)
+      ? input.interests.filter((entry): entry is string => typeof entry === 'string').slice(0, 20)
+      : base.interests,
+    preferredChannels: Array.isArray(input.preferredChannels)
+      ? input.preferredChannels.filter((entry): entry is string => typeof entry === 'string').slice(0, 60)
+      : base.preferredChannels,
     favouriteReciters: Array.isArray(input.favouriteReciters)
       ? input.favouriteReciters.filter((entry): entry is string => typeof entry === 'string').slice(0, 200)
       : base.favouriteReciters,

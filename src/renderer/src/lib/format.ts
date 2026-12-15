@@ -60,11 +60,21 @@ export function errorDetail(message: string): string {
 
 const AR_DATE = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' })
 
+const toArabicDigits = (value: number | string): string =>
+  String(value).replace(/[0-9]/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)])
+
+/** Read a number the way the field shows it: ٥ and 5 both mean five. */
+export function fromArabicDigits(value: string): number {
+  const western = value.replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+  return Number(western.replace(/[^0-9]/g, ''))
+}
+
 export function todayLabel(): string {
   try {
-    return AR_DATE.format(new Date())
+    // The date is digits like everything else in the app, not Latin ones.
+    return toArabicDigits(AR_DATE.format(new Date()))
   } catch {
-    return new Date().toLocaleDateString()
+    return toArabicDigits(new Date().toLocaleDateString('ar-EG'))
   }
 }
 
@@ -114,8 +124,6 @@ function words(n: number, feminine = false): string {
   return String(n)
 }
 
-const toArabicDigits = (value: number | string): string =>
-  String(value).replace(/[0-9]/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)])
 
 /**
  * Always in words, for lines that should read as one deliberate sentence.

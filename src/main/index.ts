@@ -93,6 +93,7 @@ interface SeedChannel {
   note?: string | null
   sourceName?: string | null
   kind?: 'lesson' | 'recitation'
+  category?: string | null
   addedAt?: number
 }
 
@@ -114,6 +115,7 @@ function channels(): Channel[] {
     note: entry.note ?? (entry.verified === true ? null : 'لسه بيتحقق'),
     sourceName: entry.sourceName ?? null,
     kind: entry.kind ?? 'lesson',
+    category: entry.category ?? null,
     addedAt: entry.addedAt ?? 0
   }))
   const mine = readJson<Channel[]>(channelsFile(), [])

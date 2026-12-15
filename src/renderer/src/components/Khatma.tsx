@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { count, pageNumber } from '../lib/format'
+import { count, fromArabicDigits, pageNumber } from '../lib/format'
 
 interface Part {
   id: string
@@ -21,7 +21,7 @@ export default function KhatmaScreen(): React.JSX.Element {
   const [khatmas, setKhatmas] = useState<Khatma[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [name, setName] = useState('')
-  const [parts, setParts] = useState('5')
+  const [parts, setParts] = useState('٥')
   const [code, setCode] = useState<string | null>(null)
   const [paste, setPaste] = useState('')
   const [note, setNote] = useState<string | null>(null)
@@ -42,7 +42,7 @@ export default function KhatmaScreen(): React.JSX.Element {
   const read = khatma ? khatma.parts.reduce((sum, part) => sum + part.read.length, 0) : 0
 
   const create = async (): Promise<void> => {
-    const created = (await window.sabil.khatmaCreate(name.trim() || 'ختمة', Number(parts) || 5, [])) as {
+    const created = (await window.sabil.khatmaCreate(name.trim() || 'ختمة', fromArabicDigits(parts) || 5, [])) as {
       khatmas: Khatma[]
     }
     setName('')
@@ -103,7 +103,7 @@ export default function KhatmaScreen(): React.JSX.Element {
             className="parts-input"
             value={parts}
             inputMode="numeric"
-            onChange={(event) => setParts(event.target.value.replace(/[^0-9]/g, ''))}
+            onChange={(event) => setParts(event.target.value.replace(/[^0-9٠-٩]/g, ''))}
           />
         </label>
         <button type="button" className="primary small" onClick={() => void create()}>
