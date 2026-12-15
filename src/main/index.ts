@@ -4,6 +4,7 @@ import * as path from 'node:path'
 import channelSeed from '../shared/content/channels.json'
 import reciterSeed from '../shared/content/reciters.json'
 import { downloadSura, planFor, type ReciterEntry } from './engine/recite.js'
+import * as playlists from './engine/playlists.js'
 import wirdData from '../shared/content/wird.json'
 import duasData from '../shared/content/duas.json'
 import quranRaw from '../shared/content/quran.json'
@@ -49,6 +50,7 @@ const toolsDir = (): string => path.join(userData(), 'bin')
 const settingsFile = (): string => path.join(userData(), 'settings.json')
 const channelsFile = (): string => path.join(userData(), 'channels.json')
 const lessonsCacheFile = (): string => path.join(userData(), 'lessons-cache.json')
+const playlistsFile = (): string => path.join(userData(), 'playlists.json')
 const positionsFile = (): string => path.join(userData(), 'playback.json')
 const mushafFile = (): string => path.join(userData(), 'mushaf.json')
 const bundledDir = (): string | null => (app.isPackaged ? path.join(process.resourcesPath, 'bin') : null)
@@ -299,6 +301,33 @@ function registerIpc(): void {
   })
   // The Mushaf: text and page boundaries from Tanzil, read from disk.
   ipcMain.handle('sabil:reciters', () => reciterSeed)
+
+  ipcMain.handle('sabil:playlists', () => playlists.listPlaylists(playlistsFile()))
+  ipcMain.handle('sabil:playlist-create', (_event, name: string) => playlists.createPlaylist(playlistsFile(), name))
+  ipcMain.handle('sabil:playlist-rename', (_event, id: string, name: string) => playlists.renamePlaylist(playlistsFile(), id, name))
+  ipcMain.handle('sabil:playlist-delete', (_event, id: string) => playlists.deletePlaylist(playlistsFile(), id))
+  ipcMain.handle('sabil:playlist-add', (_event, id: string, item: playlists.PlaylistItem) =>
+    playlists.addToPlaylist(playlistsFile(), id, item)
+  )
+  ipcMain.handle('sabil:playlist-remove', (_event, id: string, videoId: string) =>
+    playlists.removeFromPlaylist(playlistsFile(), id, videoId)
+  )
+  ipcMain.handle('sabil:playlist-move', (_event, id: string, videoId: string, direction: -1 | 1) =>
+    playlists.moveInPlaylist(playlistsFile(), id, videoId, direction)
+  )
+  ipcMain.handle('sabil:playlist-code', (_event, id: string) => {
+    const list = playlists.listPlaylists(playlistsFile()).find((entry) => entry.id === id)
+    return list ? playlists.encodePlaylist(list) : null
+  })
+  ipcMain.handle('sabil:playlist-import', (_event, code: string) => {
+    const result = playlists.importPlaylist(playlistsFile(), code)
+    return {
+      imported: result.imported,
+      skipped: result.skipped,
+      error: result.error,
+      playlists: playlists.listPlaylists(playlistsFile())
+    }
+  })
 
   ipcMain.handle('sabil:recite-plan', (_event, editionId: string, sura: number, ayahCount: number) => {
     const reciter = (reciterSeed.reciters as ReciterEntry[]).find((entry) => entry.id === editionId)

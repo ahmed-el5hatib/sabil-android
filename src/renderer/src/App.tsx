@@ -8,15 +8,17 @@ import Player, { type Track } from './components/Player'
 import ShareCard from './components/ShareCard'
 import Lessons from './components/Lessons'
 import Mushaf from './components/Mushaf'
+import Playlists from './components/Playlists'
 import Logo from './components/Logo'
 import SettingsPanel from './components/Settings'
 
-type Tab = 'home' | 'mushaf' | 'lessons' | 'duas' | 'settings'
+type Tab = 'home' | 'mushaf' | 'lessons' | 'playlists' | 'duas' | 'settings'
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'home', label: 'الرئيسية' },
   { id: 'mushaf', label: 'المصحف' },
   { id: 'lessons', label: 'دروس' },
+  { id: 'playlists', label: 'قوائمي' },
   { id: 'duas', label: 'دعاء' },
   { id: 'settings', label: 'الإعدادات' }
 ]
@@ -150,6 +152,17 @@ export default function App(): React.JSX.Element {
             onSettings={patchSettings}
             onOpenSettings={() => setTab('settings')}
             onPlay={play}
+          />
+        )}
+        {tab === 'playlists' && (
+          <Playlists
+            channels={(state?.channels ?? []).map((entry) => entry.name)}
+            onPlay={play}
+            onPlayAll={(tracks) => {
+              if (tracks.length === 0) return
+              setQueue(tracks.slice(1))
+              play(tracks[0])
+            }}
           />
         )}
         {tab === 'duas' && <Duas categories={duas} />}

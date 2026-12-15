@@ -62,6 +62,59 @@ function placeOf(title: string, suras: Array<{ n: number; name: string; tname?: 
   return { sura: null, from: null, to: null }
 }
 
+/** One select, because a lesson row has no room for a second screen. */
+function AddToPlaylist({
+  lesson,
+  title,
+  channel
+}: {
+  lesson: { videoId: string; durationSeconds: number | null }
+  title: string
+  channel: string
+}): React.JSX.Element {
+  const [lists, setLists] = useState<Array<{ id: string; name: string }>>([])
+  const [done, setDone] = useState<string | null>(null)
+
+  useEffect(() => {
+    void window.sabil.playlists().then((next) => setLists((next as Array<{ id: string; name: string }>) ?? []))
+  }, [])
+
+  return (
+    <select
+      className="add-to-list"
+      value=""
+      title={done ?? 'أضف إلى قائمة'}
+      onChange={(event) => {
+        const value = event.target.value
+        if (!value) return
+        void (async () => {
+          const id = value === '__new__'
+            ? ((await window.sabil.playlistCreate('قائمة جديدة')) as { playlists: Array<{ id: string; name: string }> }).playlists[0]?.id
+            : value
+          if (!id) return
+          await window.sabil.playlistAdd(id, {
+            videoId: lesson.videoId,
+            title,
+            channel,
+            durationSeconds: lesson.durationSeconds ?? 0
+          })
+          const next = (await window.sabil.playlists()) as Array<{ id: string; name: string }>
+          setLists(next)
+          setDone('اتضاف')
+        })()
+      }}
+    >
+      <option value="">{done ?? '+ قائمة'}</option>
+      {lists.map((entry) => (
+        <option key={entry.id} value={entry.id}>
+          {entry.name}
+        </option>
+      ))}
+      <option value="__new__">قائمة جديدة…</option>
+    </select>
+  )
+}
+
 export default function Lessons({ channels, settings, tools, onChannels, onSettings, onOpenSettings, onPlay }: Props): React.JSX.Element {
   const [selected, setSelected] = useState<string | null>(null)
   const [lessons, setLessons] = useState<ChannelLessons | null>(null)
@@ -361,6 +414,7 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
                         <button type="button" className="primary small" onClick={() => play(row.lesson, row.title)}>
                           شغّل
                         </button>
+                        <AddToPlaylist lesson={row.lesson} title={row.title} channel={channel?.name ?? ''} />
                       </div>
                     </li>
                   )

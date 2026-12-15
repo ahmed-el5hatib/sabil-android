@@ -47,6 +47,16 @@ const api = {
   startPage: process.env['SABIL_MUSHAF_PAGE'] ?? null,
   reportDump: (payload: unknown) => ipcRenderer.invoke('sabil:dump', payload),
   reciters: () => ipcRenderer.invoke('sabil:reciters'),
+  playlists: () => ipcRenderer.invoke('sabil:playlists'),
+  playlistCreate: (name: string) => ipcRenderer.invoke('sabil:playlist-create', name),
+  playlistRename: (id: string, name: string) => ipcRenderer.invoke('sabil:playlist-rename', id, name),
+  playlistDelete: (id: string) => ipcRenderer.invoke('sabil:playlist-delete', id),
+  playlistAdd: (id: string, item: unknown) => ipcRenderer.invoke('sabil:playlist-add', id, item),
+  playlistRemove: (id: string, videoId: string) => ipcRenderer.invoke('sabil:playlist-remove', id, videoId),
+  playlistMove: (id: string, videoId: string, direction: number) =>
+    ipcRenderer.invoke('sabil:playlist-move', id, videoId, direction),
+  playlistCode: (id: string) => ipcRenderer.invoke('sabil:playlist-code', id),
+  playlistImport: (code: string) => ipcRenderer.invoke('sabil:playlist-import', code),
   recitePlan: (editionId: string, sura: number, ayahCount: number) =>
     ipcRenderer.invoke('sabil:recite-plan', editionId, sura, ayahCount),
   reciteDownload: (editionId: string, sura: number, ayahCount: number) =>

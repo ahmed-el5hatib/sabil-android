@@ -485,11 +485,16 @@ export default function Mushaf({
       {pickerOpen ? (
         <div className="sheet-backdrop" onClick={() => setPickerOpen(false)}>
           <div className="sheet" onClick={(event) => event.stopPropagation()}>
-            <div className="sheet-head">
+            <div className="sheet-title-row">
               <h2 className="card-title">القرّاء</h2>
               <span className="muted small">
                 {reciters.length} نسخة تلاوة · {reciters.filter((entry) => entry.ayahBase).length} آية آية
               </span>
+              <button type="button" className="ghost-button small sheet-close" onClick={() => setPickerOpen(false)}>
+                × إغلاق
+              </button>
+            </div>
+            <div className="sheet-head">
               <input
                 className="sheet-search"
                 value={pickerQuery}
@@ -497,9 +502,6 @@ export default function Mushaf({
                 placeholder="دوّر باسم القارئ أو الرواية"
                 onChange={(event) => setPickerQuery(event.target.value)}
               />
-              <button type="button" className="ghost-button small sheet-close" onClick={() => setPickerOpen(false)}>
-                × إغلاق
-              </button>
             </div>
             <div className="reciter-scroll">
               {groups.map((group) => (

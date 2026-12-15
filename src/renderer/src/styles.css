@@ -2084,3 +2084,24 @@ a {
   border-bottom: 1px solid var(--line);
 }
 .sheet-close { white-space: nowrap; }
+
+.sheet-title-row { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; }
+.sheet-title-row .card-title { margin: 0; }
+.sheet-head { display: flex; gap: 10px; align-items: center; }
+.playlist-layout { display: grid; grid-template-columns: 240px 1fr; gap: 18px; align-items: start; }
+.playlist-side { display: flex; flex-direction: column; gap: 10px; }
+.playlist-new { display: flex; gap: 6px; }
+.playlist-new input { flex: 1; min-width: 0; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: inherit; font: inherit; }
+.playlist-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.playlist-item { width: 100%; display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid transparent; border-radius: 10px; background: transparent; color: inherit; font: inherit; cursor: pointer; text-align: start; }
+.playlist-item.active { border-color: var(--bronze); color: var(--bronze); }
+.playlist-main { display: flex; flex-direction: column; gap: 14px; }
+.playlist-head { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.playlist-head .card-title { margin: 0; }
+.playlist-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.playlist-items { list-style: none; margin: 0; padding: 0; }
+.playlist-items li { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.row-tools { display: flex; gap: 6px; margin-inline-start: auto; }
+.code-box, .import-box { display: flex; flex-direction: column; gap: 8px; }
+.code-box textarea, .import-box textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: inherit; font: inherit; resize: vertical; }
+.add-to-list { padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 12px; max-width: 120px; }
