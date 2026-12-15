@@ -21,7 +21,7 @@ final class UpdateChecker {
   private static final String FEED = "https://api.github.com/repos/ahmed-el5hatib/sabil-android/releases?per_page=20";
 
   /** Android releases are tagged `mobile-v0.2.0`; the desktop ones are `v0.2.0`. */
-  private static final String TAG_PREFIX = "mobile-v";
+  private static final String TAG_PREFIX = "v";
 
   private UpdateChecker() {}
 

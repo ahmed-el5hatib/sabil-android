@@ -8,7 +8,7 @@ on:
     branches: [main, 'mobile/**']
     # A tag is what publishes: `mobile-v0.2.0` builds and attaches the APK to a
     # release, and the updater inside every installed copy reads those releases.
-    tags: ['mobile-v*']
+    tags: ['v*']
     paths:
       - 'mobile/**'
       - 'src/renderer/**'
@@ -65,7 +65,15 @@ jobs:
         run: |
           set -e
           TAG="${GITHUB_REF#refs/tags/}"
-          VER="${TAG#mobile-v}"
+          VER="${TAG#v}"
+          # Only the tag that matches the version in the project publishes. A tag
+          # for an older release must never be rebuilt and overwritten with the
+          # current version's APK.
+          CURRENT="$(node -p "require('./mobile/package.json').version")"
+          if [ "$VER" != "$CURRENT" ]; then
+            echo "tag $TAG is version $VER, project is $CURRENT: building only, not publishing"
+            exit 0
+          fi
           {
             echo "نسخة أندرويد من سبيل $VER."
             echo ""
