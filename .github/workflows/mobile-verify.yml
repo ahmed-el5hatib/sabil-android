@@ -14,6 +14,10 @@ on:
         description: Semicolon separated x,y taps to drive the app
         required: false
         default: '831,1745'
+      launch:
+        description: Query the app opens with, e.g. play=0 for the recitation player
+        required: false
+        default: ''
 
 jobs:
   run-on-a-phone:
@@ -85,7 +89,7 @@ jobs:
             adb wait-for-device
             adb install -r /tmp/sabil.apk || exit 1
             adb logcat -c || true
-            adb shell am start -W -n app.sabil.mobile/.MainActivity || true
+            adb shell am start -W -n app.sabil.mobile/.MainActivity -e sabilQuery "${{ inputs.launch }}" || true
             sleep 22
             adb exec-out screencap -p > 01-home.png || true
             adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true

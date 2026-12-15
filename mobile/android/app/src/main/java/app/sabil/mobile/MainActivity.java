@@ -166,7 +166,10 @@ public class MainActivity extends Activity {
     if (saved != null) {
       web.restoreState(saved);
     } else {
-      loadApp();
+      // A launch query from outside, used by the device check to open one screen
+      // directly instead of guessing where to tap. Nothing in the app sets it.
+      String query = getIntent() == null ? null : getIntent().getStringExtra("sabilQuery");
+      loadApp(query);
     }
     updater.checkQuietly();
   }
@@ -177,9 +180,14 @@ public class MainActivity extends Activity {
    * About screen says so when that happens.
    */
   private void loadApp() {
+    loadApp(null);
+  }
+
+  private void loadApp(String query) {
     usingServer = true;
-    note("loading " + APP_URL);
-    web.loadUrl(APP_URL);
+    String url = query == null || query.isEmpty() ? APP_URL : APP_URL + "?" + query;
+    note("loading " + url);
+    web.loadUrl(url);
   }
 
   private void loadBundled() {
