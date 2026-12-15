@@ -13,6 +13,8 @@ interface Props {
   onChannels: (channels: AppState['channels']) => void
   onSettings: (patch: Partial<Settings>) => Promise<void>
   onOpenSettings: () => void
+  /** A channel chosen from search, opened straight away. */
+  focusChannel?: string | null
   onPlay: (track: Track) => void
 }
 
@@ -115,7 +117,16 @@ function AddToPlaylist({
   )
 }
 
-export default function Lessons({ channels, settings, tools, onChannels, onSettings, onOpenSettings, onPlay }: Props): React.JSX.Element {
+export default function Lessons({
+  channels,
+  settings,
+  tools,
+  onChannels,
+  onSettings,
+  onOpenSettings,
+  onPlay,
+  focusChannel
+}: Props): React.JSX.Element {
   const [selected, setSelected] = useState<string | null>(null)
   const [lessons, setLessons] = useState<ChannelLessons | null>(null)
   const [loading, setLoading] = useState(false)
@@ -162,6 +173,11 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
   }, [])
 
   // Open the first verified channel, so the tab is never blank.
+  useEffect(() => {
+    if (!focusChannel) return
+    if (channels.some((entry) => entry.id === focusChannel)) setSelected(focusChannel)
+  }, [focusChannel, channels])
+
   useEffect(() => {
     if (selected) return
     const first = teaching.find((entry) => entry.verified && entry.url)

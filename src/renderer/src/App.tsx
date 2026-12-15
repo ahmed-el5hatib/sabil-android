@@ -9,6 +9,7 @@ import ShareCard from './components/ShareCard'
 import Lessons from './components/Lessons'
 import Mushaf from './components/Mushaf'
 import Playlists from './components/Playlists'
+import Search from './components/Search'
 import Logo from './components/Logo'
 import SettingsPanel from './components/Settings'
 
@@ -33,6 +34,21 @@ export default function App(): React.JSX.Element {
   const [queue, setQueue] = useState<Track[]>([])
   const [recent, setRecent] = useState<PlaybackPosition[]>([])
   const [sharing, setSharing] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [focusChannel, setFocusChannel] = useState<string | null>(null)
+  const [startPage, setStartPage] = useState<number | null>(null)
+
+  // One shortcut, everywhere: Ctrl+K or Cmd+K.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent): void => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setSearchOpen((open) => !open)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   useEffect(() => {
     void (async () => {
@@ -142,7 +158,9 @@ export default function App(): React.JSX.Element {
             <UpdateLine />
           </>
         )}
-        {tab === 'mushaf' && <Mushaf settings={state?.settings ?? null} onSettings={patchSettings} />}
+        {tab === 'mushaf' && (
+          <Mushaf settings={state?.settings ?? null} onSettings={patchSettings} startPage={startPage} />
+        )}
         {tab === 'lessons' && (
           <Lessons
             channels={state.channels}
@@ -151,6 +169,7 @@ export default function App(): React.JSX.Element {
             onChannels={setChannels}
             onSettings={patchSettings}
             onOpenSettings={() => setTab('settings')}
+            focusChannel={focusChannel}
             onPlay={play}
           />
         )}
@@ -176,6 +195,24 @@ export default function App(): React.JSX.Element {
       </main>
 
       {track ? <Player track={track} queue={queue} onNext={nextTrack} onClose={() => setTrack(null)} /> : null}
+      {searchOpen ? (
+        <Search
+          channels={state?.channels ?? []}
+          duas={duas}
+          onClose={() => setSearchOpen(false)}
+          onPlay={play}
+          onOpenChannel={(id) => {
+            setFocusChannel(id)
+            setTab('lessons')
+          }}
+          onOpenPage={(page) => {
+            setStartPage(page)
+            setTab('mushaf')
+          }}
+          onOpenDuas={() => setTab('duas')}
+        />
+      ) : null}
+
       {sharing ? <ShareCard onClose={() => setSharing(false)} /> : null}
       <DownloadTray jobs={jobs} />
     </div>

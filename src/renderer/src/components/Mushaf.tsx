@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { arabicError, count } from '../lib/format'
+import { arabicError, count, countWords } from '../lib/format'
 
 interface Sura {
   n: number
@@ -214,10 +214,12 @@ const RADIO_GENERATION = [
 
 export default function Mushaf({
   settings,
-  onSettings
+  onSettings,
+  startPage
 }: {
   settings: { favouriteReciters?: string[] } | null
   onSettings: (patch: { favouriteReciters: string[] }) => void
+  startPage?: number | null
 }): React.JSX.Element {
   const [meta, setMeta] = useState<Meta | null>(null)
   const [data, setData] = useState<PageData | null>(null)
@@ -247,6 +249,11 @@ export default function Mushaf({
       setPage(forced > 0 ? forced : first.lastPage || 1)
     })()
   }, [])
+
+  // A page opened from search wins over wherever he was reading.
+  useEffect(() => {
+    if (startPage && startPage > 0) setPage(startPage)
+  }, [startPage])
 
   useEffect(() => {
     void (async () => {
@@ -488,7 +495,8 @@ export default function Mushaf({
             <div className="sheet-title-row">
               <h2 className="card-title">القرّاء</h2>
               <span className="muted small">
-                {count(reciters.length)} نسخة تلاوة · {count(reciters.filter((entry) => entry.ayahBase).length)} آية آية
+                {countWords(reciters.length)} نسخة تلاوة ·{' '}
+                {countWords(reciters.filter((entry) => entry.ayahBase).length)} آية آية
               </span>
               <button type="button" className="ghost-button small sheet-close" onClick={() => setPickerOpen(false)}>
                 × إغلاق

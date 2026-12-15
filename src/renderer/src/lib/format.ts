@@ -110,6 +110,11 @@ function words(n: number): string {
 const toArabicDigits = (value: number | string): string =>
   String(value).replace(/[0-9]/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)])
 
+/** Always in words, for lines that should read as one deliberate sentence. */
+export function countWords(value: number): string {
+  return words(Math.max(0, Math.round(value)))
+}
+
 /** Digits normally; words when the number would show a five. */
 export function count(value: number): string {
   const n = Math.max(0, Math.round(value))
