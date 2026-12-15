@@ -201,7 +201,10 @@ export default function Search({
         />
         <div className="search-results">
           {query.trim() === '' ? (
-            <p className="muted small">اكتب حاجة. المفتاح Esc بيقفل.</p>
+            <div className="search-hint">
+              <p>دوّر باسم درس أو قناة أو سورة، أو بكلمة من آية أو دعاء.</p>
+              <p className="muted small">Ctrl+K بيفتح الخانة دي من أي مكان، وEsc بيقفلها.</p>
+            </div>
           ) : total === 0 ? (
             <p className="muted small">مفيش نتايج لـ «{query.trim()}».</p>
           ) : (

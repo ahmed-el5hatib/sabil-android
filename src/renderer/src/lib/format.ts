@@ -91,18 +91,25 @@ const TEENS = [
 const TENS = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون']
 const HUNDREDS = ['', 'مئة', 'مئتان', 'ثلاثمئة', 'أربعمئة', 'خمسمئة', 'ستمئة', 'سبعمئة', 'ثمانمئة', 'تسعمئة']
 
-function words(n: number): string {
-  if (n < 10) return ONES[n]
+function words(n: number, feminine = false): string {
+  // «واحد نسخة» is wrong; نسخة is feminine, so it is «واحدة نسخة».
+  const unit = (value: number): string => {
+    if (!feminine) return ONES[value]
+    if (value === 1) return 'واحدة'
+    if (value === 2) return 'اثنتان'
+    return ONES[value]
+  }
+  if (n < 10) return unit(n)
   if (n < 20) return TEENS[n - 10]
   if (n < 100) {
     const tens = Math.floor(n / 10)
     const rest = n % 10
-    return rest === 0 ? TENS[tens] : `${ONES[rest]} و${TENS[tens]}`
+    return rest === 0 ? TENS[tens] : `${unit(rest)} و${TENS[tens]}`
   }
   if (n < 1000) {
     const hundreds = Math.floor(n / 100)
     const rest = n % 100
-    return rest === 0 ? HUNDREDS[hundreds] : `${HUNDREDS[hundreds]} و${words(rest)}`
+    return rest === 0 ? HUNDREDS[hundreds] : `${HUNDREDS[hundreds]} و${words(rest, feminine)}`
   }
   return String(n)
 }
@@ -110,13 +117,16 @@ function words(n: number): string {
 const toArabicDigits = (value: number | string): string =>
   String(value).replace(/[0-9]/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)])
 
-/** Always in words, for lines that should read as one deliberate sentence. */
-export function countWords(value: number): string {
-  return words(Math.max(0, Math.round(value)))
+/**
+ * Always in words, for lines that should read as one deliberate sentence.
+ * Pass `feminine` for a feminine counted noun (نسخة، صفحة، آية).
+ */
+export function countWords(value: number, feminine = false): string {
+  return words(Math.max(0, Math.round(value)), feminine)
 }
 
 /** Digits normally; words when the number would show a five. */
-export function count(value: number): string {
+export function count(value: number, feminine = false): string {
   const n = Math.max(0, Math.round(value))
-  return String(n).includes('5') ? words(n) : toArabicDigits(n)
+  return String(n).includes('5') ? words(n, feminine) : toArabicDigits(n)
 }

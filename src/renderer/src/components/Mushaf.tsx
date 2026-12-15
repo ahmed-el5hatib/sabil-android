@@ -495,8 +495,8 @@ export default function Mushaf({
             <div className="sheet-title-row">
               <h2 className="card-title">القرّاء</h2>
               <span className="muted small">
-                {countWords(reciters.length)} نسخة تلاوة ·{' '}
-                {countWords(reciters.filter((entry) => entry.ayahBase).length)} آية آية
+                {countWords(reciters.length, true)} نسخة تلاوة، منها{' '}
+                {countWords(reciters.filter((entry) => entry.ayahBase).length, true)} آية آية
               </span>
               <button type="button" className="ghost-button small sheet-close" onClick={() => setPickerOpen(false)}>
                 × إغلاق

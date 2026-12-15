@@ -9,17 +9,19 @@ import ShareCard from './components/ShareCard'
 import Lessons from './components/Lessons'
 import Mushaf from './components/Mushaf'
 import Playlists from './components/Playlists'
+import KhatmaScreen from './components/Khatma'
 import Search from './components/Search'
 import Logo from './components/Logo'
 import SettingsPanel from './components/Settings'
 
-type Tab = 'home' | 'mushaf' | 'lessons' | 'playlists' | 'duas' | 'settings'
+type Tab = 'home' | 'mushaf' | 'lessons' | 'playlists' | 'khatma' | 'duas' | 'settings'
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'home', label: 'الرئيسية' },
   { id: 'mushaf', label: 'المصحف' },
   { id: 'lessons', label: 'دروس' },
   { id: 'playlists', label: 'قوائمي' },
+  { id: 'khatma', label: 'ختمة' },
   { id: 'duas', label: 'دعاء' },
   { id: 'settings', label: 'الإعدادات' }
 ]
@@ -184,6 +186,7 @@ export default function App(): React.JSX.Element {
             }}
           />
         )}
+        {tab === 'khatma' && <KhatmaScreen />}
         {tab === 'duas' && <Duas categories={duas} />}
         {tab === 'settings' && (
           <SettingsPanel

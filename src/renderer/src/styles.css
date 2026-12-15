@@ -2139,3 +2139,18 @@ a {
 .search-group li button { width: 100%; display: flex; gap: 10px; justify-content: space-between; align-items: baseline; padding: 8px 4px; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; cursor: pointer; }
 .search-group li button:hover { background: rgba(20, 33, 61, 0.06); }
 .search-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.khatma-new { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.khatma-new input { padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: inherit; font: inherit; }
+.parts-input { width: 64px; margin-inline-start: 6px; }
+.khatma-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.khatma-parts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.khatma-parts li { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.part-head { display: flex; gap: 12px; align-items: baseline; justify-content: space-between; }
+.part-name { color: var(--bronze); }
+.part-bar { height: 6px; border-radius: 999px; background: rgba(20, 33, 61, 0.1); overflow: hidden; }
+.part-bar span { display: block; height: 100%; background: var(--bronze); }
+.part-actions { display: flex; gap: 8px; }
+
+.search-hint { padding: 10px 4px; display: flex; flex-direction: column; gap: 6px; }
+.search-hint p { margin: 0; line-height: 1.8; }

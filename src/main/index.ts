@@ -5,6 +5,7 @@ import channelSeed from '../shared/content/channels.json'
 import reciterSeed from '../shared/content/reciters.json'
 import { downloadSura, planFor, type ReciterEntry } from './engine/recite.js'
 import * as playlists from './engine/playlists.js'
+import * as khatma from './engine/khatma.js'
 import wirdData from '../shared/content/wird.json'
 import duasData from '../shared/content/duas.json'
 import quranRaw from '../shared/content/quran.json'
@@ -51,6 +52,7 @@ const settingsFile = (): string => path.join(userData(), 'settings.json')
 const channelsFile = (): string => path.join(userData(), 'channels.json')
 const lessonsCacheFile = (): string => path.join(userData(), 'lessons-cache.json')
 const playlistsFile = (): string => path.join(userData(), 'playlists.json')
+const khatmaFile = (): string => path.join(userData(), 'khatma.json')
 const positionsFile = (): string => path.join(userData(), 'playback.json')
 const mushafFile = (): string => path.join(userData(), 'mushaf.json')
 const bundledDir = (): string | null => (app.isPackaged ? path.join(process.resourcesPath, 'bin') : null)
@@ -334,6 +336,26 @@ function registerIpc(): void {
       }
       return { n: sura.n, name: sura.name, tname: sura.tname ?? '', page }
     })
+  })
+
+  ipcMain.handle('sabil:khatmas', () => khatma.listKhatmas(khatmaFile()))
+  ipcMain.handle('sabil:khatma-create', (_event, name: string, parts: number, names: string[]) =>
+    khatma.createKhatma(khatmaFile(), name, parts, names ?? [])
+  )
+  ipcMain.handle('sabil:khatma-delete', (_event, id: string) => khatma.deleteKhatma(khatmaFile(), id))
+  ipcMain.handle('sabil:khatma-page', (_event, khatmaId: string, partId: string, page: number, isRead: boolean) =>
+    khatma.setPageRead(khatmaFile(), khatmaId, partId, page, isRead)
+  )
+  ipcMain.handle('sabil:khatma-code', (_event, khatmaId: string, partId: string) => {
+    const entry = khatma.listKhatmas(khatmaFile()).find((item) => item.id === khatmaId)
+    const part = entry?.parts.find((item) => item.id === partId)
+    return entry && part ? khatma.encodePart(entry, part) : null
+  })
+  ipcMain.handle('sabil:khatma-apply', (_event, khatmaId: string, code: string) => {
+    const decoded = khatma.decodePart(code)
+    if (!decoded) return { error: 'الكود مش مفهوم. اتأكد إنه اتنسخ كامل.', khatmas: khatma.listKhatmas(khatmaFile()) }
+    const data = khatma.applyPartProgress(khatmaFile(), khatmaId, decoded)
+    return { error: null, khatmas: data.khatmas }
   })
 
   ipcMain.handle('sabil:playlists', () => playlists.listPlaylists(playlistsFile()))

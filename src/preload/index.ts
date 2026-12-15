@@ -47,6 +47,14 @@ const api = {
   startPage: process.env['SABIL_MUSHAF_PAGE'] ?? null,
   reportDump: (payload: unknown) => ipcRenderer.invoke('sabil:dump', payload),
   reciters: () => ipcRenderer.invoke('sabil:reciters'),
+  khatmas: () => ipcRenderer.invoke('sabil:khatmas'),
+  khatmaCreate: (name: string, parts: number, names: string[]) =>
+    ipcRenderer.invoke('sabil:khatma-create', name, parts, names),
+  khatmaDelete: (id: string) => ipcRenderer.invoke('sabil:khatma-delete', id),
+  khatmaPage: (khatmaId: string, partId: string, page: number, isRead: boolean) =>
+    ipcRenderer.invoke('sabil:khatma-page', khatmaId, partId, page, isRead),
+  khatmaCode: (khatmaId: string, partId: string) => ipcRenderer.invoke('sabil:khatma-code', khatmaId, partId),
+  khatmaApply: (khatmaId: string, code: string) => ipcRenderer.invoke('sabil:khatma-apply', khatmaId, code),
   lessonsIndex: () => ipcRenderer.invoke('sabil:lessons-index'),
   suraPages: () => ipcRenderer.invoke('sabil:sura-pages'),
   playlists: () => ipcRenderer.invoke('sabil:playlists'),
