@@ -10,9 +10,7 @@
   else in the app reaches the network.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="app.sabil.mobile"
-    android:versionCode="200"
-    android:versionName="0.2.0">
+    package="app.sabil.mobile">
 
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
