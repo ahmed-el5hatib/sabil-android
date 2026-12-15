@@ -6,6 +6,7 @@ import reciterSeed from '../shared/content/reciters.json'
 import { downloadSura, planFor, type ReciterEntry } from './engine/recite.js'
 import * as playlists from './engine/playlists.js'
 import * as khatma from './engine/khatma.js'
+import * as wirdLog from './engine/wird.js'
 import wirdData from '../shared/content/wird.json'
 import duasData from '../shared/content/duas.json'
 import quranRaw from '../shared/content/quran.json'
@@ -53,6 +54,7 @@ const channelsFile = (): string => path.join(userData(), 'channels.json')
 const lessonsCacheFile = (): string => path.join(userData(), 'lessons-cache.json')
 const playlistsFile = (): string => path.join(userData(), 'playlists.json')
 const khatmaFile = (): string => path.join(userData(), 'khatma.json')
+const wirdLogFile = (): string => path.join(userData(), 'wird-log.json')
 const positionsFile = (): string => path.join(userData(), 'playback.json')
 const mushafFile = (): string => path.join(userData(), 'mushaf.json')
 const bundledDir = (): string | null => (app.isPackaged ? path.join(process.resourcesPath, 'bin') : null)
@@ -336,6 +338,17 @@ function registerIpc(): void {
       }
       return { n: sura.n, name: sura.name, tname: sura.tname ?? '', page }
     })
+  })
+
+  ipcMain.handle('sabil:wird-log', () => {
+    const data = wirdLog.logFor(wirdLogFile())
+    const today = new Date().toISOString().slice(0, 10)
+    return { days: data.days, streak: wirdLog.streak(data, today) }
+  })
+  ipcMain.handle('sabil:wird-toggle', (_event, dateKey: string, item: string, done: boolean) => {
+    const data = wirdLog.toggleItem(wirdLogFile(), dateKey, item as wirdLog.WirdItemKey, done)
+    const today = new Date().toISOString().slice(0, 10)
+    return { days: data.days, streak: wirdLog.streak(data, today) }
   })
 
   ipcMain.handle('sabil:khatmas', () => khatma.listKhatmas(khatmaFile()))

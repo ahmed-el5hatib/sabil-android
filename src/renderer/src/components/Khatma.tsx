@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { count } from '../lib/format'
+import { count, pageNumber } from '../lib/format'
 
 interface Part {
   id: string
@@ -62,14 +62,16 @@ export default function KhatmaScreen(): React.JSX.Element {
     }
     const data = (await window.sabil.khatmaPage(khatma.id, part.id, next, true)) as { khatmas: Khatma[] }
     setKhatmas(data.khatmas)
-    setNote(`اتعلّمت صفحة ${count(next)}.`)
+    setNote(`اتعلّمت صفحة ${pageNumber(next)}.`)
   }
 
   const showCode = async (part: Part): Promise<void> => {
     if (!khatma) return
     const value = (await window.sabil.khatmaCode(khatma.id, part.id)) as string | null
     setCode(value)
-    setNote(value ? `كود الجزء ${count(part.fromPage)}–${count(part.toPage)}: ${count(value.length)} حرف.` : null)
+    setNote(
+      value ? `كود الجزء ${pageNumber(part.fromPage)}–${pageNumber(part.toPage)}: ${count(value.length)} حرف.` : null
+    )
   }
 
   const applyCode = async (): Promise<void> => {
@@ -119,12 +121,15 @@ export default function KhatmaScreen(): React.JSX.Element {
         </div>
       ) : (
         <>
-          <div className="khatma-tabs">
+          <p className="muted small khatma-label">ختماتك</p>
+          <div className="khatma-tabs" role="tablist">
             {khatmas.map((entry) => (
               <button
                 key={entry.id}
                 type="button"
                 className={`chip${entry.id === selected ? ' active' : ''}`}
+                role="tab"
+                aria-selected={entry.id === selected}
                 onClick={() => {
                   setSelected(entry.id)
                   setCode(null)
@@ -138,9 +143,14 @@ export default function KhatmaScreen(): React.JSX.Element {
 
           {khatma ? (
             <>
-              <p className="muted small">
-                اتقرأ {count(read)} من {count(khatma.totalPages)} صفحة.
-              </p>
+              <div className="khatma-total">
+                <span>
+                  اتقرأ {count(read)} من {count(khatma.totalPages)} صفحة
+                </span>
+                <span className="part-bar">
+                  <span style={{ width: `${Math.round((read / khatma.totalPages) * 100)}%` }} />
+                </span>
+              </div>
               <ul className="khatma-parts">
                 {khatma.parts.map((part) => {
                   const total = part.toPage - part.fromPage + 1
@@ -150,7 +160,7 @@ export default function KhatmaScreen(): React.JSX.Element {
                       <div className="part-head">
                         <span className="part-name">{part.name}</span>
                         <span className="muted small">
-                          صفحة {count(part.fromPage)}–{count(part.toPage)}
+                          صفحة {pageNumber(part.fromPage)}–{pageNumber(part.toPage)}
                         </span>
                         <span className="muted small">
                           {count(part.read.length)} من {count(total)}

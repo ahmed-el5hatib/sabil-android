@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import type { PlaybackPosition, WirdDay } from '../../../shared/types'
+import { count } from '../lib/format'
 import { todayLabel } from '../lib/format'
 import type { Track } from './Player'
 
@@ -16,7 +18,53 @@ function clock(seconds: number): string {
   return `${m}:${String(s).padStart(2, '0')}`
 }
 
+const ITEMS = [
+  { key: 'verse', label: 'الآية' },
+  { key: 'dhikr', label: 'الذكر' },
+  { key: 'dua', label: 'الدعاء' }
+] as const
+
 export default function Home({ wird, recent, onShare, onPlay }: Props): React.JSX.Element {
+  const [done, setDone] = useState<string[]>([])
+  const [streak, setStreak] = useState(0)
+
+  useEffect(() => {
+    void (async () => {
+      const log = (await window.sabil.wirdLog()) as { days: Record<string, string[]>; streak: number }
+      setStreak(log.streak ?? 0)
+    })()
+  }, [])
+
+  useEffect(() => {
+    if (!wird) return
+    void (async () => {
+      const log = (await window.sabil.wirdLog()) as { days: Record<string, string[]> }
+      setDone(log.days[wird.dateKey] ?? [])
+    })()
+  }, [wird])
+
+  const toggle = async (key: string): Promise<void> => {
+    if (!wird) return
+    const next = done.includes(key) ? done.filter((entry) => entry !== key) : [...done, key]
+    const result = (await window.sabil.wirdToggle(wird.dateKey, key, next.includes(key))) as {
+      days: Record<string, string[]>
+      streak: number
+    }
+    setDone(result.days[wird.dateKey] ?? [])
+    setStreak(result.streak)
+  }
+
+  const tick = (key: string): React.JSX.Element => (
+    <button
+      type="button"
+      className={`wird-tick${done.includes(key) ? ' on' : ''}`}
+      onClick={() => void toggle(key)}
+      aria-pressed={done.includes(key)}
+    >
+      {done.includes(key) ? '✓ تم' : 'علّمت'}
+    </button>
+  )
+
   if (!wird) {
     return (
       <section className="page">
@@ -31,6 +79,10 @@ export default function Home({ wird, recent, onShare, onPlay }: Props): React.JS
         <div>
           <h1 className="display">ورد اليوم</h1>
           <p className="muted">{todayLabel()}</p>
+          <p className="muted small wird-progress">
+            خلصت {count(done.length)} من ثلاثة
+            {streak > 0 ? ` · ${count(streak)} يوم ورا بعض` : ''}
+          </p>
         </div>
       </header>
 
@@ -39,7 +91,10 @@ export default function Home({ wird, recent, onShare, onPlay }: Props): React.JS
           شارك
         </button>
         <p className="display verse-text">{wird.verse.text}</p>
-        <p className="ref">{wird.verse.ref}</p>
+        <div className="card-foot">
+          <span className="ref">{wird.verse.ref}</span>
+          {tick('verse')}
+        </div>
       </article>
 
       <div className="pair">
@@ -49,8 +104,9 @@ export default function Home({ wird, recent, onShare, onPlay }: Props): React.JS
           <div className="card-foot">
             <span className="ref">{wird.dhikr.ref}</span>
             {wird.dhikr.repeat && wird.dhikr.repeat > 1 ? (
-              <span className="badge">{wird.dhikr.repeat} مرة</span>
+              <span className="badge">{count(wird.dhikr.repeat)} مرة</span>
             ) : null}
+            {tick('dhikr')}
           </div>
         </article>
 
@@ -59,7 +115,8 @@ export default function Home({ wird, recent, onShare, onPlay }: Props): React.JS
           <p className="card-body">{wird.dua.text}</p>
           <div className="card-foot">
             <span className="ref">{wird.dua.ref}</span>
-            {wird.dua.repeat && wird.dua.repeat > 1 ? <span className="badge">{wird.dua.repeat} مرة</span> : null}
+            {wird.dua.repeat && wird.dua.repeat > 1 ? <span className="badge">{count(wird.dua.repeat)} مرة</span> : null}
+            {tick('dua')}
           </div>
         </article>
       </div>

@@ -2154,3 +2154,12 @@ a {
 
 .search-hint { padding: 10px 4px; display: flex; flex-direction: column; gap: 6px; }
 .search-hint p { margin: 0; line-height: 1.8; }
+
+.wird-progress { margin-top: 4px; }
+.wird-tick { padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted, #6b6b6b); font: inherit; font-size: 12px; cursor: pointer; }
+.wird-tick.on { border-color: var(--bronze); color: var(--bronze); }
+
+.khatma-label { margin: 14px 0 4px; }
+.khatma-total { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; }
+.khatma-total .part-bar { flex: 1; }
+.search-hint { padding: 8px 4px; margin: 0; }

@@ -130,3 +130,13 @@ export function count(value: number, feminine = false): string {
   const n = Math.max(0, Math.round(value))
   return String(n).includes('5') ? words(n, feminine) : toArabicDigits(n)
 }
+
+/**
+ * A page or ayah number: always digits, never words.
+ *
+ * A position is something he compares and scans («١٢٢–٢٤٢»), so it keeps its
+ * digits; the words rule is for counts, where a lone ٥ would read as ٠.
+ */
+export function pageNumber(value: number): string {
+  return toArabicDigits(Math.max(0, Math.round(value)))
+}
