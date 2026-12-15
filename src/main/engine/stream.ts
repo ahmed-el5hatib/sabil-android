@@ -7,6 +7,7 @@
  * form that works offline, and it never expires.
  */
 import { spawn } from 'node:child_process'
+import fs from 'node:fs'
 import { bi } from '../../shared/i18n-error.js'
 import type { YtDlpTool } from './ytdlp.js'
 
@@ -36,6 +37,91 @@ function firstUrl(stdout: string): string | null {
     if (/^https?:\/\//i.test(value)) return value
   }
   return null
+}
+
+export interface PrepareOptions {
+  tool: YtDlpTool
+  url: string
+  videoId: string
+  kind: 'audio' | 'video'
+  cacheDir: string
+  cookiesFromBrowser?: string | null
+  timeoutMs?: number
+}
+
+/**
+ * Fetch the lesson's audio once, into the app's own cache, and play it from
+ * there. A provider stream address is short-lived and can refuse the player;
+ * a file on disk always plays, and it keeps working offline afterwards.
+ */
+export function prepareMedia(options: PrepareOptions): Promise<StreamSource> {
+  const ext = options.kind === 'audio' ? 'm4a' : 'mp4'
+  const target = `${options.cacheDir}/${options.videoId}.${ext}`
+  try {
+    if (fs.statSync(target).size > 0) {
+      return Promise.resolve({ url: `file://${target}`, local: true, kind: options.kind })
+    }
+  } catch {
+    // not cached yet
+  }
+  fs.mkdirSync(options.cacheDir, { recursive: true })
+
+  const args = [
+    ...options.tool.args,
+    '--no-playlist',
+    '--no-warnings',
+    '--no-colors',
+    '--no-progress',
+    '--socket-timeout',
+    '20',
+    '--extractor-args',
+    'youtube:lang=ar',
+    '-f',
+    options.kind === 'audio' ? AUDIO_SELECTOR : VIDEO_SELECTOR,
+    '-o',
+    `${options.cacheDir}/%(id)s.%(ext)s`
+  ]
+  if (options.cookiesFromBrowser) args.push('--cookies-from-browser', options.cookiesFromBrowser)
+  args.push(options.url)
+
+  return new Promise((resolve, reject) => {
+    let stderr = ''
+    let child
+    try {
+      child = spawn(options.tool.command, args, { windowsHide: true })
+    } catch (err) {
+      reject(new Error(bi('مش قادرين نجهّز الدرس دلوقتي. جرّب تاني.', String(err))))
+      return
+    }
+    const timer = setTimeout(() => {
+      child.kill()
+      reject(new Error(bi('التجهيز بياخد وقت أكتر من المتوقع. جرّب تاني.', 'prepare timed out')))
+    }, options.timeoutMs ?? 120_000)
+    child.stderr?.on('data', (d) => {
+      stderr += d.toString()
+    })
+    child.on('error', () => {
+      clearTimeout(timer)
+      reject(new Error(bi('مش قادرين نجهّز الدرس دلوقتي.', 'spawn failed')))
+    })
+    child.on('close', () => {
+      clearTimeout(timer)
+      try {
+        const found = fs.readdirSync(options.cacheDir).find((name) => name.startsWith(`${options.videoId}.`))
+        if (found) {
+          resolve({ url: `file://${options.cacheDir}/${found}`, local: true, kind: options.kind })
+          return
+        }
+      } catch {
+        // fall through to the error below
+      }
+      reject(
+        new Error(
+          bi('الدرس ده مش عارفين نجيبه دلوقتي. جرّب تاني، ولو اتكرر يبقى مش متاح.', stderr.trim() || 'prepare produced no file')
+        )
+      )
+    })
+  })
 }
 
 /** The address the player should load for this lesson. */

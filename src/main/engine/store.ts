@@ -25,6 +25,7 @@ export function defaultSettings(downloadDir: string): Settings {
   return {
     downloadDir,
     quality: 'best',
+    theme: 'cream',
     audioOnly: true,
     showShorts: false,
     maxConcurrent: 1,
@@ -43,6 +44,7 @@ export function normalizeSettings(input: Partial<Settings> | null, downloadDir: 
   return {
     downloadDir: typeof input.downloadDir === 'string' && input.downloadDir.trim() ? input.downloadDir : base.downloadDir,
     quality,
+    theme: input.theme === 'dark' || input.theme === 'system' ? input.theme : 'cream',
     audioOnly: input.audioOnly !== false,
     showShorts: input.showShorts === true,
     maxConcurrent: Math.min(3, Math.max(1, Math.round(Number(input.maxConcurrent) || 1))),

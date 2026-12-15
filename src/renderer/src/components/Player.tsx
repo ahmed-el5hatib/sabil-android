@@ -3,6 +3,8 @@ import { arabicError } from '../lib/format'
 
 export interface Track {
   videoId: string
+  /** A file on this machine, used for a downloaded lesson or a check run. */
+  localPath?: string | null
   title: string
   channel: string | null
   durationSeconds: number | null
@@ -51,6 +53,10 @@ export default function Player({ track, queue, onNext, onClose }: Props): React.
     setError(null)
     setResumed(false)
     setPosition(0)
+    if (track.localPath) {
+      setSrc(`file://${track.localPath.split('\\').join('/')}`)
+      return
+    }
     void (async () => {
       try {
         const source = await window.sabil.stream({ videoId: track.videoId, kind: track.kind })
@@ -62,7 +68,7 @@ export default function Player({ track, queue, onNext, onClose }: Props): React.
     return () => {
       alive = false
     }
-  }, [track.videoId, track.kind])
+  }, [track.videoId, track.kind, track.localPath])
 
   const save = useCallback(
     (seconds: number, total: number) => {
@@ -211,7 +217,7 @@ export default function Player({ track, queue, onNext, onClose }: Props): React.
         </button>
 
         <div className="player-seek">
-          <span className="muted small">{clock(position)}</span>
+          <span className="muted small player-time">{clock(position)}</span>
           <input
             type="range"
             min={0}
@@ -221,7 +227,7 @@ export default function Player({ track, queue, onNext, onClose }: Props): React.
             onChange={(event) => seek(Number(event.target.value))}
             aria-label="موضع التشغيل"
           />
-          <span className="muted small">-{clock(remaining)}</span>
+          <span className="muted small player-time">باقي {clock(remaining)}</span>
         </div>
 
         <label className="player-rate">
@@ -258,6 +264,7 @@ export default function Player({ track, queue, onNext, onClose }: Props): React.
         </button>
       </div>
 
+      {!src && !error ? <p className="player-error">بنجهّز الدرس…</p> : null}
       {error ? <p className="player-error">{error}</p> : null}
       {queue.length > 1 ? <span className="muted small player-queue">بعد كده: {queue.length - 1}</span> : null}
     </section>

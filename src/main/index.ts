@@ -18,9 +18,9 @@ import type {
   WirdItem
 } from '../shared/types.js'
 import { DownloadQueue } from './engine/queue.js'
-import { describeChannel, fetchChannelLessons } from './engine/lessons.js'
+import { LESSONS_CACHE_VERSION, describeChannel, fetchChannelLessons } from './engine/lessons.js'
 import { installFfmpeg, installYtDlp, installYtDlpNewest } from './engine/install-tools.js'
-import { resolveStream } from './engine/stream.js'
+import { prepareMedia } from './engine/stream.js'
 import { toolTrust } from './engine/tool-integrity.js'
 import { bi, splitBi } from '../shared/i18n-error.js'
 import { normalizeSettings, readJson, writeJson } from './engine/store.js'
@@ -42,6 +42,11 @@ const bundledDir = (): string | null => (app.isPackaged ? path.join(process.reso
 /** A folder the app owns, with a name that makes sense on every platform. */
 function defaultDownloadDir(): string {
   return path.join(app.getPath('documents'), 'Sabil')
+}
+
+/** Cream is the default; the theme setting drives the window, not the OS. */
+function applyTheme(next: Settings): void {
+  nativeTheme.themeSource = next.theme === 'dark' ? 'dark' : next.theme === 'system' ? 'system' : 'light'
 }
 
 function settings(): Settings {
@@ -108,6 +113,8 @@ function removeChannel(id: string): Channel[] {
 interface CacheEntry {
   fetchedAt: number
   lessons: ChannelLessons['lessons']
+  /** Which listing format produced this cache; older ones are ignored. */
+  version?: number
 }
 
 async function lessonsFor(channelId: string, force = false): Promise<ChannelLessons> {
@@ -119,7 +126,8 @@ async function lessonsFor(channelId: string, force = false): Promise<ChannelLess
 
   const cache = readJson<Record<string, CacheEntry>>(lessonsCacheFile(), {})
   const cached = cache[channelId]
-  if (!force && cached && Date.now() - cached.fetchedAt < LESSON_CACHE_MS) {
+  const fresh = cached && (cached.version ?? 0) === LESSONS_CACHE_VERSION
+  if (!force && fresh && Date.now() - cached.fetchedAt < LESSON_CACHE_MS) {
     return { channelId, lessons: cached.lessons, fetchedAt: cached.fetchedAt, error: null }
   }
 
@@ -130,7 +138,7 @@ async function lessonsFor(channelId: string, force = false): Promise<ChannelLess
       channelId,
       lessons: cached?.lessons ?? [],
       fetchedAt: cached?.fetchedAt ?? null,
-      error: 'محرك التنزيل مش متثبت، فمش قادر يجيب الدروس. ثبته من الإعدادات.'
+      error: 'التنزيل مش جاهز على الجهاز ده لسه، فمش قادر يجيب الدروس.'
     }
   }
 
@@ -141,7 +149,7 @@ async function lessonsFor(channelId: string, force = false): Promise<ChannelLess
       limit: 20,
       includeShorts: current.showShorts
     })
-    cache[channelId] = { fetchedAt: Date.now(), lessons }
+    cache[channelId] = { fetchedAt: Date.now(), lessons, version: LESSONS_CACHE_VERSION }
     writeJson(lessonsCacheFile(), cache)
     return { channelId, lessons, fetchedAt: cache[channelId].fetchedAt, error: null }
   } catch (err) {
@@ -261,6 +269,8 @@ function registerIpc(): void {
     return { ok: !error, reason: error || undefined }
   })
 
+  applyTheme(settings())
+
   ipcMain.handle('sabil:settings-update', async (_event, patch: Partial<Settings>) => {
     const next = saveSettings(patch)
     window?.webContents.send('sabil:tools', await toolState())
@@ -293,11 +303,15 @@ function registerIpc(): void {
     const done = queue
       .list()
       .find((job) => job.status === 'done' && job.filePath && job.url.includes(input.videoId))
-    return resolveStream({
+    if (done?.filePath) {
+      return { url: `file://${done.filePath.split('\\').join('/')}`, local: true, kind: input.kind }
+    }
+    return prepareMedia({
       tool,
       url: `https://www.youtube.com/watch?v=${input.videoId}`,
+      videoId: input.videoId,
       kind: input.kind,
-      localPath: done?.filePath ?? null,
+      cacheDir: path.join(userData(), 'listen'),
       cookiesFromBrowser: current.cookiesFromBrowser
     })
   })

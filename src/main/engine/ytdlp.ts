@@ -333,7 +333,11 @@ export async function listPlaylistInfo(url: string, options: PlaylistOptions): P
     '--no-warnings',
     '--no-progress',
     '--socket-timeout',
-    '20'
+    '20',
+    // The channels are Arabic; without this YouTube answers with English
+    // localised titles.
+    '--extractor-args',
+    'youtube:lang=ar'
   ]
   if (options.cookiesFromBrowser) args.push('--cookies-from-browser', options.cookiesFromBrowser)
   args.push(url)

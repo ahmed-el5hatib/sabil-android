@@ -30,7 +30,11 @@ export interface ChannelLessons {
 
 export type Quality = 'best' | '1080' | '720' | '480'
 
+export type Theme = 'cream' | 'dark' | 'system'
+
 export interface Settings {
+  /** Cream is the default the app opens in; dark is an option. */
+  theme: Theme
   downloadDir: string
   quality: Quality
   audioOnly: boolean

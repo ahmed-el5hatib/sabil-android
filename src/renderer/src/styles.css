@@ -1552,3 +1552,90 @@ a {
 .continue-item:first-child {
   border-top: 0;
 }
+
+/* The seek bar runs with the language: it fills from the right. */
+.player-seek input[type='range'] {
+  direction: rtl;
+}
+
+.player-time {
+  min-width: 62px;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: center;
+}
+
+/* ------------------------------------------------- player bar, second pass */
+.app {
+  grid-template-areas:
+    'main sidebar'
+    'player player'
+    'tray tray';
+  grid-template-rows: 1fr auto auto;
+}
+
+.player-bar-global {
+  grid-area: player;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'seek seek'
+    'info controls'
+    'error error';
+  align-items: center;
+  gap: 6px 24px;
+  padding: 10px 22px 12px;
+  background: var(--navy-fixed-deep);
+  border-top: 1px solid rgba(244, 237, 225, 0.12);
+}
+
+.player-seek {
+  grid-area: seek;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.player-seek input[type='range'] {
+  width: 100%;
+  direction: rtl;
+  accent-color: var(--gold-on-navy);
+}
+
+.player-controls {
+  grid-area: controls;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.player-info {
+  grid-area: info;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.player-rate {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.player-bar-global.with-video {
+  grid-template-areas:
+    'media media'
+    'seek seek'
+    'info controls'
+    'error error';
+}
+
+.player-bar-global .player-media {
+  grid-area: media;
+}

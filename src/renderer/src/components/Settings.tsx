@@ -57,6 +57,32 @@ export default function SettingsPanel({ state, onSettings, onTools }: Props): Re
       </header>
 
       <div className="card">
+        <h2 className="card-title">الشكل</h2>
+        <div className="setting-row">
+          <div>
+            <div>الوضع</div>
+            <div className="muted small">الكريمي هو الافتراضي. الغامق موجود لو تحبه.</div>
+          </div>
+          <div className="chips">
+            {([
+              ['cream', 'كريمي'],
+              ['dark', 'غامق'],
+              ['system', 'حسب النظام']
+            ] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className={`chip${settings.theme === id ? ' active' : ''}`}
+                onClick={() => void onSettings({ theme: id })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="card">
         <h2 className="card-title">التنزيل</h2>
 
         {!state.tools.ytdlp.available || !state.tools.ffmpeg.available ? (

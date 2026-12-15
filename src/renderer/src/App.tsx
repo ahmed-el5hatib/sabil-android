@@ -88,7 +88,8 @@ export default function App(): React.JSX.Element {
       title: 'درس تجريبي للتأكد من المشغل',
       channel: 'مصطفى حسني',
       durationSeconds: 757,
-      kind: 'audio'
+      kind: 'audio',
+      localPath: window.sabil.localTest ?? null
     })
   }, [play])
 

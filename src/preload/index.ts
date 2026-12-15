@@ -20,6 +20,8 @@ const api = {
   initialTab: process.env['SABIL_TAB'] ?? null,
   /** SABIL_PLAY=<videoId> opens the player on that lesson, for screenshots. */
   autoPlay: process.env['SABIL_PLAY'] ?? null,
+  /** SABIL_PLAY_LOCAL=<file> plays that file through the player, for checks. */
+  localTest: process.env['SABIL_PLAY_LOCAL'] ?? null,
   state: (): Promise<AppState> => ipcRenderer.invoke('sabil:state'),
   wird: (): Promise<WirdDay> => ipcRenderer.invoke('sabil:wird'),
   duas: (): Promise<DuaCategory[]> => ipcRenderer.invoke('sabil:duas'),

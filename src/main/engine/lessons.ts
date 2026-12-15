@@ -27,6 +27,9 @@ export interface LessonsOptions {
  * Read a channel's newest uploads without downloading anything and without an
  * API key: yt-dlp lists the tab, we keep the ids and titles.
  */
+/** Bumped when the way lessons are listed changes, so old caches are ignored. */
+export const LESSONS_CACHE_VERSION = 2
+
 export async function fetchChannelLessons(channel: Channel, options: LessonsOptions): Promise<Lesson[]> {
   const limit = Math.max(1, Math.min(50, options.limit ?? 20))
   const lists: string[] = [channelFeedUrl(channel, false)]

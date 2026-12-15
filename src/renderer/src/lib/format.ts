@@ -38,8 +38,11 @@ export const GENERIC_ERROR = 'حصلت مشكلة مش متوقعة. جرّب ت
 
 const LATIN = /[A-Za-z]{3,}/
 
+const WRAPPER = /^(?:Error: )*(?:Error invoking remote method '[^']*': )?(?:Error: )*/i
+
 export function arabicError(message: string): string {
-  const clean = stripIpcPrefix(String(message ?? ''))
+  let clean = stripIpcPrefix(String(message ?? ''))
+  clean = clean.replace(WRAPPER, '').trim()
   const halves = splitBi(clean)
   if (halves) return halves.ar.trim()
   const known = arForStored(clean)
