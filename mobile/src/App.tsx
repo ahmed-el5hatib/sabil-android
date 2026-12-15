@@ -209,11 +209,25 @@ export default function App(): React.JSX.Element {
     return () => window.removeEventListener('sabil:video', onVideo)
   }, [play])
 
-  // ?play=<n> opens the player on a reciter's first sura, so a capture run can
-  // photograph the player the way it really looks.
+  // ?play=<n> opens the player on a reciter's first sura, and ?play=video:<id>
+  // opens a series. A device check uses this to photograph the player the way it
+  // really looks instead of guessing where to tap.
   useEffect(() => {
     const asked = new URLSearchParams(window.location.search).get('play')
     if (asked === null) return
+    if (asked.startsWith('video:')) {
+      const playlistId = asked.slice('video:'.length)
+      const entry = (seriesData.series as Array<{ playlistId: string; title: string; author: string }>).find(
+        (series) => series.playlistId === playlistId
+      )
+      play(
+        [
+          { kind: 'video', title: entry?.title ?? 'سلسلة', subtitle: entry?.author ?? 'يوتيوب', playlistId }
+        ],
+        0
+      )
+      return
+    }
     const reciter = RECITERS[Number(asked) || 0]
     if (!reciter) return
     play(suraQueue(reciter), 0)

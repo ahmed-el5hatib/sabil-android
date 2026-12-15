@@ -86,32 +86,42 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
+            shot() { adb exec-out screencap -p > "$1"; }
+            open() {
+              adb shell am force-stop app.sabil.mobile
+              sleep 2
+              adb shell am start -W -n app.sabil.mobile/.MainActivity -e sabilQuery "$1" > /dev/null 2>&1 || true
+            }
+
             adb wait-for-device
             adb install -r /tmp/sabil.apk || exit 1
             adb logcat -c || true
-            adb shell am start -W -n app.sabil.mobile/.MainActivity -e sabilQuery "${{ inputs.launch }}" || true
+
+            open "tab=home"
             sleep 22
-            adb exec-out screencap -p > 01-home.png || true
-            adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1 || true
-            adb pull /sdcard/ui.xml ui-home.xml > /dev/null 2>&1 || true
+            shot 01-home.png
 
-            i=1
-            for xy in $(echo "${{ inputs.taps }}" | tr ';' ' '); do
-              x=${xy%%,*}
-              y=${xy##*,}
-              echo "tap $x,$y"
-              adb shell input tap "$x" "$y" || true
-              sleep 9
-              i=$((i+1))
-              adb exec-out screencap -p > "0$i-after-tap.png" || true
-            done
+            open "play=video:PL92HwYx3aJlsSsJ9JhwF1BTeAYCPBNSRl"
+            sleep 28
+            shot 02-video-player.png
+            adb shell dumpsys media_session > media_session_video.txt || true
 
-            adb shell dumpsys media_session > media_session.txt || true
+            open "tab=playlists"
+            sleep 18
+            shot 03-playlists.png
+
+            open "tab=downloads"
+            sleep 18
+            shot 04-downloads.png
+
+            open "play=0"
+            sleep 22
+            shot 05-audio-player.png
+            adb shell dumpsys media_session > media_session_audio.txt || true
             adb shell dumpsys audio > audio.txt || true
+
             adb logcat -d > logcat.txt || true
-            adb shell uiautomator dump /sdcard/ui2.xml > /dev/null 2>&1 || true
-            adb pull /sdcard/ui2.xml ui-end.xml > /dev/null 2>&1 || true
-            grep -iE "Sabil|chromium|MediaPlayer|ExoPlayer|AndroidRuntime|AudioTrack|ERR_" logcat.txt | tail -100 > app-log.txt || true
+            grep -iE "Sabil|chromium|MediaPlayer|AndroidRuntime|ERR_|WebView" logcat.txt | tail -150 > app-log.txt || true
             ls -l *.png || true
 
       - name: Keep the evidence
