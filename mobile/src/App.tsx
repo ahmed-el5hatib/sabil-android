@@ -4,9 +4,24 @@ import Duas from '../../src/renderer/src/components/Duas'
 import Home from '../../src/renderer/src/components/Home'
 import Landing from '../../src/renderer/src/components/Landing'
 import Logo from '../../src/renderer/src/components/Logo'
+import seriesData from '../../src/shared/content/series.json'
 import About from './screens/About'
+import Recitations from './screens/Recitations'
+import Player from './player/Player'
+import { RECITERS, suraQueue } from './player/queue'
+import type { Track } from './player/types'
 
-type Tab = 'home' | 'mushaf' | 'lessons' | 'wird' | 'playlists' | 'khatma' | 'duas' | 'settings' | 'about'
+type Tab =
+  | 'home'
+  | 'mushaf'
+  | 'lessons'
+  | 'recitations'
+  | 'wird'
+  | 'playlists'
+  | 'khatma'
+  | 'duas'
+  | 'settings'
+  | 'about'
 
 interface Section {
   id: Tab
@@ -20,6 +35,7 @@ const SECTIONS: Section[] = [
   { id: 'home', label: 'الرئيسية', ready: true },
   { id: 'mushaf', label: 'المصحف', ready: false },
   { id: 'lessons', label: 'دروس', ready: false },
+  { id: 'recitations', label: 'تلاوات', ready: true },
   { id: 'wird', label: 'وردي', ready: true },
   { id: 'playlists', label: 'قوائمي', ready: false },
   { id: 'khatma', label: 'ختمة', ready: false },
@@ -61,6 +77,8 @@ export default function App(): React.JSX.Element {
     const asked = new URLSearchParams(window.location.search).get('tab')
     return (SECTIONS.some((entry) => entry.id === asked) ? asked : 'home') as Tab
   })
+  const [queue, setQueue] = useState<Track[]>([])
+  const [playing, setPlaying] = useState(0)
   const [drawer, setDrawer] = useState(
     () => new URLSearchParams(window.location.search).get('drawer') === '1'
   )
@@ -129,16 +147,57 @@ export default function App(): React.JSX.Element {
     [say]
   )
 
+  const play = useCallback((tracks: Track[], at: number) => {
+    if (tracks.length === 0) return
+    setQueue(tracks)
+    setPlaying(Math.max(0, Math.min(at, tracks.length - 1)))
+  }, [])
+
+  // A series row asks for its YouTube playlist; on the phone that opens our
+  // player with the playlist inside it, instead of leaving for YouTube.
+  useEffect(() => {
+    const onPlaylist = (event: Event): void => {
+      const detail = (event as CustomEvent<{ playlistId: string }>).detail
+      const entry = (seriesData.series as Array<{ playlistId: string; title: string; author: string }>).find(
+        (series) => series.playlistId === detail.playlistId
+      )
+      play(
+        [
+          {
+            kind: 'video',
+            title: entry?.title ?? 'سلسلة',
+            subtitle: entry?.author ?? 'يوتيوب',
+            playlistId: detail.playlistId
+          }
+        ],
+        0
+      )
+    }
+    window.addEventListener('sabil:playlist', onPlaylist)
+    return () => window.removeEventListener('sabil:playlist', onPlaylist)
+  }, [play])
+
+  // ?play=<n> opens the player on a reciter's first sura, so a capture run can
+  // photograph the player the way it really looks.
+  useEffect(() => {
+    const asked = new URLSearchParams(window.location.search).get('play')
+    if (asked === null) return
+    const reciter = RECITERS[Number(asked) || 0]
+    if (!reciter) return
+    play(suraQueue(reciter), 0)
+  }, [play])
+
   const current = SECTIONS.find((entry) => entry.id === tab) ?? SECTIONS[0]
 
   const screen = useMemo(() => {
     if (tab === 'about') return <About version={state?.version ?? ''} />
+    if (tab === 'recitations') return <Recitations onPlay={play} />
     if (tab === 'duas') return <Duas categories={duas} />
     if (tab === 'wird') {
       return <Home wird={wird} recent={[]} onShare={() => void share()} onPlay={() => undefined} />
     }
     return <Landing wird={wird} onOpenWird={() => setTab('wird')} />
-  }, [tab, duas, wird, share, state?.version])
+  }, [tab, duas, wird, share, state?.version, play])
 
   if (!state) {
     return (
@@ -231,6 +290,16 @@ export default function App(): React.JSX.Element {
 
         <div className="m-drawer-foot">نسخة {state.version}</div>
       </nav>
+
+      {queue.length > 0 ? (
+        <Player
+          track={queue[playing]}
+          queue={queue}
+          onNext={() => setPlaying((at) => (at + 1 < queue.length ? at + 1 : at))}
+          onPrevious={() => setPlaying((at) => (at > 0 ? at - 1 : at))}
+          onClose={() => setQueue([])}
+        />
+      ) : null}
 
       {toast ? <div className="m-toast">{toast}</div> : null}
     </div>

@@ -54,8 +54,20 @@ export function writeJson(key: string, value: unknown): void {
   rawSet(key, JSON.stringify(value))
 }
 
+/**
+ * A YouTube playlist stays inside the app: the player takes it, with YouTube's
+ * own chrome hidden. Everything else still leaves for the browser.
+ */
+function openPlaylistInside(url: string): boolean {
+  const match = url.match(/[?&]list=([\w-]+)/)
+  if (!match || !/youtube\.com\/playlist/.test(url)) return false
+  window.dispatchEvent(new CustomEvent('sabil:playlist', { detail: { playlistId: match[1] } }))
+  return true
+}
+
 /** A link leaves the app: the phone's browser, or the YouTube app for a video. */
 export function openExternal(url: string): void {
+  if (openPlaylistInside(url)) return
   const native = bridge()
   if (native) {
     try {

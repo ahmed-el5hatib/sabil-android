@@ -342,3 +342,232 @@ body {
     color: #16203a;
   }
 }
+
+/* ------------------------------------------------------------------ player */
+
+.m-player {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px calc(env(safe-area-inset-bottom) + 18px);
+  border-radius: 22px 22px 0 0;
+  background: var(--navy);
+  color: var(--cream);
+  box-shadow: 0 -20px 44px rgba(14, 24, 48, 0.35);
+}
+
+.m-player-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.m-player-close {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  border-radius: 10px;
+  border: 1px solid rgba(244, 237, 225, 0.24);
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+}
+
+.m-player-titles {
+  min-width: 0;
+}
+
+.m-player-title {
+  font-family: 'Aref Ruqaa', serif;
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.m-player-sub {
+  font-size: 12px;
+  opacity: 0.66;
+}
+
+.m-player-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #000;
+}
+
+.m-player-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.m-seek {
+  width: 100%;
+  accent-color: var(--gold);
+}
+
+.m-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -6px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.m-transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.m-round {
+  min-width: 50px;
+  height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(244, 237, 225, 0.22);
+  background: transparent;
+  color: inherit;
+  font-size: 13px;
+}
+
+.m-play {
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  border: none;
+  background: var(--gold);
+  color: #14213d;
+  font-size: 19px;
+}
+
+.m-speeds {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.m-speed {
+  min-width: 46px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 237, 225, 0.22);
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+}
+
+.m-speed.active {
+  background: rgba(201, 162, 39, 0.2);
+  border-color: var(--gold);
+}
+
+.m-player-note {
+  margin: 0;
+  font-size: 12px;
+  text-align: center;
+  opacity: 0.66;
+}
+
+/* ------------------------------------------------------------- recitations */
+
+.m-search {
+  width: 100%;
+}
+
+.m-reciter-list,
+.m-sura-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.m-reciter,
+.m-sura {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 2px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  text-align: start;
+}
+
+/* A cover drawn from the name, in the app's own face: never a grey box. */
+.m-cover {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  font-family: 'Aref Ruqaa', serif;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.m-cover.navy {
+  background: var(--navy);
+  color: var(--gold);
+}
+
+.m-cover.bronze {
+  background: var(--bronze);
+  color: var(--cream);
+}
+
+.m-cover.soft {
+  background: var(--gold-soft);
+  color: var(--ink);
+}
+
+.m-reciter-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.m-reciter-name {
+  font-size: 15.5px;
+}
+
+.m-reciter-meta,
+.m-reciter-count,
+.m-sura-meta {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.m-reciter-count {
+  white-space: nowrap;
+}
+
+.m-sura-n {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--gold-soft);
+  color: var(--ink);
+  font-size: 12.5px;
+}
+
+.m-sura-name {
+  flex: 1 1 auto;
+  font-size: 15.5px;
+}
