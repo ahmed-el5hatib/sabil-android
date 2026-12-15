@@ -6,6 +6,7 @@ import Landing from '../../src/renderer/src/components/Landing'
 import Logo from '../../src/renderer/src/components/Logo'
 import seriesData from '../../src/shared/content/series.json'
 import About from './screens/About'
+import Downloads from './screens/Downloads'
 import Playlists from './screens/Playlists'
 import Recitations from './screens/Recitations'
 import Player from './player/Player'
@@ -21,6 +22,7 @@ type Tab =
   | 'playlists'
   | 'khatma'
   | 'duas'
+  | 'downloads'
   | 'settings'
   | 'about'
 
@@ -41,6 +43,7 @@ const SECTIONS: Section[] = [
   { id: 'playlists', label: 'قوائمي', ready: true },
   { id: 'khatma', label: 'ختمة', ready: false },
   { id: 'duas', label: 'دعاء', ready: true },
+  { id: 'downloads', label: 'المنزّل', ready: true },
   { id: 'settings', label: 'الإعدادات', ready: false },
   { id: 'about', label: 'عن التطبيق', ready: true }
 ]
@@ -222,6 +225,7 @@ export default function App(): React.JSX.Element {
     if (tab === 'about') return <About version={state?.version ?? ''} />
     if (tab === 'recitations') return <Recitations onPlay={play} />
     if (tab === 'playlists') return <Playlists onPlay={play} />
+    if (tab === 'downloads') return <Downloads onPlay={play} />
     if (tab === 'duas') return <Duas categories={duas} />
     if (tab === 'wird') {
       return <Home wird={wird} recent={[]} onShare={() => void share()} onPlay={() => undefined} />

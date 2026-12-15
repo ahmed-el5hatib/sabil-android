@@ -14,6 +14,12 @@ interface SabilNativeBridge {
   checkUpdate?(): void
   /** So Android's back button closes the drawer before it closes the app. */
   setDrawerOpen?(open: boolean): void
+  /** Files kept on the phone. */
+  downloadStart?(url: string, name: string): void
+  downloadList?(): string
+  downloadHas?(name: string): boolean
+  downloadPath?(name: string): string
+  downloadRemove?(name: string): void
   /** A small HTTPS GET answered natively, so the page needs no CORS. */
   httpGet?(url: string): string
   /** Playback: the page sends commands, the foreground service owns the truth. */

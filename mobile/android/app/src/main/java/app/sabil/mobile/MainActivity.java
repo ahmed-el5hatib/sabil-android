@@ -319,6 +319,33 @@ public class MainActivity extends Activity {
       return usingServer;
     }
 
+    /* ---- files kept on the phone ---- */
+
+    @JavascriptInterface
+    public void downloadStart(String url, String name) {
+      Downloads.start(MainActivity.this, url, name);
+    }
+
+    @JavascriptInterface
+    public String downloadList() {
+      return Downloads.list(MainActivity.this);
+    }
+
+    @JavascriptInterface
+    public boolean downloadHas(String name) {
+      return Downloads.isDownloaded(MainActivity.this, name);
+    }
+
+    @JavascriptInterface
+    public String downloadPath(String name) {
+      return Downloads.path(MainActivity.this, name);
+    }
+
+    @JavascriptInterface
+    public void downloadRemove(String name) {
+      Downloads.remove(MainActivity.this, name);
+    }
+
     /**
      * A small HTTPS GET for the page, answered natively.
      *

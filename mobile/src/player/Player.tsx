@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toArabicDigits } from '../../../src/renderer/src/lib/format'
 import { addToPlaylist, createPlaylist, isFavorite, playlists, remember, toggleFavorite } from '../storage'
+import { download, fileNameFor, isDownloaded, localPath } from '../downloads'
 import type { Track } from './types'
 
 interface Props {
@@ -70,7 +71,11 @@ export default function Player({ queue, index, onIndex, onClose }: Props): React
     const key = `${index}:${queue.length}:${queue[0]?.url ?? queue[0]?.playlistId ?? ''}`
     if (sent.current === key) return
     sent.current = key
-    native.playQueue(JSON.stringify(queue), index)
+    // A sura already on the phone plays from the phone, with no network at all.
+    const prepared = queue.map((entry) =>
+      entry.kind === 'audio' && isDownloaded(entry) ? { ...entry, url: localPath(entry) ?? entry.url } : entry
+    )
+    native.playQueue(JSON.stringify(prepared), index)
   }, [native, queue, index, isVideo])
 
   useEffect(() => {
@@ -190,6 +195,15 @@ export default function Player({ queue, index, onIndex, onClose }: Props): React
             ))}
             <option value="__new">قائمة جديدة باسم الدرس</option>
           </select>
+          {track && track.kind === 'audio' ? (
+            isDownloaded(track) ? (
+              <span className="m-addnote">منزّل على الجهاز</span>
+            ) : (
+              <button type="button" className="m-download" onClick={() => download(track)}>
+                نزّل {fileNameFor(track).replace('.mp3', '')}
+              </button>
+            )
+          ) : null}
           {added ? <span className="m-addnote">{added}</span> : null}
         </div>
       ) : null}
