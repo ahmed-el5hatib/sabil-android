@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "description": "سبيل — ورد يومي ودروس من قنوات المشايخ الرسمية.",
   "main": "./out/main/index.js",
-  "author": { "name": "Ahmed Elkhatib" },
+  "author": {
+    "name": "Ahmed Elkhatib"
+  },
   "license": "MIT",
   "private": true,
   "scripts": {
@@ -16,24 +18,53 @@
     "package:win": "npm run build && electron-builder --win",
     "package:linux": "npm run build && electron-builder --linux"
   },
-  "engines": { "node": ">=18" },
-  "keywords": ["arabic", "quran", "dhikr", "yt-dlp", "electron"],
-  "repository": { "type": "git", "url": "git+https://github.com/ahmed-el5hatib/sabil-app.git" },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "arabic",
+    "quran",
+    "dhikr",
+    "yt-dlp",
+    "electron"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahmed-el5hatib/sabil-app.git"
+  },
   "build": {
     "appId": "app.sabil.desktop",
     "productName": "سبيل",
     "copyright": "Copyright (c) 2026 Ahmed Elkhatib",
-    "directories": { "output": "release", "buildResources": "build" },
-    "files": ["out/**/*", "package.json"],
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "out/**/*",
+      "package.json"
+    ],
     "extraResources": [
-      { "from": "resources/icon.png", "to": "icon.png" },
-      { "from": "resources/icon.ico", "to": "icon.ico" }
+      {
+        "from": "assets/icons/sabil-icon-1024.png",
+        "to": "icon.png"
+      }
     ],
     "win": {
-      "icon": "build/icon.ico",
+      "icon": "assets/icons/sabil-icon-1024.png",
       "target": [
-        { "target": "nsis", "arch": ["x64"] },
-        { "target": "portable", "arch": ["x64"] }
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "nsis": {
@@ -46,17 +77,26 @@
       "shortcutName": "سبيل",
       "runAfterFinish": true
     },
-    "portable": { "artifactName": "Sabil-${version}-portable.${ext}" },
+    "portable": {
+      "artifactName": "Sabil-${version}-portable.${ext}"
+    },
     "linux": {
-      "icon": "resources/icon.png",
-      "target": ["AppImage", "deb"],
+      "icon": "assets/icons/sabil-icon-1024.png",
+      "target": [
+        "AppImage",
+        "deb"
+      ],
       "category": "Education",
       "maintainer": "Ahmed Elkhatib <ahmed.el5hatib@gmail.com>",
       "synopsis": "ورد يومي ودروس من قنوات المشايخ الرسمية",
       "description": "سبيل: ورد يومي يعمل بدون إنترنت، ودروس من قنوات المشايخ الرسمية على يوتيوب."
     },
-    "appImage": { "artifactName": "Sabil-${version}-${arch}.AppImage" },
-    "deb": { "artifactName": "sabil_${version}_${arch}.deb" }
+    "appImage": {
+      "artifactName": "Sabil-${version}-${arch}.AppImage"
+    },
+    "deb": {
+      "artifactName": "sabil_${version}_${arch}.deb"
+    }
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
