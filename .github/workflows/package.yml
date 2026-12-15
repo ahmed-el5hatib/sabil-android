@@ -1,0 +1,35 @@
+name: package
+
+# The Windows installer is built on a Windows runner: the app has to be
+# installable and launchable on his machine, and this is the only place we can
+# produce that artefact honestly.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: install
+        run: npm ci
+      - name: typecheck and tests
+        run: |
+          npm run typecheck
+          npm test
+      - name: build installer
+        run: npx electron-builder --win --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sabil-windows
+          path: |
+            release/*.exe
+            release/*.blockmap
+          if-no-files-found: error
