@@ -2194,6 +2194,7 @@ a {
   padding: 9px 2px; border-bottom: 1px solid rgba(20, 33, 61, 0.07);
 }
 .series-row:last-child { border-bottom: none; }
+.series-row:has(.series-thumb) { align-items: center; }
 .series-title {
   all: unset; cursor: pointer; text-align: start;
   font-family: var(--font-body); font-size: 14.5px; color: var(--navy); line-height: 1.6;
@@ -2243,3 +2244,13 @@ a {
 }
 .compare-chip:hover { border-color: var(--bronze); }
 .compare-chip.active { background: rgba(176, 141, 87, 0.18); border-color: var(--bronze); }
+
+/* A series' own picture, when the shell can fetch one. */
+.series-thumb {
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #e8dfd0;
+}

@@ -319,6 +319,43 @@ public class MainActivity extends Activity {
       return usingServer;
     }
 
+    /**
+     * A small HTTPS GET for the page, answered natively.
+     *
+     * The page's own fetch() is subject to CORS, and the thumbnail endpoint does
+     * not send the headers that would allow it from our origin. Doing it here
+     * keeps the page honest: one call, a body or an empty string.
+     */
+    @JavascriptInterface
+    public String httpGet(String url) {
+      java.net.HttpURLConnection connection = null;
+      try {
+        java.net.URL target = new java.net.URL(url);
+        if (!"https".equals(target.getProtocol())) return "";
+        connection = (java.net.HttpURLConnection) target.openConnection();
+        connection.setConnectTimeout(8000);
+        connection.setReadTimeout(8000);
+        connection.setRequestProperty("User-Agent", "Sabil/" + versionName());
+        int code = connection.getResponseCode();
+        if (code < 200 || code >= 300) {
+          note("http " + code + " for " + target.getHost());
+          return "";
+        }
+        java.io.InputStream stream = connection.getInputStream();
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        byte[] buffer = new byte[8192];
+        int read;
+        while ((read = stream.read(buffer)) > 0) out.write(buffer, 0, read);
+        stream.close();
+        return out.toString("UTF-8");
+      } catch (Exception failed) {
+        note("http failed: " + failed);
+        return "";
+      } finally {
+        if (connection != null) connection.disconnect();
+      }
+    }
+
     /* ---- playback: the page sends commands, the service owns the truth ---- */
 
     @JavascriptInterface

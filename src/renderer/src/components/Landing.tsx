@@ -164,6 +164,7 @@ export default function Landing({ wird, onOpenWird }: Props): React.JSX.Element 
               <ul className="series-list">
                 {group.items.map((entry) => (
                   <li key={entry.playlistId || entry.title} className="series-row">
+                    <SeriesThumb playlistId={entry.playlistId} title={entry.title} />
                     <button
                       type="button"
                       className="series-title"

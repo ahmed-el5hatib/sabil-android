@@ -14,6 +14,8 @@ interface SabilNativeBridge {
   checkUpdate?(): void
   /** So Android's back button closes the drawer before it closes the app. */
   setDrawerOpen?(open: boolean): void
+  /** A small HTTPS GET answered natively, so the page needs no CORS. */
+  httpGet?(url: string): string
   /** Playback: the page sends commands, the foreground service owns the truth. */
   playQueue?(queueJson: string, index: number): void
   playerToggle?(): void
