@@ -1,6 +1,6 @@
 {
   "name": "sabil",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "سبيل — ورد يومي ودروس من قنوات المشايخ الرسمية.",
   "main": "./out/main/index.js",
   "author": {
@@ -96,7 +96,14 @@
     },
     "deb": {
       "artifactName": "sabil_${version}_${arch}.deb"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "ahmed-el5hatib",
+        "repo": "sabil-app"
+      }
+    ]
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
@@ -110,5 +117,8 @@
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

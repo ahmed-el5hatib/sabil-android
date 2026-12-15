@@ -27,6 +27,8 @@ jobs:
           npm test
       - name: build app
         run: npm run build
+      # latest.yml is what the updater reads; without it a release is invisible
+      # to every installed copy, so it ships with the installers from now on.
       - name: build installer
         run: npx electron-builder --win --x64 --publish never
         env:
@@ -37,6 +39,7 @@ jobs:
           path: |
             release/*.exe
             release/*.blockmap
+            release/latest.yml
           if-no-files-found: error
       # One link to download from, instead of digging through Actions.
       - name: publish release
@@ -48,11 +51,15 @@ jobs:
           set -e
           TAG="${GITHUB_REF#refs/tags/}"
           gh release delete "$TAG" --yes || true
+          VER="${TAG#v}"
           {
-            echo "نسخة ويندوز من سبيل."
+            echo "نسخة ويندوز من سبيل $VER."
             echo ""
-            echo "المثبت في الملف Sabil-Setup-0.1.1.exe، والنسخة المحمولة بدون تثبيت."
+            echo "المثبت في الملف Sabil-Setup-$VER.exe، والنسخة المحمولة بدون تثبيت."
             echo ""
-            echo "الورد اليومي يعمل بدون إنترنت، والدروس صوت أولاً، والمصحف بصفحات مصحف المدينة."
+            echo "التطبيق بيتأكد من التحديثات لوحده في الخلفية، وبيقولك لما تحديث يبقى جاهز، ومش بيعيد التشغيل غير لما تختار."
+            echo "النسخة المحمولة مش بتحدّث نفسها، فلو عايز التحديث التلقائي استخدم المثبت."
+            echo ""
+            echo "المثبت مش موقّع بكود، فويندوز هيعرض تحذير وقت التثبيت."
           } > notes.md
-          gh release create "$TAG" release/*.exe release/*.blockmap --title "سبيل $TAG" --notes-file notes.md
+          gh release create "$TAG" release/*.exe release/*.blockmap release/latest.yml --title "سبيل $TAG" --notes-file notes.md

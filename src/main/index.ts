@@ -31,6 +31,7 @@ import { DownloadQueue } from './engine/queue.js'
 import { LESSONS_CACHE_VERSION, describeChannel, fetchChannelLessons } from './engine/lessons.js'
 import { installFfmpeg, installYtDlp, installYtDlpNewest } from './engine/install-tools.js'
 import { prepareMedia } from './engine/stream.js'
+import { initUpdates, installUpdate, stopUpdates, updateState } from './engine/updates.js'
 import { toolTrust } from './engine/tool-integrity.js'
 import { bi, splitBi } from '../shared/i18n-error.js'
 import { normalizeSettings, readJson, writeJson } from './engine/store.js'
@@ -292,6 +293,9 @@ function registerIpc(): void {
     return next
   })
   // The Mushaf: text and page boundaries from Tanzil, read from disk.
+  ipcMain.handle('sabil:update-state', () => updateState())
+  ipcMain.handle('sabil:update-install', () => installUpdate())
+
   ipcMain.handle('sabil:dump', (_event, payload: unknown) => {
     fs.appendFileSync(path.join(userData(), 'mushaf-dump.jsonl'), `${JSON.stringify(payload)}\n`)
     return { ok: true }
@@ -373,12 +377,15 @@ function registerIpc(): void {
 
   // Where each lesson stopped, newest first. Kept on the device only.
   ipcMain.handle('sabil:positions', () => {
+    // A file that got mangled should cost a progress mark, not the whole screen.
     const list = readJson<PlaybackPosition[]>(positionsFile(), [])
+    if (!Array.isArray(list)) return []
     return list.filter((item) => item && item.videoId && item.seconds > 3).sort((a, b) => b.at - a.at)
   })
 
   ipcMain.handle('sabil:position-set', (_event, position: PlaybackPosition) => {
-    const list = readJson<PlaybackPosition[]>(positionsFile(), []).filter((item) => item.videoId !== position.videoId)
+    const stored = readJson<PlaybackPosition[]>(positionsFile(), [])
+    const list = (Array.isArray(stored) ? stored : []).filter((item) => item.videoId !== position.videoId)
     list.unshift(position)
     writeJson(positionsFile(), list.slice(0, 60))
     return { ok: true }
@@ -505,6 +512,10 @@ function createWindow(): void {
     return { action: 'deny' }
   })
 
+  if (!process.env['SABIL_NO_UPDATES']) {
+    initUpdates((next) => window?.webContents.send('sabil:update', next))
+  }
+
   const devUrl = process.env['ELECTRON_RENDERER_URL']
   if (devUrl) void window.loadURL(devUrl)
   else void window.loadFile(path.join(__dirname, '../renderer/index.html'))
@@ -534,6 +545,8 @@ app.whenReady().then(() => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
 })
+
+app.on('before-quit', () => stopUpdates())
 
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()

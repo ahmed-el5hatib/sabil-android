@@ -46,6 +46,13 @@ const api = {
   dump: process.env['SABIL_DUMP'] === '1',
   startPage: process.env['SABIL_MUSHAF_PAGE'] ?? null,
   reportDump: (payload: unknown) => ipcRenderer.invoke('sabil:dump', payload),
+  updateState: () => ipcRenderer.invoke('sabil:update-state'),
+  installUpdate: () => ipcRenderer.invoke('sabil:update-install'),
+  onUpdate: (listener: (state: unknown) => void) => {
+    const handler = (_event: unknown, state: unknown): void => listener(state)
+    ipcRenderer.on('sabil:update', handler)
+    return () => ipcRenderer.removeListener('sabil:update', handler)
+  },
   mushafMeta: () => ipcRenderer.invoke('sabil:mushaf-meta'),
   mushafPage: (page: number) => ipcRenderer.invoke('sabil:mushaf-page', page),
   mushafOpen: (page: number) => ipcRenderer.invoke('sabil:mushaf-open', page),

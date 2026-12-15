@@ -1960,3 +1960,22 @@ a {
 .lesson-list.legacy {
   display: none;
 }
+
+/* A single quiet line at the foot of home, only when a download is ready. */
+.update-line {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  justify-content: center;
+  margin: 18px auto 0;
+  padding: 8px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bronze);
+  font: inherit;
+  cursor: pointer;
+}
+.update-line:hover {
+  border-color: var(--bronze);
+}

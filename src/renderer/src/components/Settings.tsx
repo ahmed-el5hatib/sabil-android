@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { AppState, Settings, ToolState } from '../../../shared/types'
 import { arabicError, errorDetail, humanBytes } from '../lib/format'
+import { updateText, useUpdate } from './UpdateLine'
 
 interface Props {
   state: AppState
@@ -16,6 +17,7 @@ const QUALITIES: Array<{ id: Settings['quality']; label: string }> = [
 ]
 
 export default function SettingsPanel({ state, onSettings, onTools }: Props): React.JSX.Element {
+  const [update, installUpdate] = useUpdate()
   const { settings, tools } = state
   const [installing, setInstalling] = useState<string | null>(null)
   const [progress, setProgress] = useState<{ tool: string; received: number; total: number | null } | null>(null)
@@ -171,6 +173,27 @@ export default function SettingsPanel({ state, onSettings, onTools }: Props): Re
         <p className="muted small">
           التنزيل للاستخدام الشخصي. المحتوى ملك أصحابه، والتطبيق مش بيعيد نشره ولا بيوزّعه.
         </p>
+      </div>
+
+      <div className="card">
+        <h2 className="card-title">التحديث</h2>
+        <div className="setting-row">
+          <div>{updateText(update)}</div>
+          {update.status === 'ready' ? (
+            <button type="button" className="btn primary" onClick={installUpdate}>
+              أعد التشغيل
+            </button>
+          ) : null}
+        </div>
+        {update.status === 'portable' ? (
+          <button
+            type="button"
+            className="link"
+            onClick={() => void window.sabil.openExternal('https://github.com/ahmed-el5hatib/sabil-app/releases/latest')}
+          >
+            نزّل المثبت
+          </button>
+        ) : null}
       </div>
 
       <div className="card">

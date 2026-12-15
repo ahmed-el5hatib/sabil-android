@@ -3,6 +3,7 @@ import type { AppState, DownloadJob, DuaCategory, PlaybackPosition, Settings, Wi
 import DownloadTray from './components/DownloadTray'
 import Duas from './components/Duas'
 import Home from './components/Home'
+import UpdateLine from './components/UpdateLine'
 import Player, { type Track } from './components/Player'
 import ShareCard from './components/ShareCard'
 import Lessons from './components/Lessons'
@@ -133,7 +134,12 @@ export default function App(): React.JSX.Element {
       </aside>
 
       <main className="main">
-        {tab === 'home' && <Home wird={wird} recent={recent} onShare={() => setSharing(true)} onPlay={play} />}
+        {tab === 'home' && (
+          <>
+            <Home wird={wird} recent={recent} onShare={() => setSharing(true)} onPlay={play} />
+            <UpdateLine />
+          </>
+        )}
         {tab === 'mushaf' && <Mushaf />}
         {tab === 'lessons' && (
           <Lessons
