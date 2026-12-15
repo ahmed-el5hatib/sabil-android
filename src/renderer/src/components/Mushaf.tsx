@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { arabicError } from '../lib/format'
+import { arabicError, count } from '../lib/format'
 
 interface Sura {
   n: number
@@ -407,7 +407,7 @@ export default function Mushaf({
       setDownloaded(true)
       setReciteNote(
         result.kind === 'ayah'
-          ? `اتنزّلت السورة (${result.files} آية). هتشتغل من غير إنترنت.`
+          ? `اتنزّلت السورة (${count(result.files)} آية). هتشتغل من غير إنترنت.`
           : 'اتنزّلت السورة. هتشتغل من غير إنترنت.'
       )
     } catch (error) {
@@ -478,7 +478,7 @@ export default function Mushaf({
                   chosen.ayahBase ? '' : ' — السورة كاملة، من غير تقسيم آيات'
                 } · من mp3quran.net`
               : '')}
-          {playing && files.length > 1 ? ` · الآية ${audioIndex + 1} من ${files.length}` : ''}
+          {playing && files.length > 1 ? ` · الآية ${count(audioIndex + 1)} من ${count(files.length)}` : ''}
         </span>
       </div>
 
@@ -488,7 +488,7 @@ export default function Mushaf({
             <div className="sheet-title-row">
               <h2 className="card-title">القرّاء</h2>
               <span className="muted small">
-                {reciters.length} نسخة تلاوة · {reciters.filter((entry) => entry.ayahBase).length} آية آية
+                {count(reciters.length)} نسخة تلاوة · {count(reciters.filter((entry) => entry.ayahBase).length)} آية آية
               </span>
               <button type="button" className="ghost-button small sheet-close" onClick={() => setPickerOpen(false)}>
                 × إغلاق
@@ -508,7 +508,7 @@ export default function Mushaf({
                 <section key={group.title} className="reciter-group">
                   <h3 className="reciter-group-head">
                     <span>{group.title}</span>
-                    <span className="muted small">{group.items.length}</span>
+                    <span className="muted small">{count(group.items.length)}</span>
                   </h3>
                   <ul className="reciter-list">
                     {group.items.map((entry) => (

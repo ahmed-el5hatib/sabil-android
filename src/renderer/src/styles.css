@@ -2105,3 +2105,19 @@ a {
 .code-box, .import-box { display: flex; flex-direction: column; gap: 8px; }
 .code-box textarea, .import-box textarea { width: 100%; padding: 10px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: inherit; font: inherit; resize: vertical; }
 .add-to-list { padding: 4px 8px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: inherit; font: inherit; font-size: 12px; max-width: 120px; }
+
+.playlist-item.active { border-color: transparent; background: var(--navy-soft, rgba(20, 33, 61, 0.08)); color: inherit; }
+.playlist-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.count-pill { min-width: 22px; padding: 1px 7px; border-radius: 999px; background: rgba(20, 33, 61, 0.1); font-size: 12px; text-align: center; }
+.empty-note { color: var(--muted, #6b6b6b); font-size: 13px; line-height: 1.7; padding: 6px 2px; }
+.icon-button { padding: 2px 7px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.icon-button:hover { border-color: var(--bronze); color: var(--bronze); }
+.row-index { min-width: 18px; }
+.row-remove { margin-inline-start: auto; padding: 4px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted, #6b6b6b); font: inherit; font-size: 12px; cursor: pointer; }
+.row-remove:hover { color: #8c2f2f; }
+.quiet-danger { color: var(--muted, #6b6b6b); }
+.quiet-danger:hover { color: #8c2f2f; }
+.primary.is-idle { opacity: 0.55; }
+
+.empty-card { padding: 18px; border: 1px solid var(--line); border-radius: 16px; display: flex; flex-direction: column; gap: 8px; }
+.empty-card p { margin: 0; line-height: 1.9; }

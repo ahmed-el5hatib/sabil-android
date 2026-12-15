@@ -47,6 +47,8 @@ const api = {
   startPage: process.env['SABIL_MUSHAF_PAGE'] ?? null,
   reportDump: (payload: unknown) => ipcRenderer.invoke('sabil:dump', payload),
   reciters: () => ipcRenderer.invoke('sabil:reciters'),
+  lessonsIndex: () => ipcRenderer.invoke('sabil:lessons-index'),
+  suraPages: () => ipcRenderer.invoke('sabil:sura-pages'),
   playlists: () => ipcRenderer.invoke('sabil:playlists'),
   playlistCreate: (name: string) => ipcRenderer.invoke('sabil:playlist-create', name),
   playlistRename: (id: string, name: string) => ipcRenderer.invoke('sabil:playlist-rename', id, name),

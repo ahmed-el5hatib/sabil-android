@@ -302,6 +302,40 @@ function registerIpc(): void {
   // The Mushaf: text and page boundaries from Tanzil, read from disk.
   ipcMain.handle('sabil:reciters', () => reciterSeed)
 
+  ipcMain.handle('sabil:lessons-index', () => {
+    // Everything already listed from the channels he added, for one search box.
+    const cache = readJson<Record<string, { lessons?: Array<{ videoId: string; title: string; durationSeconds: number | null }> }>>(
+      lessonsCacheFile(),
+      {}
+    )
+    const names = new Map<string, string>()
+    for (const entry of channels()) names.set(entry.id, entry.name)
+    const out: Array<{ videoId: string; title: string; channel: string; durationSeconds: number | null }> = []
+    for (const [channelId, value] of Object.entries(cache ?? {})) {
+      for (const lesson of value?.lessons ?? []) {
+        out.push({
+          videoId: lesson.videoId,
+          title: lesson.title,
+          channel: names.get(channelId) ?? '',
+          durationSeconds: lesson.durationSeconds
+        })
+      }
+    }
+    return out
+  })
+
+  ipcMain.handle('sabil:sura-pages', () => {
+    const pages = quranData.pages as Array<{ n: number; start: number }>
+    return quranData.suras.map((sura) => {
+      let page = 1
+      for (const entry of pages) {
+        if (entry.start <= sura.start) page = entry.n
+        else break
+      }
+      return { n: sura.n, name: sura.name, tname: sura.tname ?? '', page }
+    })
+  })
+
   ipcMain.handle('sabil:playlists', () => playlists.listPlaylists(playlistsFile()))
   ipcMain.handle('sabil:playlist-create', (_event, name: string) => playlists.createPlaylist(playlistsFile(), name))
   ipcMain.handle('sabil:playlist-rename', (_event, id: string, name: string) => playlists.renamePlaylist(playlistsFile(), id, name))

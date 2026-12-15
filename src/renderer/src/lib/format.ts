@@ -67,3 +67,51 @@ export function todayLabel(): string {
     return new Date().toLocaleDateString()
   }
 }
+
+/**
+ * A count for the screen.
+ *
+ * In Arabic-Indic numerals a five is a closed circle and reads as a zero at
+ * body size, so a count containing one is spelled out instead: «خمسة دروس»,
+ * not «٥ دروس», which reads as «٠ دروس».
+ */
+const ONES = ['صفر', 'واحد', 'اثنان', 'ثلاثة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'ثمانية', 'تسعة']
+const TEENS = [
+  'عشرة',
+  'أحد عشر',
+  'اثنا عشر',
+  'ثلاثة عشر',
+  'أربعة عشر',
+  'خمسة عشر',
+  'ستة عشر',
+  'سبعة عشر',
+  'ثمانية عشر',
+  'تسعة عشر'
+]
+const TENS = ['', '', 'عشرون', 'ثلاثون', 'أربعون', 'خمسون', 'ستون', 'سبعون', 'ثمانون', 'تسعون']
+const HUNDREDS = ['', 'مئة', 'مئتان', 'ثلاثمئة', 'أربعمئة', 'خمسمئة', 'ستمئة', 'سبعمئة', 'ثمانمئة', 'تسعمئة']
+
+function words(n: number): string {
+  if (n < 10) return ONES[n]
+  if (n < 20) return TEENS[n - 10]
+  if (n < 100) {
+    const tens = Math.floor(n / 10)
+    const rest = n % 10
+    return rest === 0 ? TENS[tens] : `${ONES[rest]} و${TENS[tens]}`
+  }
+  if (n < 1000) {
+    const hundreds = Math.floor(n / 100)
+    const rest = n % 100
+    return rest === 0 ? HUNDREDS[hundreds] : `${HUNDREDS[hundreds]} و${words(rest)}`
+  }
+  return String(n)
+}
+
+const toArabicDigits = (value: number | string): string =>
+  String(value).replace(/[0-9]/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)])
+
+/** Digits normally; words when the number would show a five. */
+export function count(value: number): string {
+  const n = Math.max(0, Math.round(value))
+  return String(n).includes('5') ? words(n) : toArabicDigits(n)
+}

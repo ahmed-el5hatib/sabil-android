@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Track } from './Player'
+import { count } from '../lib/format'
 
 interface Item {
   videoId: string
@@ -77,7 +78,7 @@ export default function Playlists({ onPlay, onPlayAll, channels }: Props): React
     if (!list) return
     const value = (await window.sabil.playlistCode(list.id)) as string | null
     setCode(value)
-    setNote(value ? `طول الكود ${value.length} حرف. انسخه وابعته.` : null)
+    setNote(value ? `طول الكود ${count(value.length)} حرف. انسخه وابعته.` : null)
   }
 
   const importCode = async (): Promise<void> => {
@@ -96,8 +97,8 @@ export default function Playlists({ onPlay, onPlayAll, channels }: Props): React
     setPaste('')
     setNote(
       result.skipped > 0
-        ? `اتضافت القائمة كنسخة: ${result.imported} درس، و${result.skipped} مش عارفين نقراهُم.`
-        : `اتضافت القائمة كنسخة: ${result.imported} درس.`
+        ? `اتضافت القائمة كنسخة: ${count(result.imported)} درس، و${count(result.skipped)} مش عارفين نقراهُم.`
+        : `اتضافت القائمة كنسخة: ${count(result.imported)} درس.`
     )
   }
 
@@ -128,8 +129,8 @@ export default function Playlists({ onPlay, onPlayAll, channels }: Props): React
                     setNote(null)
                   }}
                 >
-                  <span>{entry.name}</span>
-                  <span className="muted small">{entry.items.length}</span>
+                  <span className="playlist-name">{entry.name}</span>
+                  <span className="count-pill">{entry.items.length}</span>
                 </button>
               </li>
             ))}
@@ -152,12 +153,24 @@ export default function Playlists({ onPlay, onPlayAll, channels }: Props): React
                     شغّل القائمة
                   </button>
                   <button type="button" className="ghost-button small" onClick={() => void showCode()}>
-                    كود المشاركة
+                    اعرض الكود
                   </button>
+                  {code ? (
+                    <button
+                      type="button"
+                      className="ghost-button small"
+                      onClick={() => {
+                        void navigator.clipboard.writeText(code)
+                        setNote('اتنسخ الكود. ابعته لأي حد عايز يشارك القائمة.')
+                      }}
+                    >
+                      انسخ
+                    </button>
+                  ) : null}
                   <button type="button" className="ghost-button small" onClick={() => void rename()}>
                     غيّر الاسم
                   </button>
-                  <button type="button" className="ghost-button small" onClick={() => void remove()}>
+                  <button type="button" className="quiet-danger small" onClick={() => void remove()}>
                     امسح القائمة
                   </button>
                 </div>
@@ -166,7 +179,33 @@ export default function Playlists({ onPlay, onPlayAll, channels }: Props): React
               <ul className="playlist-items">
                 {list.items.map((item, index) => (
                   <li key={item.videoId}>
-                    <span className="muted small">{index + 1}</span>
+                    <span className="row-tools">
+                      <button
+                        type="button"
+                        className="icon-button"
+                        title="اطلع"
+                        onClick={() =>
+                          void window.sabil
+                            .playlistMove(list.id, item.videoId, -1)
+                            .then((next) => setLists((next as { playlists: List[] }).playlists))
+                        }
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        className="icon-button"
+                        title="انزل"
+                        onClick={() =>
+                          void window.sabil
+                            .playlistMove(list.id, item.videoId, 1)
+                            .then((next) => setLists((next as { playlists: List[] }).playlists))
+                        }
+                      >
+                        ↓
+                      </button>
+                    </span>
+                    <span className="muted small row-index">{index + 1}</span>
                     <button type="button" className="lesson-title" onClick={() => onPlay(asTrack(item))}>
                       {item.title}
                     </button>
@@ -174,17 +213,17 @@ export default function Playlists({ onPlay, onPlayAll, channels }: Props): React
                       {item.channel}
                       {item.channel && !channels.includes(item.channel) ? ' · قناة مش مضافة' : ''}
                     </span>
-                    <span className="row-tools">
-                      <button type="button" className="link" onClick={() => void window.sabil.playlistMove(list.id, item.videoId, -1).then((next) => setLists((next as { playlists: List[] }).playlists))}>
-                        ↑
-                      </button>
-                      <button type="button" className="link" onClick={() => void window.sabil.playlistMove(list.id, item.videoId, 1).then((next) => setLists((next as { playlists: List[] }).playlists))}>
-                        ↓
-                      </button>
-                      <button type="button" className="link" onClick={() => void window.sabil.playlistRemove(list.id, item.videoId).then((next) => setLists((next as { playlists: List[] }).playlists))}>
-                        احذف
-                      </button>
-                    </span>
+                    <button
+                      type="button"
+                      className="row-remove"
+                      onClick={() =>
+                        void window.sabil
+                          .playlistRemove(list.id, item.videoId)
+                          .then((next) => setLists((next as { playlists: List[] }).playlists))
+                      }
+                    >
+                      احذف
+                    </button>
                   </li>
                 ))}
                 {list.items.length === 0 ? <li className="muted small">القائمة فاضية. ضيف دروس من تاب «دروس».</li> : null}
@@ -199,14 +238,37 @@ export default function Playlists({ onPlay, onPlayAll, channels }: Props): React
                 </div>
               ) : null}
             </>
+          ) : lists.length === 0 ? (
+            <div className="empty-card">
+              <h2 className="card-title">إيه فايدة القوائم؟</h2>
+              <p>
+                القوائم بتجمّع دروس من قنوات مختلفة في ترتيب تحبه، وبتشتغل ورا بعضها من غير ما تدوّر
+                على كل درس لوحده.
+              </p>
+              <p>
+                اكتب اسم في الخانة اللي فوق واضغط «أنشئ». بعدها افتح تاب «دروس» واختار الدرس من الزر
+                الصغير اللي جنب «شغّل».
+              </p>
+            </div>
           ) : (
-            <p className="muted">اختار قائمة أو اعمل واحدة.</p>
+            <p className="muted">اختار قائمة من القايمة على اليمين.</p>
           )}
 
           <div className="import-box">
             <h3 className="card-title">عندك كود من حد؟</h3>
             <textarea value={paste} rows={3} placeholder="الصق الكود هنا (بيبدأ بـ «سبيل:»)" onChange={(event) => setPaste(event.target.value)} />
-            <button type="button" className="primary small" disabled={!paste.trim()} onClick={() => void importCode()}>
+            <button
+              type="button"
+              className="primary small"
+              aria-disabled={!paste.trim()}
+              onClick={() => {
+                if (!paste.trim()) {
+                  setNote('الصق الكود الأول، وبعدها اضغط استورد.')
+                  return
+                }
+                void importCode()
+              }}
+            >
               استورد
             </button>
             {note ? <p className="muted small">{note}</p> : null}
