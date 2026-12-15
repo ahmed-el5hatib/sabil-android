@@ -23,6 +23,16 @@ import { RECITERS } from './player/queue'
 /** One version, read from the project itself so it cannot drift from the APK. */
 export const APP_VERSION: string = pkg.version
 
+/** What Android says is installed: the number the update check actually uses. */
+function installedVersion(): string {
+  try {
+    const told = window.SabilNative?.appVersion?.()
+    return told && told.length > 0 ? told : APP_VERSION
+  } catch {
+    return APP_VERSION
+  }
+}
+
 const SETTINGS_KEY = 'sabil.settings'
 const WIRD_LOG_KEY = 'sabil.wird-log'
 
@@ -92,7 +102,7 @@ const api = {
     settings: settings(),
     tools: NO_TOOLS,
     channels: channels(),
-    version: APP_VERSION,
+    version: installedVersion(),
     platform: 'android' as AppState['platform']
   }),
 

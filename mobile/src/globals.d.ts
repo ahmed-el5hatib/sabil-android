@@ -14,6 +14,8 @@ interface SabilNativeBridge {
   checkUpdate?(): void
   /** So Android's back button closes the drawer before it closes the app. */
   setDrawerOpen?(open: boolean): void
+  /** The version Android has installed, which is what the updater compares. */
+  appVersion?(): string
   /** Files kept on the phone. */
   downloadStart?(url: string, name: string): void
   downloadList?(): string

@@ -337,6 +337,16 @@ public class MainActivity extends Activity {
       return usingServer;
     }
 
+    /**
+     * The version Android has installed, which is the one the updater compares.
+     * The page must show this and not a constant baked into the bundle, so what
+     * he reads and what the update check uses can never disagree.
+     */
+    @JavascriptInterface
+    public String appVersion() {
+      return versionName();
+    }
+
     /* ---- files kept on the phone ---- */
 
     @JavascriptInterface
