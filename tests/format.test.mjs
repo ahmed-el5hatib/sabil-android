@@ -5,10 +5,10 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { humanBytes, humanDuration, humanSpeed } from '../src/renderer/src/lib/format.ts'
 
-test('durations are minutes and hours, not raw seconds', () => {
-  assert.equal(humanDuration(37), '0:37')
-  assert.equal(humanDuration(757), '12:37')
-  assert.equal(humanDuration(4549), '1:15:49')
+test('durations are minutes and hours, in Arabic digits like the rest of the app', () => {
+  assert.equal(humanDuration(37), '٠:٣٧')
+  assert.equal(humanDuration(757), '١٢:٣٧')
+  assert.equal(humanDuration(4549), '١:١٥:٤٩')
   assert.equal(humanDuration(null), '')
   assert.equal(humanDuration(0), '')
 })
