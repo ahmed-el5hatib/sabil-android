@@ -69,8 +69,15 @@ jobs:
           {
             echo "نسخة أندرويد من سبيل $VER."
             echo ""
-            echo "الملف Sabil-$VER.apk بيتثبت على الموبايل على طول (لازم تسمح بالتثبيت من مصدر مش معروف)."
-            echo "التطبيق مش طالب صلاحية إنترنت، وكل حاجة جواه."
+            echo "الملف Sabil-$VER.apk بيتثبت على الموبايل على طول (لازم تسمح بالتثبيت من مصدر مش معروف مرة واحدة)."
+            echo ""
+            echo "التطبيق بيسأل عن التحديثات من الإصدارات دي بنفسه، فمش محتاج تنزّل نسخة بإيدك تاني."
+            echo ""
+            echo "صلاحيتين بس: الإنترنت (سؤال التحديث ونزوله) والتثبيت. مفيش حساب ولا سيرفر."
+            echo ""
+            echo "النسخ دي بتطلع prerelease عن قصد، عشان ما تزاحمش نسخة سطح المكتب على «latest» في الـAPI."
           } > notes.md
           gh release delete "$TAG" --yes || true
-          gh release create "$TAG" mobile/android/dist/*.apk --title "سبيل أندرويد $TAG" --notes-file notes.md
+          # Prerelease on purpose: the desktop updater reads "latest" from this
+          # repository's feed, and a phone build must never become its answer.
+          gh release create "$TAG" mobile/android/dist/*.apk --title "سبيل أندرويد $VER" --notes-file notes.md --prerelease

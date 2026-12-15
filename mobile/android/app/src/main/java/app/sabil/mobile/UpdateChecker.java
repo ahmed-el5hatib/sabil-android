@@ -59,7 +59,11 @@ final class UpdateChecker {
     Release best = null;
     for (int i = 0; i < releases.length(); i++) {
       JSONObject release = releases.getJSONObject(i);
-      if (release.optBoolean("draft") || release.optBoolean("prerelease")) continue;
+      // Mobile builds are published as prereleases so they never compete for
+      // "latest" in the API, which the desktop updater reads. The `mobile-v`
+      // tag is what makes a release a phone release, so prerelease is not a
+      // reason to skip it here.
+      if (release.optBoolean("draft")) continue;
       String tag = release.optString("tag_name", "");
       if (!tag.startsWith(TAG_PREFIX)) continue;
 
