@@ -5,15 +5,22 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
 import android.media.MediaMetadata;
 import android.media.MediaPlayer;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.PowerManager;
 
 import org.json.JSONArray;
@@ -23,12 +30,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Playback, owned by the app rather than by the WebView.
+ * Background audio playback owned by a foreground Service.
  *
- * A MediaPlayer in a foreground service: the audio keeps playing when the phone
- * is locked or the app is left, the notification carries the transport, and the
- * position survives the activity being destroyed. The WebView only draws and
- * sends commands; this service is the one source of truth.
+ * - Keeps playing with screen off and app backgrounded (WakeLock + Foreground Service).
+ * - Uses Notification.MediaStyle linked to MediaSession so the lock screen displays
+ *   sura + reciter and Play/Pause/Prev/Next actions work.
+ * - Handles AudioFocus + ACTION_AUDIO_BECOMING_NOISY (pauses on calls/headphone unplug).
+ * - Reports live MediaPlayer position, queueToken, and Arabic errors in Snapshot.
+ * - Persists queue, index, and position periodically, on pause, on task removal, and on
+ *   destroy so position survives the app being killed.
  */
 public class PlaybackService extends Service {
 
@@ -42,8 +52,8 @@ public class PlaybackService extends Service {
 
   private static final String CHANNEL = "sabil-playback";
   private static final int NOTIFICATION_ID = 41;
+  private static volatile PlaybackService activeInstance = null;
 
-  /** What the UI reads. Written here, never in the page. */
   static final class Snapshot {
     static volatile String title = "";
     static volatile String subtitle = "";
@@ -53,18 +63,24 @@ public class PlaybackService extends Service {
     static volatile float speed = 1f;
     static volatile int index = 0;
     static volatile int size = 0;
+    static volatile long queueToken = 0;
+    static volatile String error = "";
 
     static String toJson() {
+      PlaybackService svc = activeInstance;
+      long livePos = svc != null ? svc.livePositionMs() : positionMs;
       try {
         JSONObject json = new JSONObject();
         json.put("title", title);
         json.put("subtitle", subtitle);
         json.put("playing", playing);
-        json.put("position", positionMs);
+        json.put("position", livePos);
         json.put("duration", durationMs);
         json.put("speed", speed);
         json.put("index", index);
         json.put("size", size);
+        json.put("token", queueToken);
+        json.put("error", error);
         return json.toString();
       } catch (Exception failed) {
         return "{}";
@@ -73,47 +89,94 @@ public class PlaybackService extends Service {
   }
 
   private MediaPlayer player;
+  private volatile boolean prepared = false;
   private MediaSession session;
   private PowerManager.WakeLock wakeLock;
+  private AudioManager audioManager;
+  private AudioFocusRequest focusRequest;
+  private final Handler handler = new Handler(Looper.getMainLooper());
   private final List<String> urls = new ArrayList<>();
   private final List<String> titles = new ArrayList<>();
   private final List<String> subtitles = new ArrayList<>();
+  private String rawQueueJson = "[]";
+  private long pendingStartMs = 0;
+  private long lastPersistedAt = 0;
+  private boolean noisyRegistered = false;
+
+  private final Runnable positionTicker = new Runnable() {
+    @Override
+    public void run() {
+      if (player != null && prepared) {
+        try {
+          long pos = player.getCurrentPosition();
+          Snapshot.positionMs = pos;
+          long now = System.currentTimeMillis();
+          if (Snapshot.playing && now - lastPersistedAt >= 5000) {
+            lastPersistedAt = now;
+            persistPosition();
+            publishSession();
+          }
+        } catch (Exception ignored) {}
+      }
+      if (Snapshot.playing) {
+        handler.postDelayed(this, 500);
+      }
+    }
+  };
+
+  private final BroadcastReceiver noisyReceiver = new BroadcastReceiver() {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+      if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(intent.getAction())) {
+        toggle(false);
+      }
+    }
+  };
+
+  private final AudioManager.OnAudioFocusChangeListener focusListener = new AudioManager.OnAudioFocusChangeListener() {
+    @Override
+    public void onAudioFocusChange(int focusChange) {
+      if (focusChange == AudioManager.AUDIOFOCUS_LOSS || focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+        toggle(false);
+      } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
+        if (player != null && prepared) {
+          try { player.setVolume(0.25f, 0.25f); } catch (Exception ignored) {}
+        }
+      } else if (focusChange == AudioManager.AUDIOFOCUS_GAIN) {
+        if (player != null && prepared) {
+          try { player.setVolume(1.0f, 1.0f); } catch (Exception ignored) {}
+        }
+      }
+    }
+  };
+
+  long livePositionMs() {
+    MediaPlayer mp = player;
+    if (mp != null && prepared) {
+      try {
+        long p = mp.getCurrentPosition();
+        Snapshot.positionMs = p;
+        return p;
+      } catch (Exception ignored) {}
+    }
+    return Snapshot.positionMs;
+  }
 
   @Override
   public void onCreate() {
     super.onCreate();
+    activeInstance = this;
     createChannel();
+    audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+
     session = new MediaSession(this, "SabilPlayback");
     session.setCallback(new MediaSession.Callback() {
-      @Override
-      public void onPlay() {
-        toggle(true);
-      }
-
-      @Override
-      public void onPause() {
-        toggle(false);
-      }
-
-      @Override
-      public void onSkipToNext() {
-        step(1);
-      }
-
-      @Override
-      public void onSkipToPrevious() {
-        step(-1);
-      }
-
-      @Override
-      public void onSeekTo(long position) {
-        seekTo(position);
-      }
-
-      @Override
-      public void onStop() {
-        stopEverything();
-      }
+      @Override public void onPlay() { toggle(true); }
+      @Override public void onPause() { toggle(false); }
+      @Override public void onSkipToNext() { step(1); }
+      @Override public void onSkipToPrevious() { step(-1); }
+      @Override public void onSeekTo(long position) { seekTo(position); }
+      @Override public void onStop() { stopEverything(); }
     });
     session.setActive(true);
 
@@ -122,6 +185,11 @@ public class PlaybackService extends Service {
       wakeLock = power.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "sabil:playback");
       wakeLock.setReferenceCounted(false);
     }
+
+    try {
+      registerReceiver(noisyReceiver, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
+      noisyRegistered = true;
+    } catch (Exception ignored) {}
   }
 
   @Override
@@ -129,7 +197,9 @@ public class PlaybackService extends Service {
     if (intent != null && intent.getAction() != null) {
       String action = intent.getAction();
       if (ACTION_PLAY.equals(action)) {
-        loadQueue(intent.getStringExtra("queue"), intent.getIntExtra("index", 0));
+        long token = intent.getLongExtra("token", System.currentTimeMillis());
+        long startPos = intent.getLongExtra("startPositionMs", 0);
+        loadQueue(intent.getStringExtra("queue"), intent.getIntExtra("index", 0), token, startPos);
       } else if (ACTION_TOGGLE.equals(action)) {
         toggle(!Snapshot.playing);
       } else if (ACTION_NEXT.equals(action)) {
@@ -148,8 +218,7 @@ public class PlaybackService extends Service {
     return START_STICKY;
   }
 
-  /** The queue arrives as JSON: [{url,title,subtitle}, …] and an index into it. */
-  private void loadQueue(String queueJson, int at) {
+  private void loadQueue(String queueJson, int at, long token, long startPositionMs) {
     if (queueJson == null) return;
     try {
       JSONArray items = new JSONArray(queueJson);
@@ -162,10 +231,15 @@ public class PlaybackService extends Service {
         titles.add(item.optString("title", ""));
         subtitles.add(item.optString("subtitle", ""));
       }
+      rawQueueJson = queueJson;
+      Snapshot.queueToken = token;
       Snapshot.size = urls.size();
+      Snapshot.error = "";
+      pendingStartMs = Math.max(0, startPositionMs);
       playAt(at);
     } catch (Exception failed) {
-      Snapshot.title = "مش عارف يقرا القائمة";
+      Snapshot.error = "مش عارف يقرا قائمة التشغيل.";
+      updateNotification();
     }
   }
 
@@ -175,114 +249,204 @@ public class PlaybackService extends Service {
     Snapshot.index = index;
     Snapshot.title = titles.get(index);
     Snapshot.subtitle = subtitles.get(index);
-    Snapshot.positionMs = 0;
+    Snapshot.positionMs = pendingStartMs;
     Snapshot.durationMs = 0;
+    Snapshot.error = "";
 
+    handler.removeCallbacks(positionTicker);
     releasePlayer();
+    updateNotification();
+
+    String source = urls.get(index);
+    if (source == null || source.isEmpty()) {
+      Snapshot.playing = false;
+      Snapshot.error = "مفيش رابط صوت متاح للملف ده.";
+      updateNotification();
+      return;
+    }
+
     try {
+      requestFocus();
       player = new MediaPlayer();
       player.setAudioAttributes(new AudioAttributes.Builder()
           .setUsage(AudioAttributes.USAGE_MEDIA)
           .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
           .build());
-      player.setDataSource(urls.get(index));
+      player.setDataSource(source);
       player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
         @Override
         public void onPrepared(MediaPlayer mp) {
-          Snapshot.durationMs = mp.getDuration();
-          mp.setPlaybackParams(mp.getPlaybackParams().setSpeed(Snapshot.speed));
+          prepared = true;
+          Snapshot.durationMs = Math.max(0, mp.getDuration());
+          Snapshot.error = "";
+          if (pendingStartMs > 2000 && (Snapshot.durationMs == 0 || pendingStartMs < Snapshot.durationMs - 3000)) {
+            try { mp.seekTo((int) pendingStartMs); } catch (Exception ignored) {}
+            Snapshot.positionMs = pendingStartMs;
+          }
+          pendingStartMs = 0;
+          try {
+            if (Snapshot.speed != 1f) {
+              mp.setPlaybackParams(mp.getPlaybackParams().setSpeed(Snapshot.speed));
+            }
+          } catch (Exception ignored) {}
           mp.start();
           Snapshot.playing = true;
-          updateNotification();
           keepAwake(true);
+          updateNotification();
+          persistPosition();
+          handler.removeCallbacks(positionTicker);
+          handler.postDelayed(positionTicker, 500);
         }
       });
       player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
         @Override
         public void onCompletion(MediaPlayer mp) {
+          handler.removeCallbacks(positionTicker);
+          pendingStartMs = 0;
           if (Snapshot.index + 1 < urls.size()) {
             playAt(Snapshot.index + 1);
           } else {
             Snapshot.playing = false;
-            updateNotification();
+            Snapshot.positionMs = 0;
             keepAwake(false);
+            persistPosition();
+            updateNotification();
           }
         }
       });
       player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
         @Override
         public boolean onError(MediaPlayer mp, int what, int extra) {
+          prepared = false;
           Snapshot.playing = false;
-          Snapshot.title = Snapshot.title.isEmpty() ? "التلاوة مش بتشتغل" : Snapshot.title;
-          updateNotification();
+          Snapshot.error = "التلاوة مش راضية تشتغل دلوقتي. اتأكد من النت أو نزّلها عشان تشتغل أوفلاين.";
+          handler.removeCallbacks(positionTicker);
           keepAwake(false);
+          updateNotification();
           return true;
         }
       });
       player.prepareAsync();
-      updateNotification();
     } catch (Exception failed) {
+      prepared = false;
       Snapshot.playing = false;
-      Snapshot.title = "مش عارف يشغّل التلاوة دي";
+      Snapshot.error = "مش عارف يشغّل الملف الصوتي ده. جرّب تاني.";
       updateNotification();
     }
   }
 
+  private void requestFocus() {
+    if (audioManager == null) return;
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        AudioAttributes attrs = new AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .build();
+        focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+            .setAudioAttributes(attrs)
+            .setOnAudioFocusChangeListener(focusListener)
+            .build();
+        audioManager.requestAudioFocus(focusRequest);
+      } else {
+        audioManager.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
+      }
+    } catch (Exception ignored) {}
+  }
+
+  private void abandonFocus() {
+    if (audioManager == null) return;
+    try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && focusRequest != null) {
+        audioManager.abandonAudioFocusRequest(focusRequest);
+      } else {
+        audioManager.abandonAudioFocus(focusListener);
+      }
+    } catch (Exception ignored) {}
+  }
+
   private void toggle(boolean play) {
-    if (player == null) return;
+    if (player == null || !prepared) return;
     try {
       if (play && !player.isPlaying()) {
+        requestFocus();
         player.start();
         Snapshot.playing = true;
         keepAwake(true);
+        handler.removeCallbacks(positionTicker);
+        handler.postDelayed(positionTicker, 500);
       } else if (!play && player.isPlaying()) {
         player.pause();
         Snapshot.playing = false;
+        Snapshot.positionMs = player.getCurrentPosition();
+        handler.removeCallbacks(positionTicker);
         keepAwake(false);
         persistPosition();
       }
       updateNotification();
-    } catch (Exception ignored) {
-      // a player that refuses to change state is not worth crashing over
-    }
+    } catch (Exception ignored) {}
   }
 
   private void step(int by) {
     int next = Snapshot.index + by;
-    if (next >= 0 && next < urls.size()) playAt(next);
+    if (next >= 0 && next < urls.size()) {
+      pendingStartMs = 0;
+      playAt(next);
+    }
   }
 
   private void seekTo(long positionMs) {
-    if (player == null) return;
+    if (player == null || !prepared) return;
     try {
-      player.seekTo((int) Math.max(0, positionMs));
-      Snapshot.positionMs = positionMs;
+      long clamped = Math.max(0, Snapshot.durationMs > 0 ? Math.min(positionMs, Snapshot.durationMs) : positionMs);
+      player.seekTo((int) clamped);
+      Snapshot.positionMs = clamped;
+      persistPosition();
       updateNotification();
-    } catch (Exception ignored) {
-      // seeking before preparation fails; the UI will show the truth on the next poll
-    }
+    } catch (Exception ignored) {}
   }
 
   private void setSpeed(float speed) {
     Snapshot.speed = speed;
-    if (player == null) return;
+    if (player == null || !prepared) return;
     try {
+      boolean wasPlaying = player.isPlaying();
       player.setPlaybackParams(player.getPlaybackParams().setSpeed(speed));
-    } catch (Exception ignored) {
-      // some decoders refuse unusual rates; the audio keeps playing at the old one
-    }
+      if (!wasPlaying && player.isPlaying()) player.pause();
+      publishSession();
+    } catch (Exception ignored) {}
   }
 
-  /** Where he stopped, so a killed app comes back to the same place. */
+  /** Persist exact position + queue so resuming after the app is killed works cleanly. */
   private void persistPosition() {
     try {
-      getSharedPreferences("sabil", MODE_PRIVATE).edit()
-          .putLong("playback.position", player == null ? 0 : player.getCurrentPosition())
+      long pos = livePositionMs();
+      String currentUrl = (Snapshot.index >= 0 && Snapshot.index < urls.size()) ? urls.get(Snapshot.index) : "";
+      JSONObject saved = new JSONObject();
+      saved.put("positionMs", pos);
+      saved.put("durationMs", Snapshot.durationMs);
+      saved.put("index", Snapshot.index);
+      saved.put("title", Snapshot.title);
+      saved.put("subtitle", Snapshot.subtitle);
+      saved.put("url", currentUrl);
+      saved.put("queue", rawQueueJson);
+      saved.put("updatedAt", System.currentTimeMillis());
+
+      SharedPreferences prefs = getSharedPreferences("sabil", MODE_PRIVATE);
+      prefs.edit()
+          .putLong("playback.position", pos)
           .putInt("playback.index", Snapshot.index)
           .putString("playback.title", Snapshot.title)
+          .putString("playback.saved", saved.toString())
           .apply();
+    } catch (Exception ignored) {}
+  }
+
+  static String readSavedState(Context context) {
+    try {
+      return context.getSharedPreferences("sabil", MODE_PRIVATE).getString("playback.saved", "");
     } catch (Exception ignored) {
-      // remembering a position is a convenience, not a requirement
+      return "";
     }
   }
 
@@ -293,8 +457,10 @@ public class PlaybackService extends Service {
   }
 
   private void stopEverything() {
+    handler.removeCallbacks(positionTicker);
     persistPosition();
     releasePlayer();
+    abandonFocus();
     Snapshot.playing = false;
     keepAwake(false);
     if (session != null) session.setActive(false);
@@ -303,13 +469,12 @@ public class PlaybackService extends Service {
   }
 
   private void releasePlayer() {
+    prepared = false;
     if (player != null) {
       try {
         player.reset();
         player.release();
-      } catch (Exception ignored) {
-        // releasing twice is not a problem
-      }
+      } catch (Exception ignored) {}
       player = null;
     }
   }
@@ -318,40 +483,48 @@ public class PlaybackService extends Service {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
     NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
     if (manager == null) return;
-    NotificationChannel channel = new NotificationChannel(
-        CHANNEL, "التشغيل", NotificationManager.IMPORTANCE_LOW);
+    NotificationChannel channel = new NotificationChannel(CHANNEL, "التشغيل", NotificationManager.IMPORTANCE_LOW);
     channel.setDescription("التلاوة اللي بتشتغل في الخلفية");
+    channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
     manager.createNotificationChannel(channel);
   }
 
   private void updateNotification() {
-    if (player != null) {
-      try {
-        Snapshot.positionMs = player.getCurrentPosition();
-      } catch (Exception ignored) {
-        // not prepared yet
-      }
-    }
+    long pos = livePositionMs();
+    Snapshot.positionMs = pos;
 
     Intent open = new Intent(this, MainActivity.class);
+    open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
     PendingIntent content = PendingIntent.getActivity(
         this, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
     Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
         ? new Notification.Builder(this, CHANNEL)
         : new Notification.Builder(this);
+
     builder.setContentTitle(Snapshot.title.isEmpty() ? "سبيل" : Snapshot.title)
         .setContentText(Snapshot.subtitle)
-        .setSmallIcon(android.R.drawable.ic_media_play)
+        .setSmallIcon(Snapshot.playing ? android.R.drawable.ic_media_play : android.R.drawable.ic_media_pause)
         .setContentIntent(content)
         .setOngoing(Snapshot.playing)
         .setOnlyAlertOnce(true)
         .setVisibility(Notification.VISIBILITY_PUBLIC);
 
     builder.addAction(new Notification.Action.Builder(
-        null, Snapshot.playing ? "إيقاف مؤقت" : "تشغيل", command(ACTION_TOGGLE)).build());
-    builder.addAction(new Notification.Action.Builder(null, "اللي قبله", command(ACTION_PREVIOUS)).build());
-    builder.addAction(new Notification.Action.Builder(null, "اللي بعده", command(ACTION_NEXT)).build());
+        android.R.drawable.ic_media_previous, "اللي قبله", command(ACTION_PREVIOUS)).build());
+    builder.addAction(new Notification.Action.Builder(
+        Snapshot.playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
+        Snapshot.playing ? "إيقاف مؤقت" : "تشغيل",
+        command(ACTION_TOGGLE)).build());
+    builder.addAction(new Notification.Action.Builder(
+        android.R.drawable.ic_media_next, "اللي بعده", command(ACTION_NEXT)).build());
+
+    if (session != null) {
+      Notification.MediaStyle style = new Notification.MediaStyle()
+          .setMediaSession(session.getSessionToken())
+          .setShowActionsInCompactView(0, 1, 2);
+      builder.setStyle(style);
+    }
 
     startForeground(NOTIFICATION_ID, builder.build());
     publishSession();
@@ -364,7 +537,6 @@ public class PlaybackService extends Service {
         this, action.hashCode(), intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
   }
 
-  /** So the lock screen shows the sura and the controls. */
   private void publishSession() {
     if (session == null) return;
     MediaMetadata metadata = new MediaMetadata.Builder()
@@ -385,18 +557,32 @@ public class PlaybackService extends Service {
   }
 
   @Override
+  public void onTaskRemoved(Intent rootIntent) {
+    persistPosition();
+    super.onTaskRemoved(rootIntent);
+  }
+
+  @Override
   public IBinder onBind(Intent intent) {
     return null;
   }
 
   @Override
   public void onDestroy() {
+    handler.removeCallbacks(positionTicker);
+    persistPosition();
     releasePlayer();
+    abandonFocus();
     keepAwake(false);
+    if (noisyRegistered) {
+      try { unregisterReceiver(noisyReceiver); } catch (Exception ignored) {}
+      noisyRegistered = false;
+    }
     if (session != null) {
       session.release();
       session = null;
     }
+    if (activeInstance == this) activeInstance = null;
     super.onDestroy();
   }
 }

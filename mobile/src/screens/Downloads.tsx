@@ -1,102 +1,187 @@
 import { useEffect, useState } from 'react'
-import { toArabicDigits } from '../../../src/renderer/src/lib/format'
+import { humanBytes, humanSpeed, percentLabel } from '@core/src/shared/numerals'
+import { Ltr, Num } from '@core/src/renderer/src/components/Num'
+import { cancelDownload, downloadsState, removeDownload, retryDownload, type DownloadJobEntry } from '../downloads'
 import type { Track } from '../player/types'
-import { remove, state } from '../downloads'
 
 interface Props {
   onPlay: (tracks: Track[], at: number) => void
 }
 
-const size = (bytes: number): string => {
-  const mb = bytes / (1024 * 1024)
-  return `${toArabicDigits(mb < 10 ? mb.toFixed(1).replace('.', '\u066B') : String(Math.round(mb)))} ميجا`
-}
-
 /**
- * What is actually on the phone.
+ * المنزّل: التلاوات والملفات الصوتية المرخّصة المحفوظة على الموبايل.
  *
- * The recitations, saved as files, so they play with no network. A lesson is not
- * here and will not be: YouTube's terms do not allow keeping its videos.
+ * يدعم الاستئناف بعد الانقطاع (HTTP Range)، ونسبة التقدم الحقيقية والسرعة،
+ * والتشغيل الكامل بدون إنترنت من المشغل الموحّد.
  */
 export default function Downloads({ onPlay }: Props): React.JSX.Element {
   const [tick, setTick] = useState(0)
-  const [current, setCurrent] = useState(state())
+  const [current, setCurrent] = useState(() => downloadsState())
 
   useEffect(() => {
-    setCurrent(state())
-    const timer = window.setInterval(() => setCurrent(state()), 1200)
+    setCurrent(downloadsState())
+    const timer = window.setInterval(() => setCurrent(downloadsState()), 900)
     return () => window.clearInterval(timer)
   }, [tick])
 
-  const playing = Object.keys(current.progress)
+  const doneJobs = current.jobs.filter((j) => j.status === 'done')
+  const activeJobs = current.jobs.filter((j) => j.status !== 'done')
+
+  const playDone = (job: DownloadJobEntry): void => {
+    onPlay(
+      [
+        {
+          kind: 'audio',
+          id: `file:${job.name}`,
+          title: job.title || job.name.replace(/\.mp3$/i, ''),
+          subtitle: job.subtitle || 'منزّل على الجهاز',
+          url: `file://${job.path}`
+        }
+      ],
+      0
+    )
+  }
 
   return (
     <section className="page">
-      <h2 className="page-title">المنزّل</h2>
+      <header className="page-head">
+        <div>
+          <h1 className="display">المنزّل</h1>
+          <p className="muted">كل ملف هنا محفوظ على جهازك وبيشتغل من غير إنترنت.</p>
+        </div>
+      </header>
+
+      {activeJobs.length > 0 ? (
+        <article className="card">
+          <h2 className="card-title">جاري التنزيل أو متوقّف</h2>
+          <ul className="playlist-tracks">
+            {activeJobs.map((job) => {
+              const pct = job.total > 0 ? Math.min(100, Math.round((job.done / job.total) * 100)) : null
+              return (
+                <li key={job.name} className="m-dl-item">
+                  <div className="m-dl-top">
+                    <div className="playlist-track-name">
+                      <span>{job.title}</span>
+                      <span className="playlist-track-sub">
+                        {job.status === 'running' ? (
+                          <>
+                            {pct !== null ? (
+                              <>
+                                <Num>{percentLabel(pct)}</Num> ·{' '}
+                              </>
+                            ) : null}
+                            <Num>{humanBytes(job.done)}</Num>
+                            {job.total > 0 ? (
+                              <>
+                                {' من '}
+                                <Num>{humanBytes(job.total)}</Num>
+                              </>
+                            ) : null}
+                            {job.speed > 0 ? (
+                              <>
+                                {' · '}
+                                <Num>{humanSpeed(job.speed)}</Num>
+                              </>
+                            ) : null}
+                          </>
+                        ) : job.status === 'queued' ? (
+                          'في الطابور…'
+                        ) : job.status === 'stopped' ? (
+                          <>
+                            متوقّف عند <Num>{humanBytes(job.done) || '٠ بايت'}</Num>
+                          </>
+                        ) : (
+                          'فشل التنزيل'
+                        )}
+                      </span>
+                    </div>
+                    <div className="row">
+                      {job.status === 'running' || job.status === 'queued' ? (
+                        <button
+                          type="button"
+                          className="ghost-button small"
+                          onClick={() => {
+                            cancelDownload(job.name)
+                            setTick((v) => v + 1)
+                          }}
+                        >
+                          وقف
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="primary small"
+                          onClick={() => {
+                            retryDownload(job.name)
+                            setTick((v) => v + 1)
+                          }}
+                        >
+                          كمّل
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="playlist-track-drop"
+                        aria-label="امسح"
+                        onClick={() => {
+                          removeDownload(job.name)
+                          setTick((v) => v + 1)
+                        }}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </div>
+                  {job.status === 'running' || job.status === 'queued' ? (
+                    <div className="bar">
+                      <div className="bar-fill" style={{ width: `${pct ?? 10}%` }} />
+                    </div>
+                  ) : null}
+                  {job.error ? <p className="muted small error-text" style={{ margin: '4px 0 0' }}>{job.error}</p> : null}
+                </li>
+              )
+            })}
+          </ul>
+        </article>
+      ) : null}
 
       <article className="card">
-        <h3 className="card-title">على الجهاز</h3>
-        {current.files.length === 0 && playing.length === 0 ? (
+        <h2 className="card-title">على الجهاز (أوفلاين)</h2>
+        {doneJobs.length === 0 ? (
           <p className="card-note">
-            مفيش حاجة منزّلة. افتح أي تلاوة في المشغل ودوس «نزّل»، وهتلاقيها هنا وتشتغل من غير نت.
+            مفيش ملفات منزّلة لسه. افتح أي سورة في «التلاوات» أو «المصحف» ودوس «نزّل» عشان تشتغل من غير نت.
           </p>
         ) : (
           <ul className="playlist-tracks">
-            {current.files.map((file) => (
-              <li key={file.name} className="playlist-track">
-                <button
-                  type="button"
-                  className="playlist-track-name"
-                  onClick={() =>
-                    onPlay(
-                      [
-                        {
-                          kind: 'audio',
-                          title: file.name.replace(/\.mp3$/i, ''),
-                          subtitle: 'منزّل على الجهاز',
-                          url: `file://${file.path}`
-                        }
-                      ],
-                      0
-                    )
-                  }
-                >
-                  {file.name.replace(/\.mp3$/i, '')}
-                  <span className="playlist-track-sub">{size(file.size)}</span>
+            {doneJobs.map((job) => (
+              <li key={job.name} className="playlist-track">
+                <button type="button" className="playlist-track-name" onClick={() => playDone(job)}>
+                  <span>{job.title}</span>
+                  <span className="playlist-track-sub">
+                    {job.subtitle ? `${job.subtitle} · ` : ''}
+                    <Num>{humanBytes(job.done)}</Num>
+                  </span>
                 </button>
                 <button
                   type="button"
                   className="playlist-track-drop"
-                  aria-label={`امسح ${file.name}`}
+                  aria-label={`امسح ${job.title}`}
                   onClick={() => {
-                    remove(file.name)
-                    setTick((value) => value + 1)
+                    removeDownload(job.name)
+                    setTick((v) => v + 1)
                   }}
                 >
                   ✕
                 </button>
               </li>
             ))}
-            {playing.map((name) => {
-              const entry = current.progress[name]
-              const percent = entry && entry.total > 0 ? Math.round((entry.done / entry.total) * 100) : null
-              return (
-                <li key={`p-${name}`} className="playlist-track">
-                  <span className="playlist-track-name">
-                    {name.replace(/\.mp3$/i, '')}
-                    <span className="playlist-track-sub">
-                      بينزل{percent === null ? '' : ` · ${toArabicDigits(percent)}٪`}
-                    </span>
-                  </span>
-                </li>
-              )
-            })}
           </ul>
         )}
       </article>
 
       <p className="card-note">
-        التلاوات بس هي اللي بتنزل، لأنها ملفات متاحة للتحميل. الدروس بتتفرج في المشغل ومش بتتخزن على الجهاز.
+        المصادر المباشرة المرخّصة (مثل <Ltr>mp3quran.net</Ltr> أو <Ltr>archive.org</Ltr>) بتتنزّل هنا مع دعم الاستئناف لو
+        النت فصل، أما دروس يوتيوب فبتشتغل جوّه التطبيق مباشرة.
       </p>
     </section>
   )

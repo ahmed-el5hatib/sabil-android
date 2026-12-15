@@ -1,5 +1,12 @@
-node_modules/
-out/
-release/
+# Synced single-source core from ahmed-el5hatib/sabil-app (never committed here).
+core/
+
+# Mobile build outputs & signing keys
+mobile/node_modules/
+mobile/android/build/
+mobile/android/dist/
+mobile/android/keystore/
+mobile/android/app/src/main/assets/www/
+
 *.log
 .DS_Store

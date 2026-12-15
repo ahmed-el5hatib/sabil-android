@@ -21,16 +21,14 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * The updater: ask, tell him what changed, download, hand it to the installer.
+ * In-app updater against GitHub Releases for ahmed-el5hatib/sabil-android.
  *
- * The desktop app updates itself through electron-updater; this is the same
- * behaviour with the pieces Android actually gives us. The APK is checked
- * before it is offered to the system: it must be a real package, newer than
- * what is installed, and signed with the same key as the app he is running.
- * A release signed by another key can never install over this one, so catching
- * it here turns a silent failure into a sentence he can read.
+ * Queues concurrent callbacks so a manual check initiated while the silent launch
+ * check is still running always receives a clear Arabic result instead of hanging.
  */
 public class Updater {
 
@@ -40,7 +38,9 @@ public class Updater {
 
   private final Activity activity;
   private final Handler ui = new Handler(Looper.getMainLooper());
-  private volatile boolean checking = false;
+  private final Object lock = new Object();
+  private boolean checking = false;
+  private final List<Callback> pendingCallbacks = new ArrayList<>();
 
   Updater(Activity activity) {
     this.activity = activity;
@@ -62,19 +62,20 @@ public class Updater {
     }
   }
 
-  /** The check at launch: silent unless there is a newer build to offer. */
   void checkQuietly() {
     run(false, null);
   }
 
-  /** The check the About screen asks for: it answers in words either way. */
   void checkForWeb(Callback callback) {
     run(true, callback);
   }
 
   private void run(final boolean interactive, final Callback callback) {
-    if (checking) return;
-    checking = true;
+    synchronized (lock) {
+      if (callback != null) pendingCallbacks.add(callback);
+      if (checking) return;
+      checking = true;
+    }
     new Thread(new Runnable() {
       @Override
       public void run() {
@@ -87,14 +88,22 @@ public class Updater {
         }
         final UpdateChecker.Release release = found;
         final String why = failure;
-        checking = false;
+        final List<Callback> deliver;
+        synchronized (lock) {
+          deliver = new ArrayList<>(pendingCallbacks);
+          pendingCallbacks.clear();
+          checking = false;
+        }
+        final String payload = describe(release, why);
 
         ui.post(new Runnable() {
           @Override
           public void run() {
-            if (callback != null) callback.onResult(describe(release, why));
+            for (Callback cb : deliver) {
+              try { cb.onResult(payload); } catch (Exception ignored) {}
+            }
             if (release != null) offer(release);
-            else if (interactive && callback == null) {
+            else if (interactive && deliver.isEmpty()) {
               Toast.makeText(activity, "إنت على آخر نسخة.", Toast.LENGTH_SHORT).show();
             }
           }
@@ -112,21 +121,20 @@ public class Updater {
         json.put("notes", notes(release));
       } else if (failure != null) {
         json.put("status", "error");
-        json.put("message", "مش عارف يسأل جيتهب دلوقتي. اتأكد من النت وجرّب تاني.");
+        json.put("message", "مش عارف يسأل عن التحديث دلوقتي. اتأكد من النت وجرّب تاني.");
       } else {
         json.put("status", "latest");
         json.put("version", installedName());
       }
       return json.toString();
     } catch (Exception ignored) {
-      return "{\"status\":\"error\",\"message\":\"حصلت مشكلة.\"}";
+      return "{\"status\":\"error\",\"message\":\"حصلت مشكلة في قراءة حالة التحديث.\"}";
     }
   }
 
   private String notes(UpdateChecker.Release release) {
     String body = release.notes == null ? "" : release.notes.trim();
-    if (body.isEmpty()) return "فيه نسخة أحدث من سبيل.";
-    return body;
+    return body.isEmpty() ? "فيه نسخة أحدث من سبيل." : body;
   }
 
   private void offer(final UpdateChecker.Release release) {
@@ -159,17 +167,13 @@ public class Updater {
           fetch(release.apkUrl, target);
           problem = verify(target);
         } catch (Exception error) {
-          problem = "النزول وقف في النص. جرّب تاني.";
+          problem = "التنزيل وقف في النص. جرّب تاني.";
         }
         final String failure = problem;
         ui.post(new Runnable() {
           @Override
           public void run() {
-            try {
-              progress.dismiss();
-            } catch (Exception ignored) {
-              // the window is already gone
-            }
+            try { progress.dismiss(); } catch (Exception ignored) {}
             if (failure != null) {
               new AlertDialog.Builder(activity)
                   .setTitle("التحديث مش جاهز")
@@ -205,13 +209,12 @@ public class Updater {
     }
   }
 
-  /** Null when the file is a valid, newer build of this same app; a sentence otherwise. */
   private String verify(File apk) {
     PackageManager manager = activity.getPackageManager();
     PackageInfo archive = manager.getPackageArchiveInfo(apk.getAbsolutePath(), PackageManager.GET_SIGNATURES);
     if (archive == null) return "الملف اللي نزل مش تطبيق صالح. جرّب تاني.";
     if (archive.versionCode <= installedCode()) return "النسخة اللي نزلت مش أحدث من اللي عندك.";
-    if (!sameSigner(archive)) return "النسخة الجديدة متوقّعة بمفتاح مختلف، فالأندرويد هيرفض يثبّتها. قول لصاحب التطبيق.";
+    if (!sameSigner(archive)) return "النسخة الجديدة متوقّعة بمفتاح مختلف، فالأندرويد هيرفض يثبّتها.";
     return null;
   }
 
@@ -227,7 +230,6 @@ public class Updater {
     }
   }
 
-  /** Hands the verified file to the system installer. */
   private void install() {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
         && !activity.getPackageManager().canRequestPackageInstalls()) {
@@ -241,9 +243,7 @@ public class Updater {
                 Intent settings = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                     Uri.parse("package:" + activity.getPackageName()));
                 activity.startActivity(settings);
-              } catch (Exception ignored) {
-                // a phone without that screen: the installer will ask itself
-              }
+              } catch (Exception ignored) {}
             }
           })
           .setNegativeButton("بعدين", null)

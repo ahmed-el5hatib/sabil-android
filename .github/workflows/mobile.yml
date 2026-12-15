@@ -1,18 +1,15 @@
 name: mobile
 
-# The APK is built here the same way it is built on a machine: one script, no
-# Gradle. A phone build that only works on one laptop is not a build.
+# Builds Sabil Android APK using the single-source core pinned in core-lock.json.
 on:
   workflow_dispatch:
   push:
     branches: [main, 'mobile/**']
-    # A tag is what publishes: `mobile-v0.2.0` builds and attaches the APK to a
-    # release, and the updater inside every installed copy reads those releases.
     tags: ['v*']
     paths:
+      - 'core-lock.json'
+      - 'scripts/sync-core.mjs'
       - 'mobile/**'
-      - 'src/renderer/**'
-      - 'src/shared/**'
       - '.github/workflows/mobile.yml'
 
 permissions:
@@ -30,9 +27,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      # One signing key for every build: Android refuses an update signed by a
-      # different key, so the key he installs with has to be the key CI signs
-      # with. It lives in the repository's secrets, never in the tree.
+      - name: sync & verify single-source core
+        run: |
+          node scripts/sync-core.mjs
+          node scripts/sync-core.mjs --check
       - name: signing key
         env:
           KEYSTORE_B64: ${{ secrets.SABIL_KEYSTORE_BASE64 }}
@@ -44,13 +42,14 @@ jobs:
           else
             echo "::warning::no signing key in secrets; this APK will be signed with a throwaway key and cannot update over the air"
           fi
-      - name: build the apk
+      - name: typecheck & build the apk
         env:
           SABIL_KEYSTORE: ${{ github.workspace }}/mobile/android/keystore/sabil.jks
           SABIL_KEYSTORE_PASSWORD: ${{ secrets.SABIL_KEYSTORE_PASSWORD }}
         run: |
           cd mobile
           npm ci --no-audit --no-fund
+          npm run typecheck
           cd android
           ./build-apk.sh
       - uses: actions/upload-artifact@v4
@@ -66,9 +65,6 @@ jobs:
           set -e
           TAG="${GITHUB_REF#refs/tags/}"
           VER="${TAG#v}"
-          # Only the tag that matches the version in the project publishes. A tag
-          # for an older release must never be rebuilt and overwritten with the
-          # current version's APK.
           CURRENT="$(node -p "require('./mobile/package.json').version")"
           if [ "$VER" != "$CURRENT" ]; then
             echo "tag $TAG is version $VER, project is $CURRENT: building only, not publishing"
@@ -79,13 +75,7 @@ jobs:
             echo ""
             echo "الملف Sabil-$VER.apk بيتثبت على الموبايل على طول (لازم تسمح بالتثبيت من مصدر مش معروف مرة واحدة)."
             echo ""
-            echo "التطبيق بيسأل عن التحديثات من الإصدارات دي بنفسه، فمش محتاج تنزّل نسخة بإيدك تاني."
-            echo ""
-            echo "صلاحيتين بس: الإنترنت (سؤال التحديث ونزوله) والتثبيت. مفيش حساب ولا سيرفر."
-            echo ""
-            echo "النسخ دي بتطلع prerelease عن قصد، عشان ما تزاحمش نسخة سطح المكتب على «latest» في الـAPI."
+            echo "التطبيق بيسأل عن التحديثات من إصدارات مستودع أندرويد ده بنفسه، ومفيش أي حساب أو سيرفر."
           } > notes.md
           gh release delete "$TAG" --yes || true
-          # Prerelease on purpose: the desktop updater reads "latest" from this
-          # repository's feed, and a phone build must never become its answer.
-          gh release create "$TAG" mobile/android/dist/*.apk --title "سبيل أندرويد $VER" --notes-file notes.md --prerelease
+          gh release create "$TAG" mobile/android/dist/*.apk --title "سبيل أندرويد $VER" --notes-file notes.md

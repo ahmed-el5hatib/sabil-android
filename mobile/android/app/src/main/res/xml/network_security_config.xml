@@ -1,13 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  The app's own bundle is served from a loopback socket, and Android blocks
-  cleartext by default. This allows cleartext to 127.0.0.1 and localhost only:
-  no other host may ever be reached over plain HTTP.
--->
 <network-security-config>
+  <!-- All remote traffic is HTTPS only; app assets load from virtual https://appassets.androidplatform.net -->
   <base-config cleartextTrafficPermitted="false" />
-  <domain-config cleartextTrafficPermitted="true">
-    <domain includeSubdomains="false">127.0.0.1</domain>
-    <domain includeSubdomains="false">localhost</domain>
-  </domain-config>
 </network-security-config>

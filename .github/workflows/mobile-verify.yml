@@ -1,23 +1,15 @@
 name: mobile-verify
 
-# Builds the phone app from a ref and runs it on a real Android system, then
-# photographs what the screen actually shows. "It builds" is not "it opens", and
-# a screenshot is the only claim worth making.
+# Builds the Android APK from pinned single-source core, boots a real Android
+# emulator with KVM, drives all 10 screens + background audio + kill-resume,
+# and uploads screenshots + media_session logs as evidence.
 on:
   workflow_dispatch:
     inputs:
       ref:
         description: Branch or tag to build and test
         required: true
-        default: mobile/android
-      taps:
-        description: Semicolon separated x,y taps to drive the app
-        required: false
-        default: '831,1745'
-      launch:
-        description: Query the app opens with, e.g. play=0 for the recitation player
-        required: false
-        default: ''
+        default: main
       apk_url:
         description: Install this published APK instead of building one
         required: false
@@ -39,6 +31,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+
+      - name: sync & verify single-source core
+        if: inputs.apk_url == ''
+        run: |
+          node scripts/sync-core.mjs
+          node scripts/sync-core.mjs --check
 
       - name: signing key
         env:
@@ -67,12 +65,13 @@ jobs:
         run: |
           cd mobile
           npm ci --no-audit --no-fund
+          npm run typecheck
           cd android
           ./build-apk.sh
           ls -l dist/
           cp dist/*.apk /tmp/sabil.apk
 
-      - name: can this machine reach the audio at all
+      - name: verify licensed audio reachability
         run: |
           URL="https://cdn.mp3quran.net/audio/ibrahim-akhdar/r1/001.mp3"
           echo "checking $URL"
@@ -88,7 +87,7 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
 
-      - name: Boot the phone, install, open, drive it, screenshot
+      - name: Boot the phone, install, verify all 10 screens & background playback
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34

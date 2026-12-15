@@ -1,35 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  سبيل على أندرويد.
-
-  The content ships inside the APK and the wird is stored on the device, so the
-  app worked with no permissions at all until the updater arrived. It now asks
-  for exactly two, both for the update check: INTERNET to ask GitHub Releases
-  whether there is a newer build and to download it, and
-  REQUEST_INSTALL_PACKAGES so Android can show its own install prompt. Nothing
-  else in the app reaches the network.
--->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.sabil.mobile">
 
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
 
-  <!--
-    Two permissions, both for one job: the update check.
-    INTERNET is the check itself (one GET to the public releases feed) and the
-    download of the new APK. REQUEST_INSTALL_PACKAGES is what lets Android show
-    its own "install this update?" prompt; without it the system refuses to
-    install anything the app hands it. Nothing else in the app touches the
-    network, and the About screen says so.
-  -->
+  <!-- Network is used only for update checks, first-time thumbnail/recitation fetch, and live lesson streams. -->
   <uses-permission android:name="android.permission.INTERNET" />
   <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-  <!-- Playback runs in a foreground service so it survives the screen going off. -->
+  <!-- Background playback foreground service + media notification on Android 13+. -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
   <uses-permission android:name="android.permission.WAKE_LOCK" />
 
-  <!-- The system installer is an app we hand a file to; Android 11 needs to see it. -->
   <queries>
     <intent>
       <action android:name="android.intent.action.VIEW" />
@@ -58,13 +41,11 @@
       </intent-filter>
     </activity>
 
-    <!-- Playback lives here, not in the page: a MediaPlayer with a notification. -->
     <service
         android:name=".PlaybackService"
         android:exported="false"
         android:foregroundServiceType="mediaPlayback" />
 
-    <!-- Serves the downloaded APK to the installer over content://, read only. -->
     <provider
         android:name=".ApkProvider"
         android:authorities="app.sabil.mobile.updates"

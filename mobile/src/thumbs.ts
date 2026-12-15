@@ -1,50 +1,48 @@
 /**
- * A real picture for a series, fetched once and kept.
+ * Disk-cached thumbnails for Android.
  *
- * A playlist has no thumbnail of its own that we can ask for without a key, but
- * YouTube's oEmbed endpoint answers with the series' title, channel and the
- * picture of its first video. It is a public JSON endpoint, it needs no key, and
- * the answer is cached so a series is asked about once, not on every scroll.
+ * Inside the Android WebView shell, MainActivity.shouldInterceptRequest serves
+ * https://appassets.androidplatform.net/thumbs/v/<videoId>.jpg and
+ * https://appassets.androidplatform.net/thumbs/p/<playlistId>.jpg directly out
+ * of getCacheDir()/thumbs/, fetching over HTTPS only on the very first miss and
+ * serving offline forever afterwards.
  */
-import { readJson, writeJson } from './storage'
+const ASSET_ORIGIN = 'https://appassets.androidplatform.net'
 
-interface Entry {
-  url: string
-  at: number
+function isNativeApp(): boolean {
+  return typeof window.SabilNative !== 'undefined' && window.location.origin === ASSET_ORIGIN
 }
 
-const KEY = 'sabil.thumbs'
-const MONTH = 1000 * 60 * 60 * 24 * 30
-
-let cache: Record<string, Entry> | null = null
-
-function all(): Record<string, Entry> {
-  if (cache) return cache
-  cache = readJson<Record<string, Entry>>(KEY, {})
-  return cache
+function cleanId(id: string): string {
+  return String(id ?? '').replace(/[^A-Za-z0-9_-]/g, '')
 }
 
-export async function thumbnailFor(playlistId: string): Promise<string | null> {
-  if (!playlistId) return null
-  const known = all()[playlistId]
-  if (known && Date.now() - known.at < MONTH) return known.url || null
+export async function videoThumbUrl(videoId: string): Promise<string | null> {
+  const id = cleanId(videoId)
+  if (id.length < 6) return null
+  if (isNativeApp()) return `${ASSET_ORIGIN}/thumbs/v/${id}.jpg`
+  return `https://i.ytimg.com/vi/${id}/hqdefault.jpg`
+}
 
-  const native = window.SabilNative
-  if (!native?.httpGet) return known?.url || null
+export async function seriesThumbUrl(playlistId: string): Promise<string | null> {
+  const id = cleanId(playlistId)
+  if (id.length < 10) return null
+  if (isNativeApp()) return `${ASSET_ORIGIN}/thumbs/p/${id}.jpg`
+  return null
+}
 
-  const endpoint =
-    'https://www.youtube.com/oembed?format=json&url=' +
-    encodeURIComponent(`https://www.youtube.com/playlist?list=${playlistId}`)
-  const body = native.httpGet(endpoint)
-  if (!body) return known?.url || null
-
+export function thumbCacheBytes(): number {
   try {
-    const parsed = JSON.parse(body) as { thumbnail_url?: string }
-    const url = typeof parsed.thumbnail_url === 'string' ? parsed.thumbnail_url : ''
-    all()[playlistId] = { url, at: Date.now() }
-    writeJson(KEY, all())
-    return url || null
+    return Number(window.SabilNative?.thumbCacheBytes?.() ?? 0)
   } catch {
-    return known?.url || null
+    return 0
+  }
+}
+
+export function clearThumbCache(): void {
+  try {
+    window.SabilNative?.clearThumbCache?.()
+  } catch {
+    // ignore
   }
 }

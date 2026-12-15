@@ -1,17 +1,21 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { toArabicDigits } from '../../../src/renderer/src/lib/format'
-import { addToPlaylist, createPlaylist, isFavorite, playlists, remember, toggleFavorite } from '../storage'
-import { download, fileNameFor, isDownloaded, localPath } from '../downloads'
-import type { Track } from './types'
+import { clockTime, count, pageNumber, speedLabel, toArabicDigits } from '@core/src/shared/numerals'
+import { Num } from '@core/src/renderer/src/components/Num'
+import type { PlaylistItem } from '@core/src/shared/playlists'
+import { clearPlaybackPosition, savePlaybackPosition } from '../api'
+import { downloadTrack, isDownloaded, localPath } from '../downloads'
+import { trackKey, type Track } from './types'
 
 interface Props {
   queue: Track[]
   index: number
+  favIds: Set<string>
+  onToggleFavorite: (item: PlaylistItem) => void
   onIndex: (index: number) => void
   onClose: () => void
 }
 
-interface State {
+interface NativeState {
   title: string
   subtitle: string
   playing: boolean
@@ -20,114 +24,235 @@ interface State {
   speed: number
   index: number
   size: number
+  token?: number
+  error?: string
 }
 
-const SPEEDS = [0.75, 1, 1.25, 1.5, 2]
+const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2]
+const SLEEP_OPTIONS = [15, 30, 45, 60]
 
-/** ٠٫٧٥ not ٠.٧٥: the Arabic decimal separator, and no trailing zeros. */
-const speedLabel = (value: number): string => toArabicDigits(String(value).replace('.', '\u066B'))
-
-function clock(ms: number): string {
-  const total = Math.floor(Math.max(0, ms) / 1000)
-  return toArabicDigits(`${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`)
+function toPlaylistItem(track: Track): PlaylistItem {
+  return {
+    videoId: trackKey(track),
+    title: track.title,
+    channel: track.subtitle,
+    durationSeconds: track.durationSeconds ?? 0,
+    audioUrl: track.kind === 'audio' ? (track.url ?? null) : null,
+    playlistId: track.playlistId ?? null
+  }
 }
 
 /**
- * Sabil's player screen.
+ * Unified mobile player shared across lessons, series, recitations, playlists,
+ * favorites, and offline downloads.
  *
- * It draws and it sends commands; the MediaPlayer in the foreground service owns
- * the queue, the position and the speed, so what is on screen is the service's
- * answer and not a copy kept in the page. That is also why leaving the app and
- * coming back shows the same position: the page can be destroyed, the service
- * cannot.
+ * - Audio tracks run inside Android's native foreground PlaybackService (survives
+ *   screen off, lock screen controls, MediaSession, exact position restore).
+ * - Video lessons run inside a headless YouTube embed (controls=0&enablejsapi=1)
+ *   driven by Sabil's own transport chrome, stopping background audio first.
  */
-export default function Player({ queue, index, onIndex, onClose }: Props): React.JSX.Element {
-  const [state, setState] = useState<State | null>(null)
+export default function Player({
+  queue,
+  index,
+  favIds,
+  onToggleFavorite,
+  onIndex,
+  onClose
+}: Props): React.JSX.Element {
+  const [state, setState] = useState<NativeState | null>(null)
   const [speed, setSpeed] = useState(1)
+  const [sleepMinutes, setSleepMinutes] = useState<number | null>(null)
+  const [sleepAt, setSleepAt] = useState<number | null>(null)
   const [unavailable, setUnavailable] = useState(false)
-  const [favourite, setFavourite] = useState(false)
   const [lists, setLists] = useState<Array<{ id: string; name: string }>>([])
   const [added, setAdded] = useState('')
-  const sent = useRef<string>('')
+  const [downloadedNow, setDownloadedNow] = useState(false)
+  const [showQueue, setShowQueue] = useState(false)
+  const [ytPlaying, setYtPlaying] = useState(true)
+  const [ytNativeControls, setYtNativeControls] = useState(false)
+
+  const iframeRef = useRef<HTMLIFrameElement | null>(null)
+  const sentKeyRef = useRef('')
+  const sentTokenRef = useRef(0)
   const native = window.SabilNative
   const track = queue[index]
-  /** A lesson is a YouTube video: it draws here, and the audio service stays out of it. */
   const isVideo = track?.kind === 'video'
-  const embed = isVideo
+  const id = track ? trackKey(track) : ''
+  const isFav = Boolean(id && favIds.has(id))
+
+  const embedUrl = isVideo
     ? track?.videoId
-      ? `https://www.youtube-nocookie.com/embed/${track.videoId}?playsinline=1&rel=0&modestbranding=1&autoplay=1`
+      ? `https://www.youtube.com/embed/${encodeURIComponent(track.videoId)}?controls=${ytNativeControls ? 1 : 0}&enablejsapi=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&autoplay=1${
+          track.playlistId ? `&list=${encodeURIComponent(track.playlistId)}` : ''
+        }${track.startSeconds && track.startSeconds > 3 ? `&start=${Math.floor(track.startSeconds)}` : ''}`
       : track?.playlistId
-        ? `https://www.youtube-nocookie.com/embed/videoseries?list=${track.playlistId}&playsinline=1&rel=0&autoplay=1`
+        ? `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(track.playlistId)}&controls=${ytNativeControls ? 1 : 0}&enablejsapi=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&autoplay=1`
         : null
     : null
 
-  /** One command carries the whole queue; the service walks it from there. */
+  // Refresh playlist dropdown and download status when track changes.
   useEffect(() => {
-    if (isVideo) return
-    if (!native?.playQueue) {
+    if (!track) return
+    setAdded('')
+    setDownloadedNow(track.kind === 'audio' && isDownloaded(track))
+    void window.sabil
+      .playlists()
+      .then((pl: Array<{ id: string; name: string }>) => setLists(pl ?? []))
+      .catch(() => undefined)
+    savePlaybackPosition({
+      videoId: trackKey(track),
+      title: track.title,
+      channel: track.subtitle,
+      seconds: Math.max(4, track.startSeconds ?? 4),
+      durationSeconds: track.durationSeconds ?? null,
+      at: Date.now(),
+      playlistId: track.playlistId ?? null,
+      audioUrl: track.kind === 'audio' ? (track.url ?? null) : null
+    })
+  }, [track])
+
+  // Stop background audio immediately when playing a video lesson so streams never collide.
+  useEffect(() => {
+    if (isVideo) {
+      native?.playerStop?.()
+      setYtPlaying(true)
+      return
+    }
+    if (!native?.playQueue && !native?.playQueueAt) {
       setUnavailable(true)
       return
     }
-    const key = `${index}:${queue.length}:${queue[0]?.url ?? queue[0]?.playlistId ?? ''}`
-    if (sent.current === key) return
-    sent.current = key
-    // A sura already on the phone plays from the phone, with no network at all.
+    const key = `${index}:${queue.length}:${queue[0]?.url ?? ''}:${queue[index]?.url ?? ''}`
+    if (sentKeyRef.current === key) return
+    sentKeyRef.current = key
+    const token = Date.now() + Math.floor(Math.random() * 1000)
+    sentTokenRef.current = token
     const prepared = queue.map((entry) =>
       entry.kind === 'audio' && isDownloaded(entry) ? { ...entry, url: localPath(entry) ?? entry.url } : entry
     )
-    native.playQueue(JSON.stringify(prepared), index)
-  }, [native, queue, index, isVideo])
+    const startMs = Math.max(0, Math.floor((track?.startSeconds ?? 0) * 1000))
+    if (native.playQueueAt) {
+      native.playQueueAt(JSON.stringify(prepared), index, token, startMs)
+    } else {
+      native.playQueue?.(JSON.stringify(prepared), index)
+    }
+  }, [native, queue, index, isVideo, track?.startSeconds])
 
+  // Poll PlaybackService snapshot with queueToken guard (fixes index-0 snap-back bug).
   useEffect(() => {
     if (isVideo || !native?.playerState) return
     const tick = (): void => {
       const raw = native.playerState?.()
       if (!raw) return
       try {
-        const next = JSON.parse(raw) as State
+        const next = JSON.parse(raw) as NativeState
+        // Ignore stale snapshot from an earlier queue until our new queueToken arrives.
+        if (sentTokenRef.current > 0 && next.token && next.token !== sentTokenRef.current) return
         setState(next)
         if (next.speed) setSpeed(next.speed)
-        if (next.index !== index) onIndex(next.index)
+        if (typeof next.index === 'number' && next.index !== index && next.index >= 0 && next.index < queue.length) {
+          onIndex(next.index)
+        }
+        if (track && next.position > 3000) {
+          savePlaybackPosition({
+            videoId: trackKey(track),
+            title: track.title,
+            channel: track.subtitle,
+            seconds: Math.floor(next.position / 1000),
+            durationSeconds: next.duration > 0 ? Math.floor(next.duration / 1000) : null,
+            at: Date.now(),
+            audioUrl: track.url ?? null
+          })
+        }
+        if (track && next.duration > 0 && next.position >= next.duration - 2000 && !next.playing) {
+          clearPlaybackPosition(trackKey(track))
+        }
       } catch {
-        /* a half-written snapshot is not worth a broken screen */
+        // ignore transient half-read
       }
     }
     tick()
-    const timer = window.setInterval(tick, 600)
+    const timer = window.setInterval(tick, 550)
     return () => window.clearInterval(timer)
-  }, [native, index, onIndex, isVideo])
+  }, [native, index, onIndex, isVideo, queue.length, track])
 
-  // Whatever starts playing is what «كمّل اللي بدأته» remembers.
+  // Sleep timer for both audio and video paths.
   useEffect(() => {
-    if (!track) return
-    remember({
-      kind: track.kind,
-      title: track.title,
-      subtitle: track.subtitle,
-      url: track.url,
-      playlistId: track.playlistId,
-      videoId: track.videoId
-    })
-    setFavourite(isFavorite(track))
-    setLists(playlists().map((entry) => ({ id: entry.id, name: entry.name })))
-  }, [track])
+    if (!sleepAt) return
+    const idTimer = window.setInterval(() => {
+      if (Date.now() >= sleepAt) {
+        setSleepAt(null)
+        setSleepMinutes(null)
+        if (isVideo) {
+          postYt('pauseVideo')
+          setYtPlaying(false)
+        } else {
+          native?.playerToggle?.()
+        }
+      }
+    }, 1000)
+    return () => window.clearInterval(idTimer)
+  }, [sleepAt, isVideo, native])
 
-  const toggle = useCallback(() => native?.playerToggle?.(), [native])
-  const seek = useCallback((ms: number) => native?.playerSeek?.(ms), [native])
+  const postYt = (func: string, args: unknown[] = []): void => {
+    try {
+      iframeRef.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*')
+    } catch {
+      // ignore
+    }
+  }
+
+  const toggle = useCallback(() => {
+    if (isVideo) {
+      if (ytPlaying) {
+        postYt('pauseVideo')
+        setYtPlaying(false)
+      } else {
+        postYt('playVideo')
+        setYtPlaying(true)
+      }
+      return
+    }
+    native?.playerToggle?.()
+  }, [isVideo, ytPlaying, native])
+
+  const seek = useCallback(
+    (ms: number) => {
+      if (isVideo) return
+      native?.playerSeek?.(Math.max(0, ms))
+    },
+    [isVideo, native]
+  )
+
   const changeSpeed = useCallback(
     (value: number) => {
       setSpeed(value)
-      native?.playerSpeed?.(value)
+      if (isVideo) {
+        postYt('setPlaybackRate', [value])
+      } else {
+        native?.playerSpeed?.(value)
+      }
     },
-    [native]
+    [isVideo, native]
   )
-  const skip = (ms: number): void => seek((state?.position ?? 0) + ms)
 
-  const playing = state?.playing ?? false
-  const position = state?.position ?? 0
-  const duration = state?.duration ?? 0
-  const title = (isVideo ? track?.title : state?.title) || queue[index]?.title || ''
-  const subtitle = (isVideo ? track?.subtitle : state?.subtitle) || queue[index]?.subtitle || ''
+  const stepQueue = (delta: number): void => {
+    if (!isVideo && native) {
+      if (delta > 0) native.playerNext?.()
+      else native.playerPrevious?.()
+      return
+    }
+    const next = index + delta
+    if (next >= 0 && next < queue.length) onIndex(next)
+  }
+
+  const playing = isVideo ? ytPlaying : (state?.playing ?? false)
+  const positionSec = (state?.position ?? 0) / 1000
+  const durationSec = (state?.duration ?? 0) / 1000
+  const title = (isVideo ? track?.title : state?.title) || track?.title || ''
+  const subtitle = (isVideo ? track?.subtitle : state?.subtitle) || track?.subtitle || ''
+  const errorMessage = !isVideo && state?.error ? state.error : null
+  const isOffline = Boolean(track && track.kind === 'audio' && (downloadedNow || track.url?.startsWith('file://')))
 
   return (
     <div className="m-player" role="dialog" aria-label="المشغل">
@@ -137,28 +262,24 @@ export default function Player({ queue, index, onIndex, onClose }: Props): React
         </button>
         <div className="m-player-titles">
           <div className="m-player-title">{title}</div>
-          <div className="m-player-sub">{subtitle}</div>
+          <div className="m-player-sub">
+            <span>{subtitle}</span>
+            {isOffline ? <span className="m-pill-gold">أوفلاين</span> : null}
+          </div>
         </div>
-        <button
-          type="button"
-          className={`m-heart${favourite ? ' on' : ''}`}
-          aria-label={favourite ? 'شيل من المفضلة' : 'ضيف للمفضلة'}
-          onClick={() => {
-            if (!track) return
-            const now = toggleFavorite({
-              kind: track.kind,
-              title: track.title,
-              subtitle: track.subtitle,
-              url: track.url,
-              playlistId: track.playlistId,
-              videoId: track.videoId
-            })
-            setFavourite(now)
-            setAdded(now ? 'بقى في المفضلة' : 'اتشال من المفضلة')
-          }}
-        >
-          {favourite ? '♥' : '♡'}
-        </button>
+        {track ? (
+          <button
+            type="button"
+            className={`m-heart${isFav ? ' on' : ''}`}
+            aria-label={isFav ? 'شيل من المفضلة' : 'أضف للمفضلة'}
+            onClick={() => {
+              onToggleFavorite(toPlaylistItem(track))
+              setAdded(isFav ? 'اتشال من المفضلة' : 'اتضاف للمفضلة')
+            }}
+          >
+            {isFav ? '★' : '☆'}
+          </button>
+        ) : null}
       </div>
 
       {track ? (
@@ -166,90 +287,149 @@ export default function Player({ queue, index, onIndex, onClose }: Props): React
           <select
             className="m-addselect"
             value=""
-            aria-label="ضيف لقائمة"
-            onChange={(event) => {
-              if (!track) return
-              let id = event.target.value
-              if (id === '__new') {
-                const created = createPlaylist(track.title)
-                id = created.id
+            aria-label="أضف إلى قائمة"
+            onChange={async (event) => {
+              let targetId = event.target.value
+              if (!targetId) return
+              try {
+                if (targetId === '__new') {
+                  const res = (await window.sabil.playlistCreate(track.title)) as {
+                    playlists: Array<{ id: string; name: string }>
+                  }
+                  targetId = res.playlists[0]?.id ?? ''
+                  setLists(res.playlists ?? [])
+                }
+                if (targetId) {
+                  await window.sabil.playlistAdd(targetId, toPlaylistItem(track))
+                  setAdded('اتضاف للقائمة')
+                }
+              } catch {
+                setAdded('مقدرناش نضيفه للقائمة')
               }
-              if (!id) return
-              addToPlaylist(id, {
-                kind: track.kind,
-                title: track.title,
-                subtitle: track.subtitle,
-                url: track.url,
-                playlistId: track.playlistId,
-                videoId: track.videoId
-              })
-              setLists(playlists().map((entry) => ({ id: entry.id, name: entry.name })))
-              setAdded('اتضاف للقائمة')
             }}
           >
-            <option value="">ضيف لقائمة…</option>
+            <option value="">+ أضف لقائمة…</option>
             {lists.map((entry) => (
               <option key={entry.id} value={entry.id}>
                 {entry.name}
               </option>
             ))}
-            <option value="__new">قائمة جديدة باسم الدرس</option>
+            <option value="__new">قائمة جديدة باسم المقطع…</option>
           </select>
-          {track && track.kind === 'audio' ? (
-            isDownloaded(track) ? (
+
+          {track.kind === 'audio' ? (
+            isOffline ? (
               <span className="m-addnote">منزّل على الجهاز</span>
             ) : (
-              <button type="button" className="m-download" onClick={() => download(track)}>
-                نزّل {fileNameFor(track).replace('.mp3', '')}
+              <button
+                type="button"
+                className="m-download"
+                onClick={() => {
+                  downloadTrack(track)
+                  setAdded('بدأ التنزيل — تابعه من «المنزّل»')
+                }}
+              >
+                نزّل
               </button>
             )
+          ) : (
+            <button
+              type="button"
+              className="m-download"
+              onClick={() => setYtNativeControls((v) => !v)}
+            >
+              {ytNativeControls ? 'إخفاء أزرار يوتيوب' : 'تحكم يوتيوب'}
+            </button>
+          )}
+
+          {queue.length > 1 ? (
+            <button type="button" className="m-download" onClick={() => setShowQueue((v) => !v)}>
+              القائمة (<Num>{pageNumber(queue.length)}</Num>)
+            </button>
           ) : null}
-          {added ? <span className="m-addnote">{added}</span> : null}
         </div>
       ) : null}
 
+      {added ? <p className="m-player-note">{added}</p> : null}
+      {errorMessage ? <p className="m-player-note m-warn">{errorMessage}</p> : null}
+
       {isVideo ? (
-        embed ? (
-          <iframe
-            className="m-video"
-            src={embed}
-            title={title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-            allowFullScreen
-          />
+        embedUrl ? (
+          <div className="m-video-box">
+            <iframe
+              ref={iframeRef}
+              className="m-video"
+              src={embedUrl}
+              title={title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowFullScreen
+            />
+          </div>
         ) : (
-          <p className="m-player-note">الدرس ده مش متاح للتشغيل هنا.</p>
+          <p className="m-player-note m-warn">الدرس ده مش متاح للتشغيل دلوقتي.</p>
         )
       ) : (
         <>
-      <input
-        className="m-seek"
-        type="range"
-        min={0}
-        max={Math.max(1, duration)}
-        value={Math.min(position, duration || 1)}
-        onChange={(event) => seek(Number(event.target.value))}
-        aria-label="موضع التشغيل"
-      />
-      <div className="m-times">
-        <span>{clock(position)}</span>
-        <span>{clock(duration)}</span>
-      </div>
+          <input
+            className="m-seek"
+            type="range"
+            min={0}
+            max={Math.max(1, Math.floor(durationSec))}
+            value={Math.min(Math.floor(positionSec), Math.max(1, Math.floor(durationSec)))}
+            onChange={(event) => seek(Number(event.target.value) * 1000)}
+            aria-label="موضع التشغيل"
+          />
+          <div className="m-times">
+            <span>
+              <Num>{clockTime(positionSec)}</Num>
+            </span>
+            <span>
+              <Num>{clockTime(durationSec)}</Num>
+            </span>
+          </div>
+        </>
+      )}
 
       <div className="m-transport">
-        <button type="button" className="m-round" onClick={() => native?.playerPrevious?.()} aria-label="اللي قبله">
+        <button
+          type="button"
+          className="m-round"
+          disabled={index <= 0}
+          onClick={() => stepQueue(-1)}
+          aria-label="اللي قبله"
+        >
           ⏮
         </button>
-        <button type="button" className="m-round" onClick={() => skip(-15000)} aria-label="ارجع ١٥ ثانية">
-          ١٥−
-        </button>
+        {!isVideo ? (
+          <button
+            type="button"
+            className="m-round"
+            onClick={() => seek((state?.position ?? 0) - 15000)}
+            aria-label="ارجع ١٥ ثانية"
+          >
+            ↺<Num>{toArabicDigits(15)}</Num>
+          </button>
+        ) : null}
         <button type="button" className="m-play" onClick={toggle} aria-label={playing ? 'إيقاف' : 'تشغيل'}>
           {playing ? '❚❚' : '▶'}
         </button>
-        <button type="button" className="m-round" onClick={() => skip(15000)} aria-label="قدّم ١٥ ثانية">
-          ١٥+
-        </button>
-        <button type="button" className="m-round" onClick={() => native?.playerNext?.()} aria-label="اللي بعده">
+        {!isVideo ? (
+          <button
+            type="button"
+            className="m-round"
+            onClick={() => seek((state?.position ?? 0) + 15000)}
+            aria-label="قدّم ١٥ ثانية"
+          >
+            <Num>{toArabicDigits(15)}</Num>↻
+          </button>
+        ) : null}
+        <button
+          type="button"
+          className="m-round"
+          disabled={index + 1 >= queue.length}
+          onClick={() => stepQueue(1)}
+          aria-label="اللي بعده"
+        >
           ⏭
         </button>
       </div>
@@ -262,19 +442,63 @@ export default function Player({ queue, index, onIndex, onClose }: Props): React
             className={`m-speed${speed === value ? ' active' : ''}`}
             onClick={() => changeSpeed(value)}
           >
-            <span dir="ltr">{speedLabel(value)}</span>×
+            <Num>{speedLabel(value)}</Num>×
           </button>
         ))}
+        <select
+          className="m-addselect"
+          value={sleepMinutes ? String(sleepMinutes) : 'off'}
+          aria-label="مؤقت النوم"
+          onChange={(event) => {
+            const v = event.target.value
+            if (v === 'off') {
+              setSleepMinutes(null)
+              setSleepAt(null)
+            } else {
+              const m = Number(v)
+              setSleepMinutes(m)
+              setSleepAt(Date.now() + m * 60_000)
+            }
+          }}
+        >
+          <option value="off">مؤقت: مقفول</option>
+          {SLEEP_OPTIONS.map((m) => (
+            <option key={m} value={String(m)}>
+              {count(m, true)} دقيقة
+            </option>
+          ))}
+        </select>
       </div>
-        </>
-      )}
 
-      {unavailable ? (
-        <p className="m-player-note">التشغيل بيشتغل على الموبايل. الشاشة دي معاينة في المتصفح.</p>
+      {showQueue && queue.length > 1 ? (
+        <ul className="m-queue-list">
+          {queue.map((item, idx) => (
+            <li key={`${trackKey(item)}-${idx}`} className={idx === index ? 'active' : ''}>
+              <button
+                type="button"
+                onClick={() => {
+                  onIndex(idx)
+                  setShowQueue(false)
+                }}
+              >
+                <span className="m-queue-num">
+                  <Num>{pageNumber(idx + 1)}</Num>
+                </span>
+                <span className="m-queue-title">{item.title}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
       ) : null}
+
+      {unavailable && !isVideo ? (
+        <p className="m-player-note">التشغيل الصوتي في الخلفية بيشتغل على جهاز أندرويد. دي معاينة للواجهة.</p>
+      ) : null}
+
       {queue.length > 1 ? (
         <p className="m-player-note">
-          {(state?.index ?? index) + 1} من {toArabicDigits(queue.length)}
+          <Num>{pageNumber((!isVideo ? (state?.index ?? index) : index) + 1)}</Num> من{' '}
+          <Num>{pageNumber(queue.length)}</Num>
         </p>
       ) : null}
     </div>

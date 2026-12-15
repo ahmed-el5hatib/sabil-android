@@ -1,12 +1,23 @@
-/** One thing the player can play: a recitation file, or a YouTube playlist. */
 export interface Track {
   kind: 'audio' | 'video'
+  id?: string
   title: string
   subtitle: string
-  /** The audio file itself, for kind 'audio'. */
+  /** Audio stream or local file:// URL for kind 'audio'. */
   url?: string
-  /** The YouTube playlist, for kind 'video'. */
+  /** YouTube playlist id for kind 'video'. */
   playlistId?: string
-  /** One YouTube video, for kind 'video': a single lesson rather than a series. */
+  /** YouTube video id for kind 'video'. */
   videoId?: string
+  durationSeconds?: number | null
+  /** Resume position in seconds when launched from «كمّل اللي بدأته». */
+  startSeconds?: number
+}
+
+export function trackKey(track: Track): string {
+  if (track.id) return track.id
+  if (track.videoId) return track.videoId
+  if (track.playlistId) return `pl:${track.playlistId}`
+  if (track.url) return `audio:${track.url}`
+  return `t:${track.title}`
 }

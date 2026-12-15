@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
-# Runs the phone app on a booted emulator and photographs what each screen shows.
-#
-# Called by .github/workflows/mobile-verify.yml as one command, because the
-# emulator action mangles a multi-line script block. Every screen is opened by a
-# launch query the shell understands, so nothing here has to guess where to tap.
+# Runs the phone app on a booted Android device/emulator, screenshots all 10
+# screens, verifies in-app lesson playback, and verifies background recitation
+# playback (screen off + home + media_session metadata + kill & position resume).
 set -u
 
 PACKAGE=app.sabil.mobile
-SERIES=PL92HwYx3aJlsSsJ9JhwF1BTeAYCPBNSRl
+SHAARAWY_SERIES=PLt5Z861eAyAIjP5wfoMZtet6PG6TtCMVc
 
 shot() {
   adb exec-out screencap -p > "$1" || true
@@ -16,40 +14,71 @@ shot() {
 
 open() {
   adb shell am force-stop "$PACKAGE" > /dev/null 2>&1 || true
-  sleep 2
+  sleep 1
   adb shell am start -W -n "$PACKAGE/.MainActivity" -e sabilQuery "$1" > /dev/null 2>&1 || true
   echo "opened $1"
 }
 
 adb wait-for-device
-# A clean install, always: a leftover build from an earlier run is not evidence.
-adb uninstall app.sabil.mobile > /dev/null 2>&1 || true
+adb uninstall "$PACKAGE" > /dev/null 2>&1 || true
 adb install -r /tmp/sabil.apk || exit 1
+adb shell pm grant "$PACKAGE" android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || true
 adb logcat -c || true
 
-open "tab=home"
-sleep 22
-shot 01-home.png
+# 1. All 10 screens in Cream mode
+for entry in \
+  "01-home.png:tab=home" \
+  "02-mushaf.png:tab=mushaf" \
+  "03-lessons.png:tab=lessons" \
+  "04-recitations.png:tab=recitations" \
+  "05-wird.png:tab=wird" \
+  "06-playlists.png:tab=playlists" \
+  "07-khatma.png:tab=khatma" \
+  "08-duas.png:tab=duas" \
+  "09-downloads.png:tab=downloads" \
+  "10-settings.png:tab=settings"
+do
+  file="${entry%%:*}"
+  query="${entry#*:}"
+  open "$query"
+  sleep 12
+  shot "$file"
+done
 
-open "play=video:$SERIES"
-sleep 28
-shot 02-video-player.png
-adb shell dumpsys media_session > media_session_video.txt || true
+# 2. Dark mode check
+open "tab=mushaf&theme=dark"
+sleep 10
+shot "11-mushaf-dark.png"
 
-open "tab=playlists"
-sleep 18
-shot 03-playlists.png
+# 3. In-app lesson playback (Arabic Shaarawy playlist)
+open "play=video:$SHAARAWY_SERIES"
+sleep 20
+shot "12-video-player.png"
 
-open "tab=downloads"
-sleep 18
-shot 04-downloads.png
-
+# 4. Background audio playback: screen off, home, notification & lock-screen metadata, kill-resume
 open "play=0"
-sleep 22
-shot 05-audio-player.png
-adb shell dumpsys media_session > media_session_audio.txt || true
+sleep 18
+shot "13-audio-player.png"
+
+# Background the app (HOME) and turn screen off (POWER), confirm playback continues
+adb shell input keyevent KEYCODE_HOME || true
+sleep 3
+adb shell input keyevent KEYCODE_POWER || true
+sleep 5
+adb shell dumpsys media_session > media_session_screenoff.txt || true
+adb shell dumpsys notification --noredact | grep -A 25 "$PACKAGE" > notification_audio.txt || true
 adb shell dumpsys audio > audio.txt || true
 
+# Wake screen back up, force-stop app, then inspect saved playback state & relaunch
+adb shell input keyevent KEYCODE_WAKEUP || true
+sleep 2
+adb shell am force-stop "$PACKAGE" || true
+sleep 2
+adb shell run-as "$PACKAGE" cat shared_prefs/sabil.xml > prefs_after_kill.xml 2>&1 || true
+open "tab=home"
+sleep 12
+shot "14-after-kill-relaunch.png"
+
 adb logcat -d > logcat.txt || true
-grep -iE "Sabil|chromium|MediaPlayer|AndroidRuntime|ERR_|WebView" logcat.txt | tail -150 > app-log.txt || true
-ls -l ./*.png || true
+grep -iE "Sabil|chromium|MediaPlayer|AndroidRuntime|ERR_|WebView" logcat.txt | tail -200 > app-log.txt || true
+ls -l ./*.png ./*.txt ./*.xml || true

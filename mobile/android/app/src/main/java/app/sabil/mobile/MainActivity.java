@@ -1,59 +1,77 @@
 package app.sabil.mobile;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Base64;
 import android.util.Log;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
+import android.view.Window;
+import android.webkit.ConsoleMessage;
+import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
-import android.webkit.WebResourceResponse;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.HashMap;
+import java.util.zip.Deflater;
+import java.util.zip.Inflater;
 
 /**
- * The phone shell.
+ * Sabil Android WebView shell.
  *
- * The app itself is the bundle in assets/www. This class serves that bundle
- * from a virtual https origin inside the WebView, so the page gets a real
- * secure origin for media without a socket, a port or a server to keep alive.
+ * - Serves the offline web bundle from virtual HTTPS origin https://appassets.androidplatform.net/
+ * - Serves disk-cached video & playlist thumbnails from /thumbs/v/<id>.jpg and /thumbs/p/<id>.jpg
+ * - Allows YouTube embed origins inside the WebView and NEVER hands lessons off to an external app
+ * - Bridges PlaybackService (foreground audio + MediaSession), Downloads (HTTP Range), and Updater
  */
 public class MainActivity extends Activity {
 
   private static final String TAG = "Sabil";
-
-  /**
-   * The bundle is served from this virtual origin. Nothing listens on a port:
-   * shouldInterceptRequest answers every request for it out of the APK, which is
-   * what the androidx asset loader does, without the dependency.
-   */
   private static final String ASSET_HOST = "appassets.androidplatform.net";
   private static final String ASSET_ROOT = "www";
-  /** The bundle's own files sit under /assets/ in the APK, so the URL keeps
-   *  the same shape: /index.html and /assets/… map straight onto assets/www. */
   private static final String APP_URL = "https://" + ASSET_HOST + "/index.html";
+  private static final int REQ_NOTIFICATIONS = 101;
 
+  private FrameLayout rootLayout;
   private WebView web;
+  private View customView;
+  private WebChromeClient.CustomViewCallback customViewCallback;
   private Updater updater;
   private volatile boolean drawerOpen = false;
 
   private final StringBuilder log = new StringBuilder();
-  private boolean usingServer = false;
+  private boolean usingVirtualOrigin = false;
   private int pageAttempts = 0;
 
   @Override
@@ -61,10 +79,20 @@ public class MainActivity extends Activity {
     super.onCreate(saved);
 
     note("سبيل " + versionName() + " (" + versionCode() + ")");
-    note("android " + android.os.Build.VERSION.RELEASE + " · api " + android.os.Build.VERSION.SDK_INT);
+    note("android " + Build.VERSION.RELEASE + " · api " + Build.VERSION.SDK_INT);
+
+    if (Build.VERSION.SDK_INT >= 33) {
+      if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+        requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, REQ_NOTIFICATIONS);
+      }
+    }
+
+    rootLayout = new FrameLayout(this);
+    rootLayout.setLayoutParams(new ViewGroup.LayoutParams(
+        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
     web = new WebView(this);
-    web.setLayoutParams(new ViewGroup.LayoutParams(
+    web.setLayoutParams(new FrameLayout.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     web.setBackgroundColor(Color.parseColor("#F4EDE1"));
 
@@ -76,13 +104,10 @@ public class MainActivity extends Activity {
     settings.setSupportZoom(false);
     settings.setBuiltInZoomControls(false);
     settings.setTextZoom(100);
-    // Recitations start from a tap, and the page must be allowed to start them.
     settings.setMediaPlaybackRequiresUserGesture(false);
+    settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
-    // YouTube's embed inside a WebView treats a bare cookie jar as a stranger and
-    // answers with "sign in to confirm you're not a bot". A normal phone browser
-    // user agent and a shared cookie jar are what make the embed behave.
-    android.webkit.CookieManager cookies = android.webkit.CookieManager.getInstance();
+    CookieManager cookies = CookieManager.getInstance();
     cookies.setAcceptCookie(true);
     cookies.setAcceptThirdPartyCookies(web, true);
     settings.setUserAgentString(
@@ -90,14 +115,60 @@ public class MainActivity extends Activity {
             + "Chrome/124.0.0.0 Mobile Safari/537.36");
 
     web.addJavascriptInterface(new Bridge(), "SabilNative");
+
+    web.setWebChromeClient(new WebChromeClient() {
+      @Override
+      public boolean onConsoleMessage(ConsoleMessage consoleMessage) {
+        if (consoleMessage != null && consoleMessage.messageLevel() == ConsoleMessage.MessageLevel.ERROR) {
+          note("js error: " + consoleMessage.message());
+        }
+        return super.onConsoleMessage(consoleMessage);
+      }
+
+      @Override
+      public void onShowCustomView(View view, CustomViewCallback callback) {
+        if (customView != null) {
+          callback.onCustomViewHidden();
+          return;
+        }
+        customView = view;
+        customViewCallback = callback;
+        rootLayout.addView(view, new FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        web.setVisibility(View.GONE);
+      }
+
+      @Override
+      public void onHideCustomView() {
+        if (customView == null) return;
+        rootLayout.removeView(customView);
+        customView = null;
+        if (customViewCallback != null) {
+          customViewCallback.onCustomViewHidden();
+          customViewCallback = null;
+        }
+        web.setVisibility(View.VISIBLE);
+      }
+    });
+
     web.setWebViewClient(new WebViewClient() {
       @Override
       public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-        Uri uri = request.getUrl();
-        String scheme = uri.getScheme() == null ? "" : uri.getScheme();
-        if (uri.getHost() != null && uri.getHost().equals(ASSET_HOST)) return false;
+        Uri uri = request == null ? null : request.getUrl();
+        if (uri == null) return true;
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
+        String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase();
+        String path = uri.getPath() == null ? "" : uri.getPath();
+
+        if (ASSET_HOST.equals(host)) return false;
         if (scheme.equals("file") || scheme.equals("about") || scheme.equals("data")) return false;
-        openOutside(uri);
+        // Allow YouTube embed frames inside the WebView; never hand off to external apps!
+        if ("https".equals(scheme)
+            && (host.equals("www.youtube.com") || host.equals("www.youtube-nocookie.com"))
+            && path.startsWith("/embed/")) {
+          return false;
+        }
+        note("blocked external navigation: " + host);
         return true;
       }
 
@@ -106,22 +177,41 @@ public class MainActivity extends Activity {
         Uri uri = request == null ? null : request.getUrl();
         if (uri == null || uri.getHost() == null || !ASSET_HOST.equals(uri.getHost())) return null;
         String path = uri.getPath() == null ? "/" : uri.getPath();
+
+        // Disk-cached thumbnails served from local cache dir so they work offline after first fetch!
+        if (path.startsWith("/thumbs/v/") && path.endsWith(".jpg")) {
+          String id = path.substring("/thumbs/v/".length(), path.length() - 4);
+          File cached = ThumbCache.getVideoThumb(MainActivity.this, id);
+          if (cached != null && cached.exists()) {
+            try {
+              return new WebResourceResponse("image/jpeg", null, new FileInputStream(cached));
+            } catch (Exception ignored) {}
+          }
+          return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(), null);
+        }
+        if (path.startsWith("/thumbs/p/") && path.endsWith(".jpg")) {
+          String id = path.substring("/thumbs/p/".length(), path.length() - 4);
+          File cached = ThumbCache.getSeriesThumb(MainActivity.this, id);
+          if (cached != null && cached.exists()) {
+            try {
+              return new WebResourceResponse("image/jpeg", null, new FileInputStream(cached));
+            } catch (Exception ignored) {}
+          }
+          return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(), null);
+        }
+
         String assetPath = ASSET_ROOT + path;
         try {
           return new WebResourceResponse(mimeFor(assetPath), "utf-8", getAssets().open(assetPath));
         } catch (Exception missing) {
-          note("asset missing: " + path);
-          // A route without a file name is the app itself, not a missing file.
           if (path.indexOf('.') < 0) {
             try {
-              return new WebResourceResponse("text/html", "utf-8",
-                  getAssets().open(ASSET_ROOT + "/index.html"));
+              return new WebResourceResponse("text/html", "utf-8", getAssets().open(ASSET_ROOT + "/index.html"));
             } catch (Exception failed) {
               return null;
             }
           }
-          return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found",
-              new java.util.HashMap<String, String>(), null);
+          return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(), null);
         }
       }
 
@@ -129,9 +219,9 @@ public class MainActivity extends Activity {
       public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
         if (request == null || !request.isForMainFrame()) return;
         note("page error: " + error.getDescription() + " (" + error.getErrorCode() + ")");
-        if (usingServer && pageAttempts == 0) {
+        if (usingVirtualOrigin && pageAttempts == 0) {
           pageAttempts++;
-          note("falling back to the bundled copy");
+          note("falling back to bundled file");
           loadBundled();
           return;
         }
@@ -140,7 +230,6 @@ public class MainActivity extends Activity {
 
       @Override
       public void onPageFinished(WebView view, String url) {
-        // A page that loaded but rendered nothing is still a blank screen.
         new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
           @Override
           public void run() {
@@ -151,10 +240,9 @@ public class MainActivity extends Activity {
                   public void onReceiveValue(String value) {
                     String count = value == null ? "-1" : value.replace("\"", "");
                     if ("0".equals(count) || "-1".equals(count)) {
-                      note("the app rendered nothing (root children: " + count + ")");
-                      if (usingServer && pageAttempts == 0) {
+                      note("app rendered nothing (root children: " + count + ")");
+                      if (usingVirtualOrigin && pageAttempts == 0) {
                         pageAttempts++;
-                        note("falling back to the bundled copy");
                         loadBundled();
                         return;
                       }
@@ -169,44 +257,33 @@ public class MainActivity extends Activity {
       }
     });
 
-    setContentView(web);
+    rootLayout.addView(web);
+    setContentView(rootLayout);
 
     updater = new Updater(this);
 
     if (saved != null) {
       web.restoreState(saved);
     } else {
-      // A launch query from outside, used by the device check to open one screen
-      // directly instead of guessing where to tap. Nothing in the app sets it.
       String query = getIntent() == null ? null : getIntent().getStringExtra("sabilQuery");
       loadApp(query);
     }
     updater.checkQuietly();
   }
 
-  /**
-   * The bundle comes from the virtual origin. If even that fails, the same files
-   * are loaded from the APK directly, which works but cannot play media; the
-   * About screen says so when that happens.
-   */
-  private void loadApp() {
-    loadApp(null);
-  }
-
   private void loadApp(String query) {
-    usingServer = true;
+    usingVirtualOrigin = true;
     String url = query == null || query.isEmpty() ? APP_URL : APP_URL + "?" + query;
     note("loading " + url);
     web.loadUrl(url);
   }
 
   private void loadBundled() {
-    usingServer = false;
+    usingVirtualOrigin = false;
     note("loading file:///android_asset/www/index.html");
     web.loadUrl("file:///android_asset/www/index.html");
   }
 
-  /** The type each asset needs; a wrong one stops the page from running. */
   private static String mimeFor(String path) {
     String lower = path.toLowerCase();
     if (lower.endsWith(".html")) return "text/html";
@@ -225,14 +302,12 @@ public class MainActivity extends Activity {
     return "application/octet-stream";
   }
 
-  /** Never a white screen: the failure, the stage, and the log, in Arabic. */
   private void showFailure(final String title, final String detail) {
     runOnUiThread(new Runnable() {
       @Override
       public void run() {
         TextView text = new TextView(MainActivity.this);
-        text.setText(title + "\n\n" + detail
-            + "\n\nابعت السطور دي لصاحب التطبيق:\n\n" + log);
+        text.setText(title + "\n\n" + detail + "\n\nتفاصيل التشخيص:\n\n" + log);
         text.setTextSize(15);
         text.setTextColor(Color.parseColor("#16203A"));
         text.setBackgroundColor(Color.parseColor("#F4EDE1"));
@@ -268,9 +343,26 @@ public class MainActivity extends Activity {
     }
   }
 
-  /** Back closes the drawer before it closes the app. */
+  private void dispatchService(Intent intent, boolean foreground) {
+    if (foreground && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      startForegroundService(intent);
+    } else {
+      startService(intent);
+    }
+  }
+
   @Override
   public void onBackPressed() {
+    if (customView != null) {
+      rootLayout.removeView(customView);
+      customView = null;
+      if (customViewCallback != null) {
+        customViewCallback.onCustomViewHidden();
+        customViewCallback = null;
+      }
+      web.setVisibility(View.VISIBLE);
+      return;
+    }
     if (drawerOpen) {
       drawerOpen = false;
       web.evaluateJavascript("window.__sabilCloseDrawer && window.__sabilCloseDrawer()", null);
@@ -280,28 +372,11 @@ public class MainActivity extends Activity {
   }
 
   @Override
-  protected void onDestroy() {
-    super.onDestroy();
-  }
-
-  @Override
   protected void onSaveInstanceState(Bundle out) {
     super.onSaveInstanceState(out);
     web.saveState(out);
   }
 
-  /** A link the app cannot render itself goes to whatever app owns it. */
-  private void openOutside(Uri uri) {
-    try {
-      Intent out = new Intent(Intent.ACTION_VIEW, uri);
-      out.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-      startActivity(out);
-    } catch (Exception ignored) {
-      // No browser and no app that can take the link: staying put is right.
-    }
-  }
-
-  /** What the page keeps, and what it can ask the shell. */
   public class Bridge {
     private final SharedPreferences prefs;
 
@@ -324,30 +399,107 @@ public class MainActivity extends Activity {
       drawerOpen = open;
     }
 
-    /** What the About screen shows him, and what he can copy into a message. */
+    @JavascriptInterface
+    public void setTheme(final String theme) {
+      runOnUiThread(new Runnable() {
+        @Override
+        public void run() {
+          boolean dark = "dark".equals(theme);
+          int bg = Color.parseColor(dark ? "#0F1729" : "#F4EDE1");
+          int bar = Color.parseColor(dark ? "#0B1220" : "#14213D");
+          web.setBackgroundColor(bg);
+          Window w = getWindow();
+          if (w != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            w.setStatusBarColor(bar);
+            w.setNavigationBarColor(bar);
+          }
+        }
+      });
+    }
+
+    @JavascriptInterface
+    public boolean copyText(final String text) {
+      try {
+        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm == null) return false;
+        cm.setPrimaryClip(ClipData.newPlainText("سبيل", text));
+        return true;
+      } catch (Exception ignored) {
+        return false;
+      }
+    }
+
+    /** Raw deflate + base64url for interoperable سبيل: / سبيل-ختمة: codes with Desktop. */
+    @JavascriptInterface
+    public String deflateBase64(String input) {
+      try {
+        byte[] data = input.getBytes("UTF-8");
+        Deflater deflater = new Deflater(Deflater.DEFAULT_COMPRESSION, true);
+        deflater.setInput(data);
+        deflater.finish();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[1024];
+        while (!deflater.finished()) {
+          int count = deflater.deflate(buf);
+          if (count <= 0) break;
+          out.write(buf, 0, count);
+        }
+        deflater.end();
+        return Base64.encodeToString(out.toByteArray(), Base64.URL_SAFE | Base64.NO_WRAP | Base64.NO_PADDING);
+      } catch (Exception ignored) {
+        return "";
+      }
+    }
+
+    @JavascriptInterface
+    public String inflateBase64(String b64) {
+      try {
+        byte[] compressed = Base64.decode(b64, Base64.URL_SAFE | Base64.NO_WRAP);
+        Inflater inflater = new Inflater(true);
+        inflater.setInput(compressed);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buf = new byte[1024];
+        while (!inflater.finished()) {
+          int count = inflater.inflate(buf);
+          if (count <= 0) break;
+          out.write(buf, 0, count);
+        }
+        inflater.end();
+        return out.toString("UTF-8");
+      } catch (Exception ignored) {
+        return "";
+      }
+    }
+
     @JavascriptInterface
     public String diagnostics() {
-      return "origin: " + (usingServer ? "loopback http (media can play)" : "file (media cannot play)")
+      return "origin: " + (usingVirtualOrigin ? "https://" + ASSET_HOST + " (media enabled)" : "file:// fallback")
           + "\n" + log;
     }
 
-    /** False when the app fell back to file://, where audio will not start. */
     @JavascriptInterface
     public boolean playbackFromServer() {
-      return usingServer;
+      return usingVirtualOrigin;
     }
 
-    /**
-     * The version Android has installed, which is the one the updater compares.
-     * The page must show this and not a constant baked into the bundle, so what
-     * he reads and what the update check uses can never disagree.
-     */
     @JavascriptInterface
     public String appVersion() {
       return versionName();
     }
 
-    /* ---- files kept on the phone ---- */
+    /* ---- thumbnails cache ---- */
+
+    @JavascriptInterface
+    public long thumbCacheBytes() {
+      return ThumbCache.totalBytes(MainActivity.this);
+    }
+
+    @JavascriptInterface
+    public void clearThumbCache() {
+      ThumbCache.clear(MainActivity.this);
+    }
+
+    /* ---- downloads (licensed HTTP with Range resume) ---- */
 
     @JavascriptInterface
     public void downloadStart(String url, String name) {
@@ -355,8 +507,28 @@ public class MainActivity extends Activity {
     }
 
     @JavascriptInterface
+    public void downloadStartMeta(String url, String name, String title, String subtitle) {
+      Downloads.startWithMeta(MainActivity.this, url, name, title, subtitle);
+    }
+
+    @JavascriptInterface
+    public void downloadCancel(String name) {
+      Downloads.cancel(MainActivity.this, name);
+    }
+
+    @JavascriptInterface
+    public void downloadRetry(String name) {
+      Downloads.retry(MainActivity.this, name);
+    }
+
+    @JavascriptInterface
     public String downloadList() {
       return Downloads.list(MainActivity.this);
+    }
+
+    @JavascriptInterface
+    public long downloadTotalBytes() {
+      return Downloads.totalBytes(MainActivity.this);
     }
 
     @JavascriptInterface
@@ -374,33 +546,35 @@ public class MainActivity extends Activity {
       Downloads.remove(MainActivity.this, name);
     }
 
-    /**
-     * A small HTTPS GET for the page, answered natively.
-     *
-     * The page's own fetch() is subject to CORS, and the thumbnail endpoint does
-     * not send the headers that would allow it from our origin. Doing it here
-     * keeps the page honest: one call, a body or an empty string.
-     */
+    /* ---- native HTTPS GET (CORS-free for channel/series public listings) ---- */
+
     @JavascriptInterface
     public String httpGet(String url) {
-      java.net.HttpURLConnection connection = null;
+      HttpURLConnection connection = null;
       try {
-        java.net.URL target = new java.net.URL(url);
+        URL target = new URL(url);
         if (!"https".equals(target.getProtocol())) return "";
-        connection = (java.net.HttpURLConnection) target.openConnection();
-        connection.setConnectTimeout(8000);
-        connection.setReadTimeout(8000);
-        connection.setRequestProperty("User-Agent", "Sabil/" + versionName());
+        connection = (HttpURLConnection) target.openConnection();
+        connection.setConnectTimeout(9000);
+        connection.setReadTimeout(10000);
+        connection.setRequestProperty("User-Agent",
+            "Mozilla/5.0 (Linux; Android 14; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36");
+        connection.setRequestProperty("Accept-Language", "ar,en;q=0.5");
         int code = connection.getResponseCode();
         if (code < 200 || code >= 300) {
           note("http " + code + " for " + target.getHost());
           return "";
         }
-        java.io.InputStream stream = connection.getInputStream();
-        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        InputStream stream = connection.getInputStream();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buffer = new byte[8192];
         int read;
-        while ((read = stream.read(buffer)) > 0) out.write(buffer, 0, read);
+        int total = 0;
+        while ((read = stream.read(buffer)) > 0) {
+          out.write(buffer, 0, read);
+          total += read;
+          if (total > 2 * 1024 * 1024) break;
+        }
         stream.close();
         return out.toString("UTF-8");
       } catch (Exception failed) {
@@ -411,15 +585,22 @@ public class MainActivity extends Activity {
       }
     }
 
-    /* ---- playback: the page sends commands, the service owns the truth ---- */
+    /* ---- foreground PlaybackService ---- */
 
     @JavascriptInterface
     public void playQueue(String queueJson, int index) {
+      playQueueAt(queueJson, index, System.currentTimeMillis(), 0);
+    }
+
+    @JavascriptInterface
+    public void playQueueAt(String queueJson, int index, long token, long startPositionMs) {
       Intent intent = new Intent(MainActivity.this, PlaybackService.class);
       intent.setAction(PlaybackService.ACTION_PLAY);
       intent.putExtra("queue", queueJson);
       intent.putExtra("index", index);
-      startService(intent);
+      intent.putExtra("token", token);
+      intent.putExtra("startPositionMs", startPositionMs);
+      dispatchService(intent, true);
     }
 
     @JavascriptInterface
@@ -442,7 +623,7 @@ public class MainActivity extends Activity {
       Intent intent = new Intent(MainActivity.this, PlaybackService.class);
       intent.setAction(PlaybackService.ACTION_SEEK);
       intent.putExtra("position", positionMs);
-      startService(intent);
+      dispatchService(intent, false);
     }
 
     @JavascriptInterface
@@ -450,7 +631,7 @@ public class MainActivity extends Activity {
       Intent intent = new Intent(MainActivity.this, PlaybackService.class);
       intent.setAction(PlaybackService.ACTION_SPEED);
       intent.putExtra("speed", speed);
-      startService(intent);
+      dispatchService(intent, false);
     }
 
     @JavascriptInterface
@@ -458,16 +639,20 @@ public class MainActivity extends Activity {
       command(PlaybackService.ACTION_STOP);
     }
 
-    /** The player screen polls this: position, duration, playing, index. */
     @JavascriptInterface
     public String playerState() {
       return PlaybackService.Snapshot.toJson();
     }
 
+    @JavascriptInterface
+    public String lastPlaybackState() {
+      return PlaybackService.readSavedState(MainActivity.this);
+    }
+
     private void command(String action) {
       Intent intent = new Intent(MainActivity.this, PlaybackService.class);
       intent.setAction(action);
-      startService(intent);
+      dispatchService(intent, false);
     }
 
     @JavascriptInterface
@@ -481,16 +666,6 @@ public class MainActivity extends Activity {
               web.evaluateJavascript("window.__sabilUpdate && window.__sabilUpdate(" + JSONObject.quote(json) + ")", null);
             }
           });
-        }
-      });
-    }
-
-    @JavascriptInterface
-    public void open(final String url) {
-      runOnUiThread(new Runnable() {
-        @Override
-        public void run() {
-          openOutside(Uri.parse(url));
         }
       });
     }
