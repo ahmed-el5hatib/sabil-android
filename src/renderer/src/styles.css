@@ -5,6 +5,14 @@
   font-display: block;
 }
 
+/* Amiri Quran: the bundled Quranic face. OFL, so it can be shipped. */
+@font-face {
+  font-family: 'Amiri Quran';
+  src: url('./assets/fonts/AmiriQuran-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-display: block;
+}
+
 @font-face {
   font-family: 'Cairo';
   src: url('./assets/fonts/Cairo.ttf') format('truetype');
@@ -1664,7 +1672,7 @@ a {
   text-align: justify;
   text-align-last: center;
   line-height: 2.05;
-  font-family: 'KFGQPC Uthmanic Script HAFS', 'Cairo', serif;
+  font-family: 'Amiri Quran', 'Cairo', serif;
   color: var(--ink);
 }
 
@@ -1700,7 +1708,7 @@ a {
 }
 
 .ayah-text {
-  font-family: 'KFGQPC Uthmanic Script HAFS', 'Cairo', serif;
+  font-family: 'Amiri Quran', 'Cairo', serif;
   font-size: 24px;
   line-height: 2.1;
 }
@@ -1783,6 +1791,98 @@ a {
   border-top: 1px solid var(--line);
   padding: var(--sp-2) 0;
   text-align: right;
-  font-family: 'KFGQPC Uthmanic Script HAFS', 'Cairo', serif;
+  font-family: 'Amiri Quran', 'Cairo', serif;
   font-size: 19px;
+}
+
+/* ------------------------------------------------------ a page, not a panel */
+/* The page carries the frame a printed page carries, and the number sits at
+   its foot where a mushaf puts it. */
+.mushaf-sheet {
+  position: relative;
+  height: min(72vh, 640px);
+  display: flex;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--sp-3);
+}
+
+.mushaf-frame {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--bronze);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-3) 30px var(--sp-5);
+}
+
+.mushaf-frame::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid color-mix(in srgb, var(--bronze) 45%, transparent);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.mushaf-page {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: transparent;
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+
+/* Rosette around the ayah number, the way a mushaf sets it. */
+.mushaf-marker {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35em;
+  height: 1.35em;
+  margin: 0 0.18em;
+  padding: 0 0.12em;
+  border: 1px solid var(--bronze);
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, var(--gold-soft), transparent 70%);
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.5em;
+  line-height: 1;
+  color: var(--bronze);
+  vertical-align: middle;
+  text-align: center;
+}
+
+.mushaf-sura {
+  border-top: 1px solid var(--bronze);
+  border-bottom: 1px solid var(--bronze);
+  background: var(--gold-soft);
+  font-size: 0.85em;
+  letter-spacing: 0;
+}
+
+.mushaf-foot {
+  position: absolute;
+  inset-block-end: 10px;
+  inset-inline: 0;
+  text-align: center;
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+/* Juz and hizb marks sit in the margin, where a reader looks for them. */
+.mushaf-margin {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 4px;
+  inset-inline-start: auto;
+  transform: translateY(-50%) rotate(90deg);
+  transform-origin: center;
+  font-size: var(--fs-micro);
+  color: var(--bronze);
+  white-space: nowrap;
 }

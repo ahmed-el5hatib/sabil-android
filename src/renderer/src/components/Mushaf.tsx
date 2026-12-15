@@ -17,6 +17,7 @@ interface PageAyah {
 
 interface PageData {
   page: number
+  juzLabel: string
   ayahs: PageAyah[]
   headers: Array<{ sura: number; name: string; firstAyah: number }>
   lastPage: number
@@ -54,19 +55,33 @@ function marker(n: number): string {
  */
 function PageView({ data }: { data: PageData }): React.JSX.Element {
   const box = useRef<HTMLDivElement | null>(null)
-  const [size, setSize] = useState(26)
+  const [size, setSize] = useState(22)
 
-  // Shrink until the page fits exactly its fifteen lines.
+  /**
+   * The page is fifteen lines and it fits the window: the type is sized from
+   * the height available, so the page number at the foot is on screen and
+   * nothing has to be scrolled to read a page.
+   */
   useEffect(() => {
     const element = box.current
     if (!element) return
-    let candidate = 30
-    element.style.fontSize = `${candidate}px`
-    while (element.scrollHeight > element.clientHeight + 1 && candidate > 15) {
-      candidate -= 0.5
+    const fit = (): void => {
+      const available = element.clientHeight
+      if (!available) return
+      // The size at which fifteen lines fill the page exactly. A short page,
+      // like the Fatiha, is set larger, the way print sets it.
+      const fill = available / PAGE_LINES / 2.05
+      let candidate = Math.min(34, fill * 2.2)
       element.style.fontSize = `${candidate}px`
+      while (element.scrollHeight > available + 1 && candidate > 12) {
+        candidate -= 0.5
+        element.style.fontSize = `${candidate}px`
+      }
+      setSize(candidate)
     }
-    setSize(candidate)
+    fit()
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
   }, [data.page])
 
   const blocks = useMemo(() => {
@@ -82,7 +97,10 @@ function PageView({ data }: { data: PageData }): React.JSX.Element {
   }, [data])
 
   return (
-    <div className="mushaf-page" ref={box} style={{ fontSize: `${size}px` }}>
+    <div className="mushaf-sheet">
+      <div className="mushaf-frame">
+        <span className="mushaf-margin">{data.juzLabel}</span>
+        <div className="mushaf-page" ref={box} style={{ fontSize: `${size}px` }}>
       {blocks.map((block, index) =>
         block.kind === 'sura' ? (
           <div className="mushaf-sura" key={`s-${index}`}>
@@ -95,6 +113,9 @@ function PageView({ data }: { data: PageData }): React.JSX.Element {
           </span>
         )
       )}
+        </div>
+        <div className="mushaf-foot">{data.page}</div>
+      </div>
     </div>
   )
 }

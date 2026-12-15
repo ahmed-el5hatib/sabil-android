@@ -57,7 +57,10 @@ function defaultDownloadDir(): string {
 
 /** Cream is the default; the theme setting drives the window, not the OS. */
 function applyTheme(next: Settings): void {
-  nativeTheme.themeSource = next.theme === 'dark' ? 'dark' : next.theme === 'system' ? 'system' : 'light'
+  // SABIL_THEME lets a capture run pin a theme without touching settings.
+  const forced = process.env['SABIL_THEME']
+  const theme = forced === 'dark' || forced === 'cream' ? (forced === 'dark' ? 'dark' : 'cream') : next.theme
+  nativeTheme.themeSource = theme === 'dark' ? 'dark' : theme === 'system' ? 'system' : 'light'
 }
 
 function settings(): Settings {
@@ -315,7 +318,16 @@ function registerIpc(): void {
       })
       .map(({ sura }) => ({ sura: sura.n, name: sura.name, firstAyah: sura.start }))
     const state = readJson<{ lastPage?: number; bookmarks?: number[] }>(mushafFile(), {})
-    return { page: page.n, ayahs, headers, lastPage: state.lastPage ?? 1, bookmarks: state.bookmarks ?? [] }
+    let juzNumber = 1
+    for (const juz of quranData.juzs) if (juz.start <= page.start) juzNumber = juz.n
+    return {
+      page: page.n,
+      juzLabel: `الجزء ${juzNumber}`,
+      ayahs,
+      headers,
+      lastPage: state.lastPage ?? 1,
+      bookmarks: state.bookmarks ?? []
+    }
   })
 
   ipcMain.handle('sabil:mushaf-open', (_event, pageNumber: number) => {
