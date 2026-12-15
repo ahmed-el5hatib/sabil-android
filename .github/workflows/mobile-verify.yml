@@ -18,6 +18,10 @@ on:
         description: Query the app opens with, e.g. play=0 for the recitation player
         required: false
         default: ''
+      apk_url:
+        description: Install this published APK instead of building one
+        required: false
+        default: ''
 
 jobs:
   run-on-a-phone:
@@ -48,7 +52,15 @@ jobs:
             echo "::warning::no signing key in secrets; a throwaway key signs this test build"
           fi
 
+      - name: fetch the published apk
+        if: inputs.apk_url != ''
+        run: |
+          curl -sSL "${{ inputs.apk_url }}" -o /tmp/sabil.apk
+          ls -l /tmp/sabil.apk
+          unzip -l /tmp/sabil.apk | grep -E 'assets/www/index.html|classes.dex'
+
       - name: build the apk
+        if: inputs.apk_url == ''
         env:
           SABIL_KEYSTORE: ${{ github.workspace }}/mobile/android/keystore/sabil.jks
           SABIL_KEYSTORE_PASSWORD: ${{ secrets.SABIL_KEYSTORE_PASSWORD }}

@@ -22,6 +22,8 @@ open() {
 }
 
 adb wait-for-device
+# A clean install, always: a leftover build from an earlier run is not evidence.
+adb uninstall app.sabil.mobile > /dev/null 2>&1 || true
 adb install -r /tmp/sabil.apk || exit 1
 adb logcat -c || true
 
