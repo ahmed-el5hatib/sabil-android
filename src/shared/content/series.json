@@ -1,0 +1,2501 @@
+{
+  "note": "السلاسل من الكتالوجين اللي جابهم صاحب التطبيق. العنوان والمؤلف وعدد الحلقات زي ما في الملف، والتصنيف مشتّق من العنوان ومكان القناة.",
+  "counts": {
+    "series": 248,
+    "people": 29,
+    "channels": 31
+  },
+  "categories": [
+    "تفسير",
+    "تجويد",
+    "حديث",
+    "عقيدة",
+    "فقه",
+    "سيرة",
+    "تزكية",
+    "تلاوات",
+    "بودكاست"
+  ],
+  "series": [
+    {
+      "title": "شرح صحيح مسلم للشيخ مصطفى العدوي",
+      "author": "الشيخ مصطفى العدوي",
+      "channelName": "الشيخ مصطفى العدوي",
+      "channelId": "UCkL2vNPCvXU1niLe7KhKFXg",
+      "playlistId": "PL92HwYx3aJlsSsJ9JhwF1BTeAYCPBNSRl",
+      "episodes": 1527,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "شرح صحيح البخاري - أ.د. يسري جبر (كاملا)",
+      "author": "أ.د. يسري جبر",
+      "channelName": "Dr. Yosry Gabr أ.د. يسري جبر",
+      "channelId": "UCHUZYEvS7utmviL1C3EYrwA",
+      "playlistId": "PLEkQk5xrP-tlEerGoLa1AFy-2XvQ-sovv",
+      "episodes": 719,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "تفسير القرآن الكريم كاملا للشيخ مصطفى العدوي",
+      "author": "الشيخ مصطفى العدوي",
+      "channelName": "الشيخ مصطفى العدوي",
+      "channelId": "UCkL2vNPCvXU1niLe7KhKFXg",
+      "playlistId": "PL92HwYx3aJluEiTdotGejIsuoTnnTwXl0",
+      "episodes": 624,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "تفسير القرآن الكريم الربانيين لفضيلة الشيخ مصطفي العدوي",
+      "author": "الشيخ مصطفى العدوي",
+      "channelName": "الشيخ مصطفى العدوي",
+      "channelId": "UCkL2vNPCvXU1niLe7KhKFXg",
+      "playlistId": "PL92HwYx3aJlsQUUG9DMn65L7OXSeQu9k1",
+      "episodes": 621,
+      "kind": "podcast",
+      "category": "تفسير"
+    },
+    {
+      "title": "شرح مختصر صحيح مسلم",
+      "author": "الشيخ عبد الرزاق بن عبد المحسن البدر",
+      "channelName": "الشيخ عبد الرزاق البدر",
+      "channelId": "UCWSfNmixfPlKg9OCoqghwwg",
+      "playlistId": "PLXuY2YL-v4n_sPTvJxpKH9TPflnW99gca",
+      "episodes": 417,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "مجالس شرح النووي على صحيح الإمام مسلم",
+      "author": "الشيخ مشهور حسن آل سلمان",
+      "channelName": "القناة الرسمية لفضيلة الشيخ مشهور حسن آل سلمان",
+      "channelId": "UCZLI4rPJG20tSbAi3UVyJHQ",
+      "playlistId": "PLlSEDIHaODT_jCWWzKjB-J-prZJYMCydR",
+      "episodes": 412,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "النور الساري شرح صحيح البخاري للشيخ مصطفى العدوي",
+      "author": "الشيخ مصطفى العدوي",
+      "channelName": "الشيخ مصطفى العدوي",
+      "channelId": "UCkL2vNPCvXU1niLe7KhKFXg",
+      "playlistId": "PL92HwYx3aJls1VvpB-cN7EAUsGfhwQ8mJ",
+      "episodes": 381,
+      "kind": "podcast",
+      "category": "تفسير"
+    },
+    {
+      "title": "شرح موطأ الإمام مالك بن أنس رحمه الله",
+      "author": "الشيخ سعيد الكملي",
+      "channelName": "قناة الشَّيخ سَعيد الكَمَلي",
+      "channelId": "UCASAOTD6fMPEg8jmO4nPblQ",
+      "playlistId": "PLFkuO76ICjPkbBMG9VNcyNzf4_IFMx5eC",
+      "episodes": 234,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "تفسير القرآن الكريم",
+      "author": "الشيخ د. عثمان الخميس",
+      "channelName": "Dr. Othman Alkamees - الشيخ الدكتور عثمان الخميس",
+      "channelId": "UCWjCSGhmSGu0VLf2mPFS0Kg",
+      "playlistId": "PLx3Fh1kiMbrcOUYqEcLnNSmxVhIeKQexC",
+      "episodes": 214,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "شرح عمدة الفقه (مكتمل عدا الفرائض)",
+      "author": "الشيخ د. عامر بهجت",
+      "channelName": "عامر بهجت",
+      "channelId": "UCQ9-tX72P7t4qwHqDSmWVCQ",
+      "playlistId": "PLF8wQ8_AW0Lzk3EOFglgdWsgFQrSzKoHp",
+      "episodes": 198,
+      "kind": "videos",
+      "category": "فقه"
+    },
+    {
+      "title": "شرح زاد المستقنع - حلقات إذاعية (194 حلقة)",
+      "author": "العلامة صالح بن فوزان الفوزان",
+      "channelName": "العلامة الدكتور صالح الفوزان",
+      "channelId": "UCi7vzSJrU3beV_6Sdgpowng",
+      "playlistId": "PL3523jgHxjkaqjSfNs3AjlbMTbinpxlGV",
+      "episodes": 194,
+      "kind": "videos",
+      "category": "فقه"
+    },
+    {
+      "title": "شرح مسند الإمام أحمد بن حنبل",
+      "author": "أ.د. يسري جبر",
+      "channelName": "Dr. Yosry Gabr أ.د. يسري جبر",
+      "channelId": "UCHUZYEvS7utmviL1C3EYrwA",
+      "playlistId": "PLEkQk5xrP-tkKprIuGrSdEuBSMsyg5We1",
+      "episodes": 193,
+      "kind": "podcast",
+      "category": "تزكية"
+    },
+    {
+      "title": "شرح مدارج السالكين لابن القيم",
+      "author": "الشيخ د. وليد بن إدريس المنيسي",
+      "channelName": "القناة الرسمية للشيخ د. وليد بن إدريس المنيسي",
+      "channelId": "UCx3cPEqZe5CX7E1XAbmNFHQ",
+      "playlistId": "PLuP_HxJ0PPRp--xE6WY-Lg71hsI0MvfS9",
+      "episodes": 172,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "شرح صحيح البخاري (نسخة البث)",
+      "author": "الشيخ د. عبدالكريم الخضير",
+      "channelName": "دروس معالي الشيخ الدكتور عبد الكريم الخضير",
+      "channelId": "UC-wxTuufjbzJ6O9iN57iy6Q",
+      "playlistId": "PLXQbyHRXkWsC2sd3oxYvOPTMV_2nXZKmE",
+      "episodes": 154,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "شرح تيسير العلام في شرح عمدة الأحكام",
+      "author": "الشيخ د. وليد بن إدريس المنيسي",
+      "channelName": "القناة الرسمية للشيخ د. وليد بن إدريس المنيسي",
+      "channelId": "UCx3cPEqZe5CX7E1XAbmNFHQ",
+      "playlistId": "PLuP_HxJ0PPRotlKBZDLdTbfQ1_fjP_JPa",
+      "episodes": 148,
+      "kind": "podcast",
+      "category": "تزكية"
+    },
+    {
+      "title": "تفسير ابن كثير (نسخة البث)",
+      "author": "الشيخ د. عبدالكريم الخضير",
+      "channelName": "دروس معالي الشيخ الدكتور عبد الكريم الخضير",
+      "channelId": "UC-wxTuufjbzJ6O9iN57iy6Q",
+      "playlistId": "PLXQbyHRXkWsAqSVg6sWu4XaJuBIwVPnYw",
+      "episodes": 146,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "تفسير سورة البقرة",
+      "author": "الشيخ مشهور حسن آل سلمان",
+      "channelName": "القناة الرسمية لفضيلة الشيخ مشهور حسن آل سلمان",
+      "channelId": "UCZLI4rPJG20tSbAi3UVyJHQ",
+      "playlistId": "PLlSEDIHaODT85ym9INw3Udli4y3cFX1xU",
+      "episodes": 114,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "جميع سور القرآن الكريم | الختمة التعليمية",
+      "author": "د. يحيى الغوثاني",
+      "channelName": "قناة الدكتور يحيى الغوثاني",
+      "channelId": "UChJFcmZKa0nnJ2LmmIKY2ZQ",
+      "playlistId": "PLJN0i5WJcTazNNVf6_wB9tIcpah4KFfiW",
+      "episodes": 114,
+      "kind": "videos",
+      "category": "تجويد"
+    },
+    {
+      "title": "عبدالرشيد صوفي - تلاوات",
+      "author": "إسلام أون لاين",
+      "channelName": "IslamOnline - إسلام أون لاين",
+      "channelId": "apple:1676027535",
+      "playlistId": null,
+      "episodes": 114,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "السيرة النبوية",
+      "author": "محمد إلهامي",
+      "channelName": "محمد إلهامي",
+      "channelId": "UCP-PfkMcOKriSxFMH7pTxfA",
+      "playlistId": "PLnpknmCXt_N5X7DKYKcYk5EkyW0-wmyJ0",
+      "episodes": 111,
+      "kind": "videos",
+      "category": "سيرة"
+    },
+    {
+      "title": "مجالس التفسير",
+      "author": "الشيخ سعيد الكملي",
+      "channelName": "قناة الشَّيخ سَعيد الكَمَلي",
+      "channelId": "UCASAOTD6fMPEg8jmO4nPblQ",
+      "playlistId": "PLFkuO76ICjPlUCLvSQPQUqWB2eXEnbsCf",
+      "episodes": 109,
+      "kind": "podcast",
+      "category": "حديث"
+    },
+    {
+      "title": "شرح كتاب دليل الطالب لنيل المطالب",
+      "author": "أ.د. سعد بن ناصر الخثلان",
+      "channelName": "فضيلة الشيخ أ.د. سعد الخثلان",
+      "channelId": "UC5sLSXO8EmNItB7jadqA-SA",
+      "playlistId": "PL7Mti072WdO4yrnmDTxqFQDXT_Lja1kFS",
+      "episodes": 108,
+      "kind": "videos",
+      "category": "فقه"
+    },
+    {
+      "title": "سلسلة سيرة الحبيب ـ الشيخ سعيد الكملي",
+      "author": "الشيخ سعيد الكملي",
+      "channelName": "قناة الشَّيخ سَعيد الكَمَلي",
+      "channelId": "UCASAOTD6fMPEg8jmO4nPblQ",
+      "playlistId": "PLFkuO76ICjPkxCbn7PrDvMpio4oHlT2om",
+      "episodes": 102,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "سورة البقرة",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLEpT2ukDpG4zlvy8IhHS9g",
+      "episodes": 100,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "الدورة التعريفية بالعلوم الإسلامية (صوتي)",
+      "author": "م. أيمن عبد الرحيم",
+      "channelName": "م. أيمن عبد الرحيم",
+      "channelId": "apple:1712034375",
+      "playlistId": null,
+      "episodes": 100,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "شرح المقنع في فقه الإمام أحمد (نسخة البث)",
+      "author": "الشيخ د. عبدالكريم الخضير",
+      "channelName": "دروس معالي الشيخ الدكتور عبد الكريم الخضير",
+      "channelId": "UC-wxTuufjbzJ6O9iN57iy6Q",
+      "playlistId": "PLXQbyHRXkWsBmC4uIzYa_-PirBkEoWC_n",
+      "episodes": 98,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "شرح سنن الإمام الدارقطني",
+      "author": "أ.د. يسري جبر",
+      "channelName": "Dr. Yosry Gabr أ.د. يسري جبر",
+      "channelId": "UCHUZYEvS7utmviL1C3EYrwA",
+      "playlistId": "PLEkQk5xrP-tk_MCBZ706ORCw6gFtFyaGj",
+      "episodes": 96,
+      "kind": "podcast",
+      "category": "تزكية"
+    },
+    {
+      "title": "فاهم بودكاست",
+      "author": "فاهم بودكاست",
+      "channelName": "فاهم بودكاست",
+      "channelId": "UCuIayeub56xP83u7u-_d-SQ",
+      "playlistId": "PLSFJcWy6euuCVCCDoku7xlV3BbzujmZQx",
+      "episodes": 94,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "كتاب التيسير المعين بشرح معاني منازل السائرين",
+      "author": "أ.د. يسري جبر",
+      "channelName": "Dr. Yosry Gabr أ.د. يسري جبر",
+      "channelId": "UCHUZYEvS7utmviL1C3EYrwA",
+      "playlistId": "PLEkQk5xrP-tmiUfQ-2Tsn7QIak4EsvaZW",
+      "episodes": 92,
+      "kind": "podcast",
+      "category": "تزكية"
+    },
+    {
+      "title": "لقاءات لايف",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5PX-mOu2W32juBWa_0YKtOC",
+      "episodes": 84,
+      "kind": "podcast",
+      "category": "تزكية"
+    },
+    {
+      "title": "سلسلة أحكام التلاوة - الشيخ أحمد عامر - 002 سورة البقرة",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLJ334YRckrhX0iOVtxhwFL",
+      "episodes": 79,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "شرح كتاب الفقه الميسر 📚",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5P5Q6IHHW22JHrnLCwm60Bn",
+      "episodes": 77,
+      "kind": "podcast",
+      "category": "فقه"
+    },
+    {
+      "title": "بودكاست وعي",
+      "author": "أحمد عامر (وعي)",
+      "channelName": "وعي",
+      "channelId": "UC2qcjzOEX3lxE73cyroWdiw",
+      "playlistId": "PLCpK4282MCT-lBXi4Nodjzq1TDZsK9qwr",
+      "episodes": 76,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "شرح صحيح البخاري (حديث حديث)",
+      "author": "د. ماهر ياسين الفحل",
+      "channelName": "قناة د. ماهر ياسين الفحل",
+      "channelId": "UCpyO8S1YTmTEXh_uvkomiiw",
+      "playlistId": "PLKIZfpWoPodY",
+      "episodes": 71,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "بسط بودكاست",
+      "author": "بسط بودكاست",
+      "channelName": "بسط بودكاست",
+      "channelId": "apple:1756152334",
+      "playlistId": null,
+      "episodes": 68,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "سورة النساء",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJX0T9WrsUVsC9zuMcEGNBC",
+      "episodes": 59,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "قرآنيات إسلام أون لاين",
+      "author": "إسلام أون لاين",
+      "channelName": "IslamOnline - إسلام أون لاين",
+      "channelId": "apple:1676027535",
+      "playlistId": null,
+      "episodes": 58,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "سورة آل عمران",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLgFBOyeRzRzIizxsjYPFh7",
+      "episodes": 56,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "دروس منوعة",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5NWrVcb4Bm0-UGkbNdM8Kfb",
+      "episodes": 54,
+      "kind": "podcast",
+      "category": "تزكية"
+    },
+    {
+      "title": "سورة الأعراف",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJ31GAXdlHBnTtlyoPjS1kc",
+      "episodes": 53,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "شرح كتاب إرشاد البرية إلى بعض معاني الحكم العطائية",
+      "author": "أ.د. يسري جبر",
+      "channelName": "Dr. Yosry Gabr أ.د. يسري جبر",
+      "channelId": "UCHUZYEvS7utmviL1C3EYrwA",
+      "playlistId": "PLEkQk5xrP-tmf5ToOwmW-q0JwxkapbrMN",
+      "episodes": 53,
+      "kind": "podcast",
+      "category": "تزكية"
+    },
+    {
+      "title": "السيرة النبوية",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5MJuAkduJ6TaiGEVac6GePK",
+      "episodes": 51,
+      "kind": "podcast",
+      "category": "سيرة"
+    },
+    {
+      "title": "جزء عم",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLbtIKYLWcQp8QL58MQbolH",
+      "episodes": 50,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "التعليق على تفسير القرطبي (نسخة البث)",
+      "author": "الشيخ د. عبدالكريم الخضير",
+      "channelName": "دروس معالي الشيخ الدكتور عبد الكريم الخضير",
+      "channelId": "UC-wxTuufjbzJ6O9iN57iy6Q",
+      "playlistId": "PLXQbyHRXkWsDhzMEUYSSqGJtAaedZ_Epj",
+      "episodes": 49,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الأنعام",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HKPaKEwKTv9_X6yB9HI_rN3",
+      "episodes": 48,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة المائدة",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HKrBSWcj1C_A9BnYXSKBKE6",
+      "episodes": 45,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "شرح كتاب معالم السنة النبوية",
+      "author": "الشيخ محمد الحسن الددو",
+      "channelName": "القناة الرسمية للشيخ محمد الحسن الددو",
+      "channelId": "UCifZUETjBgcsFaS-ewfb3YQ",
+      "playlistId": "PLcJLYVXnDZbMv8s_n2pUjHmcjtE46JkWK",
+      "episodes": 43,
+      "kind": "videos",
+      "category": "سيرة"
+    },
+    {
+      "title": "دورة أحكام التجويد المتكاملة || المجانية",
+      "author": "فارس عنتر",
+      "channelName": "فارس عنتر",
+      "channelId": "UCgr7jBDh_e08bw7ifVAHb6g",
+      "playlistId": "PLcgZz-bFmPJHxbxL-e1zOmy8aTqePnHI_",
+      "episodes": 43,
+      "kind": "videos",
+      "category": "تجويد"
+    },
+    {
+      "title": "سورة التوبة",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJ760487tCURiDHnCYcwoVZ",
+      "episodes": 42,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "شرح الأربعين النووية - مشروع كبار العلماء",
+      "author": "العلامة صالح بن فوزان الفوزان",
+      "channelName": "العلامة الدكتور صالح الفوزان",
+      "channelId": "UCi7vzSJrU3beV_6Sdgpowng",
+      "playlistId": "PL3523jgHxjkZR-mySPSqdN8OiYlVGEmrd",
+      "episodes": 42,
+      "kind": "videos",
+      "category": "فقه"
+    },
+    {
+      "title": "مجالس الموطأ - كتاب الجامع",
+      "author": "الشيخ سعيد الكملي",
+      "channelName": "قناة الشَّيخ سَعيد الكَمَلي",
+      "channelId": "UCASAOTD6fMPEg8jmO4nPblQ",
+      "playlistId": "PLFkuO76ICjPmWI-3Se9r7zv-jlPqzkX6Q",
+      "episodes": 36,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "سيرة رسول الله ﷺ | أحمد السيد",
+      "author": "أحمد بن يوسف السيد",
+      "channelName": "أحمد السيد",
+      "channelId": "UC7AbKZa30XPMInZIsViiBOQ",
+      "playlistId": "PLbTaPRF6tsYY",
+      "episodes": 36,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "بودكاست مسامرة",
+      "author": "بودكاست مسامرة",
+      "channelName": "بودكاست مسامرة",
+      "channelId": "apple:1680701653",
+      "playlistId": null,
+      "episodes": 36,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "قواعد السير إلى الله تعالى",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "playlistId": "PLIi5nfiD0RbNAuv553A5G8pQ9SZ-rC4Zd",
+      "episodes": 35,
+      "kind": "podcast",
+      "category": "تزكية"
+    },
+    {
+      "title": "دورة التجويد المتكاملة",
+      "author": "فارس عنتر",
+      "channelName": "فارس عنتر",
+      "channelId": "UCgr7jBDh_e08bw7ifVAHb6g",
+      "playlistId": "PLcgZz-bFmPJHgVT6U5UQ5vv99_HbQWktq",
+      "episodes": 32,
+      "kind": "videos",
+      "category": "تجويد"
+    },
+    {
+      "title": "برنامج \" 3 دقائق مع علاء حامد \" (الموسم الثاني )",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5M3bx2Qft7_jcSGU8C-W5IA",
+      "episodes": 31,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "شرح كتاب بلوغ المرام حديث حديث",
+      "author": "د. ماهر ياسين الفحل",
+      "channelName": "قناة د. ماهر ياسين الفحل",
+      "channelId": "UCpyO8S1YTmTEXh_uvkomiiw",
+      "playlistId": "PLJ506NtY8ynM",
+      "episodes": 31,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "برنامج المصير _ م علاء حامد",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5OGqD3PQDgVbF_DVMI4hrJT",
+      "episodes": 30,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "قصص القرآن - علاء حامد",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5O3r_DZ9LtWUWk2SQKQ0rYi",
+      "episodes": 30,
+      "kind": "podcast",
+      "category": "سيرة"
+    },
+    {
+      "title": "برنامج قلبك أبيض 💖",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5Mjor7Zt9LPTyeYL0fN1asD",
+      "episodes": 30,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "برنامج بداية الهداية 💖",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5OC9brqjOMAyUw_7oKNl1Bk",
+      "episodes": 30,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "سلسلة الطريق إلى القرآن",
+      "author": "د. حازم شومان",
+      "channelName": "د . حازم شومان - Dr . Hazem Shouman",
+      "channelId": "UCPuLTQ4ftEgpxfdSlN3Guhg",
+      "playlistId": "PLVPp4tYPys9PGUOX-jpD3KunoUWkYChR4",
+      "episodes": 30,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة النحل",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJeei98xkG-IUQY5mvGzjPU",
+      "episodes": 29,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة هود",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HIsuV5hRZNvE11rx-2kA2nb",
+      "episodes": 29,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "برنامج ثابت البطل 💪",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5NE5cgo8nYrvdgQWNGoVsXM",
+      "episodes": 29,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "3 دقائق",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5MjeqIK584tlnsKpl-Rgjxf",
+      "episodes": 29,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "باسمك نحيا",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5OdEWLlSZpbTlKPO9t76WkC",
+      "episodes": 29,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "برنامج القرآن غيرني",
+      "author": "د. حازم شومان",
+      "channelName": "د . حازم شومان - Dr . Hazem Shouman",
+      "channelId": "UCPuLTQ4ftEgpxfdSlN3Guhg",
+      "playlistId": "PLVPp4tYPys9Pjtdub5xKrQIfAqMpbEN8m",
+      "episodes": 29,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "شرح جوامع الأدعية النبوية",
+      "author": "الشيخ عبد الرزاق بن عبد المحسن البدر",
+      "channelName": "الشيخ عبد الرزاق البدر",
+      "channelId": "UCWSfNmixfPlKg9OCoqghwwg",
+      "playlistId": "PLXuY2YL-v4n9iFNyD9Ix9NAMIRNEhi0ZJ",
+      "episodes": 28,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "سورة يوسف",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLYUIr_MUhvQFylNgygTOMz",
+      "episodes": 27,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة يونس",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HKnAzTGPxp8nhAsRsmJz6tI",
+      "episodes": 27,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "شرح كتاب أصول الإيمان ( عقيدة )",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5OOCuGDrC-t3cBIrSmYRAsg",
+      "episodes": 27,
+      "kind": "podcast",
+      "category": "عقيدة"
+    },
+    {
+      "title": "شرح منظومة الآداب للحجاوي",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير | القناة العلمية",
+      "channelId": "UCoFflcHXUS78RlNMQJDbNGw",
+      "playlistId": "PLjCaO4tQeFkEb0OrdCy9YL7cj3rxbSlro",
+      "episodes": 27,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "السيرة النبوية - أحمد عامر",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer",
+      "channelId": "UCah56qawts736uNxZA3inLQ",
+      "playlistId": "PLSSxr3Rf2_X2oKwiy4UhzIdj4ACzB6dee",
+      "episodes": 26,
+      "kind": "videos",
+      "category": "سيرة"
+    },
+    {
+      "title": "برنامج السر _ قناة مودة _ علاء حامد",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5P0Nj-so9k3x0drqe-dHsWX",
+      "episodes": 26,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "تفسير جزء عم _ دورة علمية تربوية",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5Pub5Ro5IrvsQWlNJ9U4xv3",
+      "episodes": 26,
+      "kind": "podcast",
+      "category": "تفسير"
+    },
+    {
+      "title": "السيرة النبوية وقضايا الأمة -- الموسم الثاني",
+      "author": "الشيخ محمد الحسن الددو",
+      "channelName": "القناة الرسمية للشيخ محمد الحسن الددو",
+      "channelId": "UCifZUETjBgcsFaS-ewfb3YQ",
+      "playlistId": "PLcJLYVXnDZbMuSsV1qQBUj_JAZVRBpQaS",
+      "episodes": 26,
+      "kind": "podcast",
+      "category": "سيرة"
+    },
+    {
+      "title": "تدبر كتاب رياض الصالحين - أحمد عامر",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer",
+      "channelId": "UCah56qawts736uNxZA3inLQ",
+      "playlistId": "PLSSxr3Rf2_X241_jKEKTEsKoiYQOn6Zyh",
+      "episodes": 25,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "برنامج جوامع الدعاء | شرح الأدعية النبوية",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5NlD9ooLyfLbn2V2sOhoeQi",
+      "episodes": 25,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "برنامج تعلمت من يوسف عليه السلام",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5NlGpVGj1d7laOoGgeWOsEP",
+      "episodes": 25,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "فَكَّر تاني",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "playlistId": "PLIi5nfiD0RbOagJV2TID1Ju60WEjvDW0v",
+      "episodes": 25,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "معلومة × دقيقة",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "playlistId": "PLIi5nfiD0RbMFjEDmCjsmsZdHXd4oYI66",
+      "episodes": 25,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "شرح المقدمة الجزرية",
+      "author": "د. يحيى الغوثاني",
+      "channelName": "قناة الدكتور يحيى الغوثاني",
+      "channelId": "UChJFcmZKa0nnJ2LmmIKY2ZQ",
+      "playlistId": "PLJN0i5WJcTaxqJY-uTcGDJIEkI_NVJ_Ev",
+      "episodes": 25,
+      "kind": "videos",
+      "category": "تجويد"
+    },
+    {
+      "title": "بودكاست استراحة - أحمد عامر",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer",
+      "channelId": "UCah56qawts736uNxZA3inLQ",
+      "playlistId": "PLSSxr3Rf2_X2J1ZXO-NDUz_3cdY_L7Bg4",
+      "episodes": 24,
+      "kind": "videos",
+      "category": "بودكاست"
+    },
+    {
+      "title": "سورة الإسراء",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HK9NGos4z3swGgAQcLMvo6A",
+      "episodes": 23,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الكهف",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJRfJ5fSezAUse3uDAlubeL",
+      "episodes": 23,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "روائع سورة النور 💖",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5NaCdyVK9qFFC4fxKAiWreh",
+      "episodes": 23,
+      "kind": "podcast",
+      "category": "تفسير"
+    },
+    {
+      "title": "برنامج السيرة النبوية مع د علي الصلابي رمضان 1437",
+      "author": "د. علي محمد الصلابي",
+      "channelName": "علي محمد الصلابي",
+      "channelId": "UCs7Q5Mj-3AfvdRHUF_OUdpQ",
+      "playlistId": "PLrvaM0XBmmHsaQB5AmHibgHTZXrgbXa5M",
+      "episodes": 23,
+      "kind": "videos",
+      "category": "سيرة"
+    },
+    {
+      "title": "مجالس القرآن - تدبر الجزء ٢٧ و٢٨ و٢٩ - أحمد عامر",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer",
+      "channelId": "UCah56qawts736uNxZA3inLQ",
+      "playlistId": "PLSSxr3Rf2_X0LhahU5RFyX87dKBAjIkZj",
+      "episodes": 22,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة القصص",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJGl-5tk5oqRVJw-sxCOjtg",
+      "episodes": 22,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "العيادة النفسية",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5OSPF3MgAtBE1Yx7ag4pRMW",
+      "episodes": 22,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "البداية في أحكام التلاوة | دورة التجويد المستوى الأول",
+      "author": "مؤسسة زاد الرحيل الشرعية",
+      "channelName": "مؤسسة زاد الرحيل الشرعية",
+      "channelId": "UCV_KsEnvibqSG0krPm0aMtA",
+      "playlistId": "PL0znTfrLcc6mdV_mmj6NKxMZk3fg7egOh",
+      "episodes": 22,
+      "kind": "videos",
+      "category": "تجويد"
+    },
+    {
+      "title": "أصحاب رسول الله ﷺ - أحمد عامر",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer",
+      "channelId": "UCah56qawts736uNxZA3inLQ",
+      "playlistId": "PLSSxr3Rf2_X1KkCTVpfCVEVcoY16ACSuf",
+      "episodes": 21,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الأنفال",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HIimcbzNtYdYE2DWAV8uGrO",
+      "episodes": 21,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "أساسيات الطريق إلي الله",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5NYUb87ULvvfMxV3yqWliBd",
+      "episodes": 21,
+      "kind": "podcast",
+      "category": "تزكية"
+    },
+    {
+      "title": "خطب الجمعة",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "playlistId": "PLIi5nfiD0RbPhy_8ULasgmq9G2_1v9rJD",
+      "episodes": 21,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "شرح الأربعين النووية",
+      "author": "الشيخ د. وليد بن إدريس المنيسي",
+      "channelName": "القناة الرسمية للشيخ د. وليد بن إدريس المنيسي",
+      "channelId": "UCx3cPEqZe5CX7E1XAbmNFHQ",
+      "playlistId": "PLuP_HxJ0PPRqSLP7Fbvj4-XIF3WLfH3x-",
+      "episodes": 21,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "سورة الأحزاب",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HKGyIzcOxdGTk-fjqsh6cF_",
+      "episodes": 20,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الأنبياء",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLP2-Px1rMKi37Sxtqz69tw",
+      "episodes": 20,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة غافر",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJwvIeAM4kbPhrLSH2YDNPV",
+      "episodes": 20,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة طه",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HK7jWEitc597TZtEcvzrFmz",
+      "episodes": 20,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الشعراء",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJEYVz671MzD8wxAJ__PKvM",
+      "episodes": 20,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الحج",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJD3duAzeQiu7Sk--1gBfp9",
+      "episodes": 20,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "برنامج أيام الجامعة 🌹💞",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5N_X_MeU37NuAKAEe31gvG8",
+      "episodes": 20,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "السلسلة الميسرة لتعليم التجويد",
+      "author": "إسلام أون لاين",
+      "channelName": "IslamOnline - إسلام أون لاين",
+      "channelId": "apple:1676027535",
+      "playlistId": null,
+      "episodes": 20,
+      "kind": "podcast",
+      "category": "بودكاست"
+    },
+    {
+      "title": "سورة النور",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HIi6aOTjt8SKhV_hy9TJFWl",
+      "episodes": 19,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سلسلة القصص",
+      "author": "أحمد عامر (وعي)",
+      "channelName": "وعي",
+      "channelId": "UC2qcjzOEX3lxE73cyroWdiw",
+      "playlistId": "PLCpK4282MCT80bGKKd_Ia8-y9HzKQcyOP",
+      "episodes": 19,
+      "kind": "podcast",
+      "category": "سيرة"
+    },
+    {
+      "title": "مدرسة الذاريات - تفسير جزء الذاريات",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5MEbfXm6iaVUGi2KtzJDcjp",
+      "episodes": 19,
+      "kind": "podcast",
+      "category": "تفسير"
+    },
+    {
+      "title": "ربع المهلكات | مختصر منهاج القاصدين",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير | القناة العلمية",
+      "channelId": "UCoFflcHXUS78RlNMQJDbNGw",
+      "playlistId": "PLjCaO4tQeFkEe768ylZGHqO00XvIWdlr9",
+      "episodes": 19,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "سورة الزمر",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HKZSYntFLwDXxhXxZM_n_nH",
+      "episodes": 18,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "برنامج شخابيط 😉",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5PM07Pntb-13QiQjogJhSd9",
+      "episodes": 18,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "مختارات من شرح بلوغ المرام",
+      "author": "الشيخ مشهور حسن آل سلمان",
+      "channelName": "القناة الرسمية لفضيلة الشيخ مشهور حسن آل سلمان",
+      "channelId": "UCZLI4rPJG20tSbAi3UVyJHQ",
+      "playlistId": "PLlSEDIHaODT8971vzaqEhQJFK5EWMjzNI",
+      "episodes": 18,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "سورة النمل",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HIhy8KutA2x4QxaSEuelCnA",
+      "episodes": 17,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "مدرسة قد سمع",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5PJTYU43lt1hklQxV4uOhFr",
+      "episodes": 17,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "شرح كتاب الداء و الدواء 💕",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5PBeIjJipobiLY1y4VKyg9c",
+      "episodes": 17,
+      "kind": "podcast",
+      "category": "تزكية"
+    },
+    {
+      "title": "سورة العنكبوت",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLcPSJBt7V2qiFpAsuY7aR0",
+      "episodes": 16,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة المؤمنون",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HInz7LCjb0SiGHe_mIHu5YW",
+      "episodes": 16,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "شرح الأربعين النووية",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5PUJK-u7dpPimaYECXnPp3i",
+      "episodes": 16,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "سير الصحابة",
+      "author": "أحمد بن يوسف السيد",
+      "channelName": "أحمد السيد",
+      "channelId": "UC7AbKZa30XPMInZIsViiBOQ",
+      "playlistId": "PLZmiPrHYOIsT7oyU-UPfnsEhDabaESJWO",
+      "episodes": 16,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "سورة الفرقان",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HIwBWe4-Dmb4vnnMvbC30H8",
+      "episodes": 15,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة مريم",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HKlnfE2VgadBvZU03-7Oq1u",
+      "episodes": 15,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "تلاوات قرآنية للمهندس علاء حامد",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5NZbbmtoEx7LDmi5Pstanpw",
+      "episodes": 15,
+      "kind": "videos",
+      "category": "تلاوات"
+    },
+    {
+      "title": "قصص الصحابة",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5ON4r03awUn6gPbgpCgb9xl",
+      "episodes": 15,
+      "kind": "podcast",
+      "category": "سيرة"
+    },
+    {
+      "title": "أنوار الصحيحين | كتاب فضائل القرآن | شرح الجمع بين الصحيحين",
+      "author": "أحمد بن يوسف السيد",
+      "channelName": "أحمد السيد",
+      "channelId": "UC7AbKZa30XPMInZIsViiBOQ",
+      "playlistId": "PLZmiPrHYOIsSqiCIfHi5cEsdZgQrtI5c8",
+      "episodes": 15,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "المنظومة السخاوية في علم القراءات",
+      "author": "الشيخ د. وليد بن إدريس المنيسي",
+      "channelName": "القناة الرسمية للشيخ د. وليد بن إدريس المنيسي",
+      "channelId": "UCx3cPEqZe5CX7E1XAbmNFHQ",
+      "playlistId": "PLuP_HxJ0PPRpExxfRyAB3tiflNneKyi5j",
+      "episodes": 15,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "رحلة إلى الدار الآخرة - أحمد عامر",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer",
+      "channelId": "UCah56qawts736uNxZA3inLQ",
+      "playlistId": "PLSSxr3Rf2_X1QNGSYhHRVM4xW9_CWQe4B",
+      "episodes": 14,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الصافات",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HI5nqpJXCOkhykWw5AzZTnj",
+      "episodes": 14,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة إبراهيم",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLgJsWYDgXkEGIHGW_LiVM-",
+      "episodes": 14,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "أشهر الكبائر",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5Ph7IdYEUCsVTfBk4PGEQAF",
+      "episodes": 14,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "القصص النبوي  ( دورة علمني رسول الله )",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5MtZyd56B0IRjyEPCCHs1zd",
+      "episodes": 14,
+      "kind": "podcast",
+      "category": "سيرة"
+    },
+    {
+      "title": "معوقات الطريق إلي الله",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5OKBoZw2ZToh7btEKcSk18_",
+      "episodes": 14,
+      "kind": "podcast",
+      "category": "تزكية"
+    },
+    {
+      "title": "تعلمت من يوسف عليه السلام",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5PStIM5Rv29cfbKJGmtt4S8",
+      "episodes": 14,
+      "kind": "podcast",
+      "category": "تزكية"
+    },
+    {
+      "title": "سلسلة أنوار الكهف 💖",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5OpfTVO-1cruvgtBlo9xOjE",
+      "episodes": 14,
+      "kind": "podcast",
+      "category": "تزكية"
+    },
+    {
+      "title": "أنوار الصحيحين | كتاب الإيمان | شرح الجمع بين الصحيحين",
+      "author": "أحمد بن يوسف السيد",
+      "channelName": "أحمد السيد",
+      "channelId": "UC7AbKZa30XPMInZIsViiBOQ",
+      "playlistId": "PLZmiPrHYOIsR8BQzb8IVbFthVbJzZxaQh",
+      "episodes": 14,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "فيديوهات قصيرة",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer",
+      "channelId": "UCah56qawts736uNxZA3inLQ",
+      "playlistId": "PLSSxr3Rf2_X1KbxymTHsLZHNTsuI7Q6eh",
+      "episodes": 13,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الزخرف",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HIdp9n1bIAF3ZYHoYj0ApoW",
+      "episodes": 13,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الشورى",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HIz7ZS1G_nBF7ieujDYE_MQ",
+      "episodes": 13,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة سبأ",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HKGHb5vMUroqKwIVlBmK1fB",
+      "episodes": 13,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الروم",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJpcBh9zRm_BXN7IpyjlDqm",
+      "episodes": 13,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "خطة رمضان 💪",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5NuRQJy-bk_ptE227GOQnNo",
+      "episodes": 13,
+      "kind": "podcast",
+      "category": "تزكية"
+    },
+    {
+      "title": "سلسلة بناء النفس المطمئنة 🍃🌺",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5OLlt-T8VOyRTnx6H36fIc4",
+      "episodes": 13,
+      "kind": "podcast",
+      "category": "تزكية"
+    },
+    {
+      "title": "سورة فصلت",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HIgmy9pwJf8U9QBdr8W8Y1d",
+      "episodes": 12,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الرعد",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HKzNNQxT8x9HI0XwbRmyttx",
+      "episodes": 12,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة فاطر",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HIECwaAk-b3YDatGgGVO36k",
+      "episodes": 12,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سلسلة الأخلاق",
+      "author": "أحمد عامر (وعي)",
+      "channelName": "وعي",
+      "channelId": "UC2qcjzOEX3lxE73cyroWdiw",
+      "playlistId": "PLCpK4282MCT8jibbOQsc3JBUtRWoI5mZe",
+      "episodes": 12,
+      "kind": "podcast",
+      "category": "تزكية"
+    },
+    {
+      "title": "دورة حراسة العفاف 🌹_ تدبر سورة النور",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5P91zWyT3eRoQvLes12C8pr",
+      "episodes": 12,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "كيف نتدبر القرآن ؟",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5Mrixy3n_drkrGvea2OtTyK",
+      "episodes": 12,
+      "kind": "podcast",
+      "category": "تفسير"
+    },
+    {
+      "title": "سلسلة أمهات المؤمنين",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5ND66UyzMRvBoHF7VuhzAPB",
+      "episodes": 12,
+      "kind": "videos",
+      "category": "سيرة"
+    },
+    {
+      "title": "برنامج ملاحظات دقيقة في علم التجويد",
+      "author": "د. يحيى الغوثاني",
+      "channelName": "قناة الدكتور يحيى الغوثاني",
+      "channelId": "UChJFcmZKa0nnJ2LmmIKY2ZQ",
+      "playlistId": "PLJN0i5WJcTazT4___u0eQQ7n52jiNpgYp",
+      "episodes": 12,
+      "kind": "videos",
+      "category": "تجويد"
+    },
+    {
+      "title": "سلسلة أسماء الله الحسنى - أحمد عامر",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer",
+      "channelId": "UCah56qawts736uNxZA3inLQ",
+      "playlistId": "PLSSxr3Rf2_X2jiByfrO13xCFXeb1tIbhD",
+      "episodes": 11,
+      "kind": "videos",
+      "category": "عقيدة"
+    },
+    {
+      "title": "سورة يس",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJ31L1A8OgweN7Uj_aEApBU",
+      "episodes": 11,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الحجر",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HK0_pe4pTpljHZuooToVTjt",
+      "episodes": 11,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سلسلة فن الحياة 🌺",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5Ovij-8NwvuNUYG_YXKg_pY",
+      "episodes": 11,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "سلسلة تدبر سورة الحجرات 🌹",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5PsxwMYvtWQh1Eg3r1cg5R_",
+      "episodes": 11,
+      "kind": "podcast",
+      "category": "تفسير"
+    },
+    {
+      "title": "فلسطين في القلب",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5PyAU8KBQoRfV2ufY0kSeUH",
+      "episodes": 11,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "قضايا المسلمين ☝",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5Ni56bNyF-XQ9MXW9500D8w",
+      "episodes": 11,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "مجالس القرآن - قصص القرآن - أحمد عامر",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer",
+      "channelId": "UCah56qawts736uNxZA3inLQ",
+      "playlistId": "PLSSxr3Rf2_X09k084XozCL-GIIil-lC4V",
+      "episodes": 10,
+      "kind": "videos",
+      "category": "سيرة"
+    },
+    {
+      "title": "سورة ص",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLT2cT9I2dy2g5iRign3cGR",
+      "episodes": 10,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "دورة ضبط مصنع",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PLaouzxk7H-rY",
+      "episodes": 10,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "قصص الأنبياء",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5M6huXoMMJ2PfnfL8K4pImw",
+      "episodes": 10,
+      "kind": "podcast",
+      "category": "سيرة"
+    },
+    {
+      "title": "برنامج نص ساعة لقلبك",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5NanBKQ_Q513J68a8muAhcS",
+      "episodes": 10,
+      "kind": "podcast",
+      "category": "تزكية"
+    },
+    {
+      "title": "تدبر سورة طه",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5PhKG27sBV67twDxWfdD-rW",
+      "episodes": 10,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "المصحف المعلم - التجويد للمبتدئين",
+      "author": "فارس عنتر",
+      "channelName": "فارس عنتر",
+      "channelId": "UCgr7jBDh_e08bw7ifVAHb6g",
+      "playlistId": "PLe7bru4Uivk8",
+      "episodes": 10,
+      "kind": "videos",
+      "category": "تجويد"
+    },
+    {
+      "title": "سورة الحديد",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HIxdAVoKWeaQlxzaN4NkE5R",
+      "episodes": 9,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الفتح",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HKRml3ykFv6oPqNf4Ilw2Z_",
+      "episodes": 9,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الأحقاف",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJOIcgMpC48UiNxBm_oPTOK",
+      "episodes": 9,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "تدبر سورة مريم _ دورة صناعة الأبطال _ علاء حامد",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5MzIDQKeupJwFmNfQa2Yte1",
+      "episodes": 9,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "مدرسة القصص",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PLRG850GgVGNY",
+      "episodes": 9,
+      "kind": "videos",
+      "category": "سيرة"
+    },
+    {
+      "title": "مدرسة الأحزاب",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5NV3CWALZEh2dCcj1F4VHi2",
+      "episodes": 9,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "باقة الحج والعمرة",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "playlistId": "PLIi5nfiD0RbOKIXASbfLLwp7TmSsmCMlE",
+      "episodes": 9,
+      "kind": "videos",
+      "category": "فقه"
+    },
+    {
+      "title": "في أروقة السيرة",
+      "author": "محمد إلهامي",
+      "channelName": "محمد إلهامي",
+      "channelId": "UCP-PfkMcOKriSxFMH7pTxfA",
+      "playlistId": "PLnpknmCXt_N76z-84M0J4XWBZtlGec3ag",
+      "episodes": 9,
+      "kind": "videos",
+      "category": "سيرة"
+    },
+    {
+      "title": "سورة محمد",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJ88Jm9kzOfG2Av6CoFQgLw",
+      "episodes": 8,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة لقمان",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HKt_iRD446Gbi7tIUXDx-M5",
+      "episodes": 8,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سلسلة الصحابة",
+      "author": "أحمد عامر (وعي)",
+      "channelName": "وعي",
+      "channelId": "UC2qcjzOEX3lxE73cyroWdiw",
+      "playlistId": "PLCpK4282MCT8Yw6cEFzXciS2zm_aVUa8S",
+      "episodes": 8,
+      "kind": "videos",
+      "category": "سيرة"
+    },
+    {
+      "title": "(شرح كتاب المراحل الثمان لطالب فهم القرآن ) _ أسرار فهم القرآن",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5MkevimMdJRVLi4TiVFd-wE",
+      "episodes": 8,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "كيف نحيا بالقرآن ؟",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5O_oywsqadPBJwhdlVFv50L",
+      "episodes": 8,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "فن التعامل مع النفس 💞",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5OIgXke0B-d99auBBkFavry",
+      "episodes": 8,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "برنامج مدرس دين",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5O8VKdpyimK0a6_b4mRbakA",
+      "episodes": 8,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "دورة سوبر مسلم ( شرح كتاب خريطة التزكية 🌷 )",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5OT17r7XZcqgPcccmwG0_4Z",
+      "episodes": 8,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "بودكاست السيرة النبوية الشاملة",
+      "author": "د. علي محمد الصلابي",
+      "channelName": "علي محمد الصلابي",
+      "channelId": "UCs7Q5Mj-3AfvdRHUF_OUdpQ",
+      "playlistId": "PLrvaM0XBmmHtnFuRZqvYUF6f4gPoArNJe",
+      "episodes": 8,
+      "kind": "podcast",
+      "category": "سيرة"
+    },
+    {
+      "title": "سورة الجاثية",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLWE2QTQM1fCzAAjXTHiOZL",
+      "episodes": 7,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الحشر",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HL-fQ2qTF8K6mxPRX_qzy4R",
+      "episodes": 7,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة المجادلة",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HK6gKdVV995qfpULt5j_RMk",
+      "episodes": 7,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "مواسم العبادات",
+      "author": "أحمد عامر (وعي)",
+      "channelName": "وعي",
+      "channelId": "UC2qcjzOEX3lxE73cyroWdiw",
+      "playlistId": "PLEBlCt2prQQQ",
+      "episodes": 7,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "سلسلة الناجون من عصر التفاهة",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5PXiDrn2_E2J_ZmJIxZh4Xr",
+      "episodes": 7,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "تأملات في سورة الحجرات",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "playlistId": "PLIi5nfiD0RbOzy1OGXFlFjjrSr7k_0ToG",
+      "episodes": 7,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "شرح اختصار علوم الحديث للحافظ ابن كثير",
+      "author": "د. ماهر ياسين الفحل",
+      "channelName": "قناة د. ماهر ياسين الفحل",
+      "channelId": "UCpyO8S1YTmTEXh_uvkomiiw",
+      "playlistId": "PL-TIj0g_zChycCmkLfnEJWs8RFsfTozu0",
+      "episodes": 7,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "شرح متن الجزرية",
+      "author": "الشيخ محمد الحسن الددو",
+      "channelName": "القناة الرسمية للشيخ محمد الحسن الددو",
+      "channelId": "UCifZUETjBgcsFaS-ewfb3YQ",
+      "playlistId": "PLcJLYVXnDZbMqBCNOKbbe_fV1jOlMHC7I",
+      "episodes": 7,
+      "kind": "videos",
+      "category": "سيرة"
+    },
+    {
+      "title": "قصص السنة - أحمد عامر",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer",
+      "channelId": "UCah56qawts736uNxZA3inLQ",
+      "playlistId": "PLSSxr3Rf2_X3N6l7ZB48N1_hKh9XEtpOt",
+      "episodes": 6,
+      "kind": "videos",
+      "category": "سيرة"
+    },
+    {
+      "title": "مجالس القرآن - تدبر سورة إبراهيم - أحمد عامر",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer",
+      "channelId": "UCah56qawts736uNxZA3inLQ",
+      "playlistId": "PLSSxr3Rf2_X2gA3fxqlTB3F7RQoj5vOcX",
+      "episodes": 6,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "مجالس القرآن - كلام ربي",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer",
+      "channelId": "UCah56qawts736uNxZA3inLQ",
+      "playlistId": "PLSSxr3Rf2_X12mvTpHUlgrqjK38r6h5n-",
+      "episodes": 6,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الواقعة",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJq9YfxtNU9OEmHhCs2_AUA",
+      "episodes": 6,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الدخان",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HKfdZ1ItaLhmJ1pQtFtqx4f",
+      "episodes": 6,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة السجدة",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HITzSqUH7YOofAD6Sy1ZncV",
+      "episodes": 6,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الرحمن",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJPeYwDm2qggKsYERbnb81g",
+      "episodes": 6,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة القمر",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLEFIiuukn2m-_OsxwJE9Zl",
+      "episodes": 6,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة ق",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJI9l-n7-3bSx2IKsjWLvYA",
+      "episodes": 6,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سلسلة داء القلوب و دواؤها💕",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5Nva9fQgfnCB8xVQysY_HaR",
+      "episodes": 6,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "تعلم التجويد",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5PrPubon8D1z9Cl3Hl8jJsX",
+      "episodes": 6,
+      "kind": "videos",
+      "category": "تجويد"
+    },
+    {
+      "title": "اهدنا | تدبر سورة الفاتحة",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "playlistId": "PLfXwNzxm6Q0U",
+      "episodes": 6,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "شرح منازل السائرين",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "playlistId": "PLIi5nfiD0RbPpNON_IjQfyHzlB8UBbZUi",
+      "episodes": 6,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "هداية الراغب شرح عمدة الطالب | كتاب الصيام (للمبتدئين)",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "playlistId": "PLIi5nfiD0RbM-EWzQQy02fvu5n9WQ7LGf",
+      "episodes": 6,
+      "kind": "videos",
+      "category": "فقه"
+    },
+    {
+      "title": "قدوتكِ",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "playlistId": "PLZ2CTN6B0iQU",
+      "episodes": 6,
+      "kind": "videos",
+      "category": "سيرة"
+    },
+    {
+      "title": "دورة أمة",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير | القناة العلمية",
+      "channelId": "UCoFflcHXUS78RlNMQJDbNGw",
+      "playlistId": "PLjCaO4tQeFkEeu4BzKoZKutswYf2gADMY",
+      "episodes": 6,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "سلسلة لازم تتحرر",
+      "author": "فاهم بودكاست",
+      "channelName": "فاهم بودكاست",
+      "channelId": "UCuIayeub56xP83u7u-_d-SQ",
+      "playlistId": "PLSFJcWy6euuAZPTasEUJRSrKEp85h6HPY",
+      "episodes": 6,
+      "kind": "videos",
+      "category": "بودكاست"
+    },
+    {
+      "title": "مجالس القرآن - سورة فاطر - أحمد عامر",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer",
+      "channelId": "UCah56qawts736uNxZA3inLQ",
+      "playlistId": "PLSSxr3Rf2_X3pttwSo_2ES1YgEzqdSzgn",
+      "episodes": 5,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة النجم",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLi8rr0y5G_3s0E11Nh-MCg",
+      "episodes": 5,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الحجرات",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLTEar1xQyfRwqRrRuHwsco",
+      "episodes": 5,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الممتحنة",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLWeaYBwGsPd1HjMHqVVqBH",
+      "episodes": 5,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الطور",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJ2-XCG8x4vW10LnJD7bM0N",
+      "episodes": 5,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الملك",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLZ8y5eEVdV76VdQenGzuC1",
+      "episodes": 5,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الذاريات",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLA8aO0Rp-Sp3x6gb_sry6u",
+      "episodes": 5,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "المقدمة والفاتحة",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJeCH1rXxkQ0aJmt-Yu4jct",
+      "episodes": 5,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "شرح كتاب الصيام | متن عمدة الطالب",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "playlistId": "PLIi5nfiD0RbNi04xog8AlVVPguAbQTz2Z",
+      "episodes": 5,
+      "kind": "videos",
+      "category": "فقه"
+    },
+    {
+      "title": "سورة الحاقة",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HKtt7M3iNLRpr1l2Dbc5NNv",
+      "episodes": 4,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الطلاق",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJdDLCUpTXev2vjo3AjDgr_",
+      "episodes": 4,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الإنسان",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HKZMowb3rs7EmJTmLfiSPxn",
+      "episodes": 4,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الجن",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HK3n76jjjLHD2kzbDD07v53",
+      "episodes": 4,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة القلم",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLmpuN8mnuhrUmTViwAYqnV",
+      "episodes": 4,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة التغابن",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HK4YCoyP7jKzkeIP9pzXGnL",
+      "episodes": 4,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة المدثر",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HKUOZbuiJHVL2F-YIqVVghn",
+      "episodes": 4,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة المعارج",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLJsO18sHLffmqqbNBCZnRI",
+      "episodes": 4,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة التحريم",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HKfGW0l821rSw_6LdBW-T9h",
+      "episodes": 4,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "التدين والالتزام",
+      "author": "أحمد عامر (وعي)",
+      "channelName": "وعي",
+      "channelId": "UC2qcjzOEX3lxE73cyroWdiw",
+      "playlistId": "PLCpK4282MCT94ZoU8XWWF1Sj3b-3tV2oB",
+      "episodes": 4,
+      "kind": "podcast",
+      "category": "تزكية"
+    },
+    {
+      "title": "تصحيح تلاوة سورة الأحزاب _ تطبيق على التجويد",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5NzrXxTKJLOoZ0schZ1_lOu",
+      "episodes": 4,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "دورة تيسير فقه المواريث",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5NDnT2pN5_-buL6JS7tyK8-",
+      "episodes": 4,
+      "kind": "videos",
+      "category": "فقه"
+    },
+    {
+      "title": "قبسات نور (دروس تدبر سورة النور",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "playlistId": "PLIi5nfiD0RbNPdUc4AduxqV8k4IW5tO9T",
+      "episodes": 4,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "تدبر سورة الكهف",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "playlistId": "PLIi5nfiD0RbNRMSfSTkQmMw6SrL3IEL58",
+      "episodes": 4,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "شرح حديث أم زرع",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "playlistId": "PLIi5nfiD0RbM7q2uByq3qdjI7kY6Mxqbu",
+      "episodes": 4,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "سلسلة تذوق العبادات",
+      "author": "فاهم بودكاست",
+      "channelName": "فاهم بودكاست",
+      "channelId": "UCuIayeub56xP83u7u-_d-SQ",
+      "playlistId": "PLSFJcWy6euuDj6XSqBM-MmKhCyrXK_ywv",
+      "episodes": 4,
+      "kind": "videos",
+      "category": "بودكاست"
+    },
+    {
+      "title": "سلسلة نقض الإلحاد",
+      "author": "فاهم بودكاست",
+      "channelName": "فاهم بودكاست",
+      "channelId": "UCuIayeub56xP83u7u-_d-SQ",
+      "playlistId": "PLSFJcWy6euuA_Ux76wLLUwR7HPpKL9rd-",
+      "episodes": 4,
+      "kind": "videos",
+      "category": "عقيدة"
+    },
+    {
+      "title": "سلسلة حدثني عن ربي",
+      "author": "فاهم بودكاست",
+      "channelName": "فاهم بودكاست",
+      "channelId": "UCuIayeub56xP83u7u-_d-SQ",
+      "playlistId": "PLP5vwT5on1hE",
+      "episodes": 4,
+      "kind": "videos",
+      "category": "بودكاست"
+    },
+    {
+      "title": "سورة المرسلات",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLgiMisBURL-pcrp8kuMJ-1",
+      "episodes": 3,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة المزمل",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HKPDqKy4hhP_zkSdJijgOQ9",
+      "episodes": 3,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الصف",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJo-UVqWhZUwhhAbS7-_MxG",
+      "episodes": 3,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة نوح",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HI8dskiNMuGduUTPPQzBh-X",
+      "episodes": 3,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة المنافقون",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HI9KjZCtP-nPft3rqNz7Sj6",
+      "episodes": 3,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سورة الجمعة",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HLuQczPd0xaPeTAkfc9VzDY",
+      "episodes": 3,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "قصص القرآن",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5Olis_Ip4qcSaaBomBvdk13",
+      "episodes": 3,
+      "kind": "videos",
+      "category": "سيرة"
+    },
+    {
+      "title": "رمضان 2021",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "playlistId": "PLIi5nfiD0RbPlN5QuEoeeKvWZ8IX-0Pim",
+      "episodes": 3,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "سلسلة خبائث القلب",
+      "author": "فاهم بودكاست",
+      "channelName": "فاهم بودكاست",
+      "channelId": "UCuIayeub56xP83u7u-_d-SQ",
+      "playlistId": "PLSFJcWy6euuBek1JZwJdqT_3rsUhXtmBv",
+      "episodes": 3,
+      "kind": "videos",
+      "category": "بودكاست"
+    },
+    {
+      "title": "سورة القيامة",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLO_k2awS88HJZyvm8nV7pPrTBqPnVjesh",
+      "episodes": 2,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "تأملات إيمانية في الأدعية النبوية",
+      "author": "علاء حامد",
+      "channelName": "Alaa Hamed - علاء حامد",
+      "channelId": "UCwLgnvgp32d8bHtQljXqWeQ",
+      "playlistId": "PL1i_D1Vw3d5OkSHoPlXuhv0fKqRmso2wV",
+      "episodes": 2,
+      "kind": "videos",
+      "category": "تزكية"
+    },
+    {
+      "title": "تأملات في سورة النمل",
+      "author": "أمجد سمير",
+      "channelName": "أمجد سمير",
+      "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
+      "playlistId": "PLIi5nfiD0RbO3Om_tOxK_JwMaViuNbHBu",
+      "episodes": 2,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سلسلة رحلة الخلود",
+      "author": "فاهم بودكاست",
+      "channelName": "فاهم بودكاست",
+      "channelId": "UCuIayeub56xP83u7u-_d-SQ",
+      "playlistId": "PLA4-YB8WmU_0",
+      "episodes": 2,
+      "kind": "videos",
+      "category": "بودكاست"
+    },
+    {
+      "title": "الشرح الجديد على البيقونية",
+      "author": "أحمد بن يوسف السيد",
+      "channelName": "أحمد السيد",
+      "channelId": "UC7AbKZa30XPMInZIsViiBOQ",
+      "playlistId": "PLZmiPrHYOIsQOKuGyFVGIrOKeRXrEKqCG",
+      "episodes": 2,
+      "kind": "videos",
+      "category": "حديث"
+    },
+    {
+      "title": "سلسلة أحكام التلاوة - الشيخ أحمد عامر - 001 سورة الفاتحة",
+      "author": "أحمد عامر",
+      "channelName": "Ahmed Amer - الشيخ أحمد عامر (archive)",
+      "channelId": "UCAPzspa_3QnQwk56Sv-qmQ",
+      "playlistId": "PLDZMk_sHVw58",
+      "episodes": 1,
+      "kind": "videos",
+      "category": "تفسير"
+    },
+    {
+      "title": "سلسلة من نبيك؟",
+      "author": "فاهم بودكاست",
+      "channelName": "فاهم بودكاست",
+      "channelId": "UCuIayeub56xP83u7u-_d-SQ",
+      "playlistId": "PLPkYGF_v57Yg",
+      "episodes": 1,
+      "kind": "videos",
+      "category": "بودكاست"
+    }
+  ]
+}

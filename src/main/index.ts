@@ -3,6 +3,7 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 import channelSeed from '../shared/content/channels.json'
 import reciterSeed from '../shared/content/reciters.json'
+import seriesData from '../shared/content/series.json'
 import { downloadSura, planFor, type ReciterEntry } from './engine/recite.js'
 import * as playlists from './engine/playlists.js'
 import * as khatma from './engine/khatma.js'
@@ -307,6 +308,7 @@ function registerIpc(): void {
   })
   // The Mushaf: text and page boundaries from Tanzil, read from disk.
   ipcMain.handle('sabil:reciters', () => reciterSeed)
+  ipcMain.handle('sabil:series', () => seriesData)
 
   ipcMain.handle('sabil:lessons-index', () => {
     // Everything already listed from the channels he added, for one search box.

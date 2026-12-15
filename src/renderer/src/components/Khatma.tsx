@@ -21,7 +21,7 @@ export default function KhatmaScreen(): React.JSX.Element {
   const [khatmas, setKhatmas] = useState<Khatma[]>([])
   const [selected, setSelected] = useState<string | null>(null)
   const [name, setName] = useState('')
-  const [parts, setParts] = useState('٥')
+  const [parts, setParts] = useState('')
   const [code, setCode] = useState<string | null>(null)
   const [paste, setPaste] = useState('')
   const [note, setNote] = useState<string | null>(null)
@@ -102,8 +102,8 @@ export default function KhatmaScreen(): React.JSX.Element {
           <input
             className="parts-input"
             value={parts}
-            inputMode="numeric"
-            onChange={(event) => setParts(event.target.value.replace(/[^0-9٠-٩]/g, ''))}
+            placeholder="مثلاً خمسة"
+            onChange={(event) => setParts(event.target.value.replace(/[^0-9٠-٩\s]/g, ''))}
           />
         </label>
         <button type="button" className="primary small" onClick={() => void create()}>

@@ -60,12 +60,35 @@ export function errorDetail(message: string): string {
 
 const AR_DATE = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' })
 
-const toArabicDigits = (value: number | string): string =>
+export const toArabicDigits = (value: number | string): string =>
   String(value).replace(/[0-9]/g, (digit) => '٠١٢٣٤٥٦٧٨٩'[Number(digit)])
 
 /** Read a number the way the field shows it: ٥ and 5 both mean five. */
+const NUMBER_WORDS: Record<string, number> = {
+  واحد: 1,
+  واحدة: 1,
+  اثنان: 2,
+  اثنين: 2,
+  اثنتان: 2,
+  ثلاثة: 3,
+  اربعة: 4,
+  أربعة: 4,
+  خمسة: 5,
+  ستة: 6,
+  سبعة: 7,
+  ثمانية: 8,
+  تسعة: 9,
+  عشرة: 10,
+  عشرون: 20,
+  ثلاثون: 30
+}
+
+/** Reads what he actually types: ٥، 5، or «خمسة». */
 export function fromArabicDigits(value: string): number {
-  const western = value.replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+  const text = value.trim()
+  const word = NUMBER_WORDS[text]
+  if (word) return word
+  const western = text.replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
   return Number(western.replace(/[^0-9]/g, ''))
 }
 

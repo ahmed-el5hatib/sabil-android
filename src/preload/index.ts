@@ -47,6 +47,7 @@ const api = {
   startPage: process.env['SABIL_MUSHAF_PAGE'] ?? null,
   reportDump: (payload: unknown) => ipcRenderer.invoke('sabil:dump', payload),
   reciters: () => ipcRenderer.invoke('sabil:reciters'),
+  series: () => ipcRenderer.invoke('sabil:series'),
   wirdLog: () => ipcRenderer.invoke('sabil:wird-log'),
   wirdToggle: (dateKey: string, item: string, done: boolean) =>
     ipcRenderer.invoke('sabil:wird-toggle', dateKey, item, done),

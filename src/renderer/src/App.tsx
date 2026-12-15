@@ -3,6 +3,7 @@ import type { AppState, DownloadJob, DuaCategory, PlaybackPosition, Settings, Wi
 import DownloadTray from './components/DownloadTray'
 import Duas from './components/Duas'
 import Home from './components/Home'
+import Landing from './components/Landing'
 import UpdateLine from './components/UpdateLine'
 import Player, { type Track } from './components/Player'
 import ShareCard from './components/ShareCard'
@@ -14,12 +15,13 @@ import Search from './components/Search'
 import Logo from './components/Logo'
 import SettingsPanel from './components/Settings'
 
-type Tab = 'home' | 'mushaf' | 'lessons' | 'playlists' | 'khatma' | 'duas' | 'settings'
+type Tab = 'home' | 'mushaf' | 'lessons' | 'wird' | 'playlists' | 'khatma' | 'duas' | 'settings'
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'home', label: 'الرئيسية' },
   { id: 'mushaf', label: 'المصحف' },
   { id: 'lessons', label: 'دروس' },
+  { id: 'wird', label: 'وردي' },
   { id: 'playlists', label: 'قوائمي' },
   { id: 'khatma', label: 'ختمة' },
   { id: 'duas', label: 'دعاء' },
@@ -154,7 +156,13 @@ export default function App(): React.JSX.Element {
       </aside>
 
       <main className="main">
-        {tab === 'home' && (
+        {tab === 'home' && state ? (
+          <>
+            <Landing wird={wird} onOpenWird={() => setTab('wird')} />
+            <UpdateLine />
+          </>
+        ) : null}
+        {tab === 'wird' && (
           <>
             <Home wird={wird} recent={recent} onShare={() => setSharing(true)} onPlay={play} />
             <UpdateLine />

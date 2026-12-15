@@ -15,6 +15,7 @@ interface Props {
   onOpenSettings: () => void
   /** A channel chosen from search, opened straight away. */
   focusChannel?: string | null
+  recent?: unknown
   onPlay: (track: Track) => void
 }
 
@@ -115,6 +116,16 @@ function AddToPlaylist({
       <option value="__new__">قائمة جديدة…</option>
     </select>
   )
+}
+
+
+/** «تفسير سورة البقرة — الآيات ١٩٠–١٩٥» -> the series name, then the range. */
+function splitTitle(title: string): { name: string; detail: string } {
+  const parts = title.split(/\s+[—–-]\s+/)
+  if (parts.length < 2) return { name: title, detail: '' }
+  const name = parts[0].trim()
+  const detail = parts.slice(1).join(' — ').trim()
+  return { name, detail }
 }
 
 export default function Lessons({
@@ -417,9 +428,12 @@ export default function Lessons({
                       </span>
                       <div className="lesson-text">
                         <button type="button" className="lesson-title" onClick={() => play(row.lesson, row.title)}>
-                          {row.title}
+                          {splitTitle(row.title).name}
                         </button>
                         <span className="lesson-meta">
+                          {splitTitle(row.title).detail ? (
+                            <span className="lesson-range">{splitTitle(row.title).detail}</span>
+                          ) : null}
                           <span className="muted small">{humanDuration(row.lesson.durationSeconds)}</span>
                           {progressOf(row.lesson.videoId) ? (
                             <span className="progress-label">{progressOf(row.lesson.videoId)}</span>
@@ -465,9 +479,14 @@ export default function Lessons({
                           })
                         }
                       >
-                        {lesson.title}
+                        {splitTitle(lesson.title).name}
                       </button>
-                      <span className="muted small">{humanDuration(lesson.durationSeconds)}</span>
+                      <span className="lesson-meta">
+                        {splitTitle(lesson.title).detail ? (
+                          <span className="lesson-range">{splitTitle(lesson.title).detail}</span>
+                        ) : null}
+                        <span className="muted small">{humanDuration(lesson.durationSeconds)}</span>
+                      </span>
                     </div>
                     <div className="lesson-actions">
                       <button
