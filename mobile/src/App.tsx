@@ -293,11 +293,13 @@ export default function App(): React.JSX.Element {
 
       {queue.length > 0 ? (
         <Player
-          track={queue[playing]}
           queue={queue}
-          onNext={() => setPlaying((at) => (at + 1 < queue.length ? at + 1 : at))}
-          onPrevious={() => setPlaying((at) => (at > 0 ? at - 1 : at))}
-          onClose={() => setQueue([])}
+          index={playing}
+          onIndex={setPlaying}
+          onClose={() => {
+            window.SabilNative?.playerStop?.()
+            setQueue([])
+          }}
         />
       ) : null}
 

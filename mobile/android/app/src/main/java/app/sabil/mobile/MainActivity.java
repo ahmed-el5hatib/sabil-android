@@ -273,6 +273,65 @@ public class MainActivity extends Activity {
       return usingServer;
     }
 
+    /* ---- playback: the page sends commands, the service owns the truth ---- */
+
+    @JavascriptInterface
+    public void playQueue(String queueJson, int index) {
+      Intent intent = new Intent(MainActivity.this, PlaybackService.class);
+      intent.setAction(PlaybackService.ACTION_PLAY);
+      intent.putExtra("queue", queueJson);
+      intent.putExtra("index", index);
+      startService(intent);
+    }
+
+    @JavascriptInterface
+    public void playerToggle() {
+      command(PlaybackService.ACTION_TOGGLE);
+    }
+
+    @JavascriptInterface
+    public void playerNext() {
+      command(PlaybackService.ACTION_NEXT);
+    }
+
+    @JavascriptInterface
+    public void playerPrevious() {
+      command(PlaybackService.ACTION_PREVIOUS);
+    }
+
+    @JavascriptInterface
+    public void playerSeek(long positionMs) {
+      Intent intent = new Intent(MainActivity.this, PlaybackService.class);
+      intent.setAction(PlaybackService.ACTION_SEEK);
+      intent.putExtra("position", positionMs);
+      startService(intent);
+    }
+
+    @JavascriptInterface
+    public void playerSpeed(float speed) {
+      Intent intent = new Intent(MainActivity.this, PlaybackService.class);
+      intent.setAction(PlaybackService.ACTION_SPEED);
+      intent.putExtra("speed", speed);
+      startService(intent);
+    }
+
+    @JavascriptInterface
+    public void playerStop() {
+      command(PlaybackService.ACTION_STOP);
+    }
+
+    /** The player screen polls this: position, duration, playing, index. */
+    @JavascriptInterface
+    public String playerState() {
+      return PlaybackService.Snapshot.toJson();
+    }
+
+    private void command(String action) {
+      Intent intent = new Intent(MainActivity.this, PlaybackService.class);
+      intent.setAction(action);
+      startService(intent);
+    }
+
     @JavascriptInterface
     public void checkUpdate() {
       updater.checkForWeb(new Updater.Callback() {

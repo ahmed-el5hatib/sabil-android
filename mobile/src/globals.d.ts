@@ -14,6 +14,15 @@ interface SabilNativeBridge {
   checkUpdate?(): void
   /** So Android's back button closes the drawer before it closes the app. */
   setDrawerOpen?(open: boolean): void
+  /** Playback: the page sends commands, the foreground service owns the truth. */
+  playQueue?(queueJson: string, index: number): void
+  playerToggle?(): void
+  playerNext?(): void
+  playerPrevious?(): void
+  playerSeek?(positionMs: number): void
+  playerSpeed?(speed: number): void
+  playerStop?(): void
+  playerState?(): string
   /** What the shell logged while starting: the About screen shows it. */
   diagnostics?(): string
   /** False when the app fell back to file://, where audio will not start. */
