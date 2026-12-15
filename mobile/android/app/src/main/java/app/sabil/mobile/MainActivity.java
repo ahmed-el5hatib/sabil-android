@@ -14,6 +14,7 @@ import android.view.Gravity;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceError;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -23,21 +24,32 @@ import android.widget.TextView;
 
 import org.json.JSONObject;
 
+import java.io.InputStream;
+
 /**
  * The phone shell.
  *
- * The app itself is the bundle in assets/www. This class gives it a place to
- * keep what it remembers, a loopback origin so media can start, the updater,
- * and — the part that matters most when something goes wrong — a screen that
- * says what failed instead of a white page.
+ * The app itself is the bundle in assets/www. This class serves that bundle
+ * from a virtual https origin inside the WebView, so the page gets a real
+ * secure origin for media without a socket, a port or a server to keep alive.
  */
 public class MainActivity extends Activity {
 
   private static final String TAG = "Sabil";
 
+  /**
+   * The bundle is served from this virtual origin. Nothing listens on a port:
+   * shouldInterceptRequest answers every request for it out of the APK, which is
+   * what the androidx asset loader does, without the dependency.
+   */
+  private static final String ASSET_HOST = "appassets.androidplatform.net";
+  private static final String ASSET_ROOT = "www";
+  /** The bundle's own files sit under /assets/ in the APK, so the URL keeps
+   *  the same shape: /index.html and /assets/… map straight onto assets/www. */
+  private static final String APP_URL = "https://" + ASSET_HOST + "/index.html";
+
   private WebView web;
   private Updater updater;
-  private AssetServer server;
   private volatile boolean drawerOpen = false;
 
   private final StringBuilder log = new StringBuilder();
@@ -73,10 +85,34 @@ public class MainActivity extends Activity {
       public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
         Uri uri = request.getUrl();
         String scheme = uri.getScheme() == null ? "" : uri.getScheme();
-        if (scheme.equals("http") && uri.getHost() != null && uri.getHost().equals("127.0.0.1")) return false;
+        if (uri.getHost() != null && uri.getHost().equals(ASSET_HOST)) return false;
         if (scheme.equals("file") || scheme.equals("about") || scheme.equals("data")) return false;
         openOutside(uri);
         return true;
+      }
+
+      @Override
+      public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+        Uri uri = request == null ? null : request.getUrl();
+        if (uri == null || uri.getHost() == null || !ASSET_HOST.equals(uri.getHost())) return null;
+        String path = uri.getPath() == null ? "/" : uri.getPath();
+        String assetPath = ASSET_ROOT + path;
+        try {
+          return new WebResourceResponse(mimeFor(assetPath), "utf-8", getAssets().open(assetPath));
+        } catch (Exception missing) {
+          note("asset missing: " + path);
+          // A route without a file name is the app itself, not a missing file.
+          if (path.indexOf('.') < 0) {
+            try {
+              return new WebResourceResponse("text/html", "utf-8",
+                  getAssets().open(ASSET_ROOT + "/index.html"));
+            } catch (Exception failed) {
+              return null;
+            }
+          }
+          return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found",
+              new java.util.HashMap<String, String>(), null);
+        }
       }
 
       @Override
@@ -135,29 +171,40 @@ public class MainActivity extends Activity {
     updater.checkQuietly();
   }
 
-  /** The loopback origin first; the bundled copy if it cannot be reached. */
+  /**
+   * The bundle comes from the virtual origin. If even that fails, the same files
+   * are loaded from the APK directly, which works but cannot play media; the
+   * About screen says so when that happens.
+   */
   private void loadApp() {
-    try {
-      if (server == null) server = new AssetServer(this);
-      int port = server.start();
-      note("asset server: " + (port > 0 ? "port " + port : "did not start"));
-      if (port > 0 && server.ready(2000)) {
-        usingServer = true;
-        note("loading http://127.0.0.1:" + port + "/index.html");
-        web.loadUrl("http://127.0.0.1:" + port + "/index.html");
-        return;
-      }
-      note("asset server did not answer; using the bundled copy");
-    } catch (Exception failed) {
-      note("asset server failed: " + failed);
-    }
-    loadBundled();
+    usingServer = true;
+    note("loading " + APP_URL);
+    web.loadUrl(APP_URL);
   }
 
   private void loadBundled() {
     usingServer = false;
     note("loading file:///android_asset/www/index.html");
     web.loadUrl("file:///android_asset/www/index.html");
+  }
+
+  /** The type each asset needs; a wrong one stops the page from running. */
+  private static String mimeFor(String path) {
+    String lower = path.toLowerCase();
+    if (lower.endsWith(".html")) return "text/html";
+    if (lower.endsWith(".js") || lower.endsWith(".mjs")) return "text/javascript";
+    if (lower.endsWith(".css")) return "text/css";
+    if (lower.endsWith(".json")) return "application/json";
+    if (lower.endsWith(".svg")) return "image/svg+xml";
+    if (lower.endsWith(".png")) return "image/png";
+    if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
+    if (lower.endsWith(".webp")) return "image/webp";
+    if (lower.endsWith(".woff2")) return "font/woff2";
+    if (lower.endsWith(".woff")) return "font/woff";
+    if (lower.endsWith(".ttf")) return "font/ttf";
+    if (lower.endsWith(".otf")) return "font/otf";
+    if (lower.endsWith(".mp3")) return "audio/mpeg";
+    return "application/octet-stream";
   }
 
   /** Never a white screen: the failure, the stage, and the log, in Arabic. */
@@ -216,7 +263,6 @@ public class MainActivity extends Activity {
 
   @Override
   protected void onDestroy() {
-    if (server != null) server.stop();
     super.onDestroy();
   }
 
