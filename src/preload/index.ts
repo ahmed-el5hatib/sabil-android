@@ -43,6 +43,11 @@ const api = {
   chooseBinary: (which: 'ytdlp' | 'ffmpeg'): Promise<ToolState | null> =>
     ipcRenderer.invoke('sabil:choose-binary', which),
   tools: (): Promise<ToolState> => ipcRenderer.invoke('sabil:tools'),
+  mushafMeta: () => ipcRenderer.invoke('sabil:mushaf-meta'),
+  mushafPage: (page: number) => ipcRenderer.invoke('sabil:mushaf-page', page),
+  mushafOpen: (page: number) => ipcRenderer.invoke('sabil:mushaf-open', page),
+  mushafBookmark: (page: number) => ipcRenderer.invoke('sabil:mushaf-bookmark', page),
+  mushafSearch: (query: string) => ipcRenderer.invoke('sabil:mushaf-search', query),
   stream: (input: { videoId: string; kind: 'audio' | 'video' }): Promise<StreamSource> =>
     ipcRenderer.invoke('sabil:stream', input),
   positions: (): Promise<PlaybackPosition[]> => ipcRenderer.invoke('sabil:positions'),

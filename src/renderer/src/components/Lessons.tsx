@@ -141,7 +141,7 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
                 onClick={() => setSelected(entry.id)}
               >
                 <span className="channel-name">{entry.name}</span>
-                <span className="channel-state">{entry.verified ? 'قناة رسمية' : 'لسه بيتحقق'}</span>
+                <span className="channel-state">{entry.verified ? 'قناة رسمية' : 'مش متأكدين إنها قناته'}</span>
               </button>
               {entry.id.startsWith('seed-') ? null : (
                 <button type="button" className="remove" title="شيل القناة" onClick={() => void removeChannel(entry.id)}>

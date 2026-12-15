@@ -6,13 +6,15 @@ import Home from './components/Home'
 import Player, { type Track } from './components/Player'
 import ShareCard from './components/ShareCard'
 import Lessons from './components/Lessons'
+import Mushaf from './components/Mushaf'
 import Logo from './components/Logo'
 import SettingsPanel from './components/Settings'
 
-type Tab = 'home' | 'lessons' | 'duas' | 'settings'
+type Tab = 'home' | 'mushaf' | 'lessons' | 'duas' | 'settings'
 
 const TABS: Array<{ id: Tab; label: string }> = [
   { id: 'home', label: 'الرئيسية' },
+  { id: 'mushaf', label: 'المصحف' },
   { id: 'lessons', label: 'دروس' },
   { id: 'duas', label: 'دعاء' },
   { id: 'settings', label: 'الإعدادات' }
@@ -132,6 +134,7 @@ export default function App(): React.JSX.Element {
 
       <main className="main">
         {tab === 'home' && <Home wird={wird} recent={recent} onShare={() => setSharing(true)} onPlay={play} />}
+        {tab === 'mushaf' && <Mushaf />}
         {tab === 'lessons' && (
           <Lessons
             channels={state.channels}

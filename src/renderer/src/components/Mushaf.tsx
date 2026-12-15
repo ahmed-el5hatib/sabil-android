@@ -1,0 +1,326 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+
+interface Sura {
+  n: number
+  name: string
+  ayahs: number
+  start: number
+  type: string
+}
+
+interface PageAyah {
+  number: number
+  sura: number
+  aya: number
+  text: string
+}
+
+interface PageData {
+  page: number
+  ayahs: PageAyah[]
+  headers: Array<{ sura: number; name: string; firstAyah: number }>
+  lastPage: number
+  bookmarks: number[]
+}
+
+interface Meta {
+  suras: Sura[]
+  juzs: Array<{ n: number; start: number }>
+  pages: Array<{ n: number; start: number }>
+  pageCount: number
+  source: { text: string; meta: string; url: string }
+}
+
+interface Match {
+  number: number
+  sura: number
+  aya: number
+  text: string
+  page: number
+}
+
+const PAGE_LINES = 15
+
+/** The ayah marker print puts at the end of every verse. */
+function marker(n: number): string {
+  const digits = String(n).split('').map((d) => '٠١٢٣٤٥٦٧٨٩'[Number(d)])
+  return `\u06DD${digits.join('')}`
+}
+
+/**
+ * One Madinah page: fifteen lines, filled from the top, justified like print.
+ * The page boundaries are Tanzil's; the breaks inside the page are ours, so
+ * this is not a claim of a pixel match to the printed copy.
+ */
+function PageView({ data }: { data: PageData }): React.JSX.Element {
+  const box = useRef<HTMLDivElement | null>(null)
+  const [size, setSize] = useState(26)
+
+  // Shrink until the page fits exactly its fifteen lines.
+  useEffect(() => {
+    const element = box.current
+    if (!element) return
+    let candidate = 30
+    element.style.fontSize = `${candidate}px`
+    while (element.scrollHeight > element.clientHeight + 1 && candidate > 15) {
+      candidate -= 0.5
+      element.style.fontSize = `${candidate}px`
+    }
+    setSize(candidate)
+  }, [data.page])
+
+  const blocks = useMemo(() => {
+    const out: Array<{ kind: 'sura'; name: string } | { kind: 'ayah'; item: PageAyah }> = []
+    const headerAt = new Map<number, string>()
+    for (const header of data.headers) headerAt.set(header.firstAyah, header.name)
+    for (const item of data.ayahs) {
+      const name = headerAt.get(item.number)
+      if (name) out.push({ kind: 'sura', name })
+      out.push({ kind: 'ayah', item })
+    }
+    return out
+  }, [data])
+
+  return (
+    <div className="mushaf-page" ref={box} style={{ fontSize: `${size}px` }}>
+      {blocks.map((block, index) =>
+        block.kind === 'sura' ? (
+          <div className="mushaf-sura" key={`s-${index}`}>
+            {block.name}
+          </div>
+        ) : (
+          <span className="mushaf-ayah" key={`a-${block.item.number}`}>
+            {block.item.text}
+            <span className="mushaf-marker">{marker(block.item.aya)}</span>{' '}
+          </span>
+        )
+      )}
+    </div>
+  )
+}
+
+export default function Mushaf(): React.JSX.Element {
+  const [meta, setMeta] = useState<Meta | null>(null)
+  const [data, setData] = useState<PageData | null>(null)
+  const [page, setPage] = useState(1)
+  const [mode, setMode] = useState<'page' | 'ayah'>('page')
+  const [index, setIndex] = useState<'sura' | 'juz' | 'page' | null>(null)
+  const [query, setQuery] = useState('')
+  const [matches, setMatches] = useState<Match[] | null>(null)
+
+  useEffect(() => {
+    void (async () => {
+      const next = (await window.sabil.mushafMeta()) as Meta
+      setMeta(next)
+      const first = (await window.sabil.mushafPage(1)) as PageData
+      setPage(first.lastPage || 1)
+    })()
+  }, [])
+
+  useEffect(() => {
+    void (async () => {
+      const next = (await window.sabil.mushafPage(page)) as PageData
+      setData(next)
+      void window.sabil.mushafOpen(page)
+    })()
+  }, [page])
+
+  /** The page a given ayah falls on, from the boundaries themselves. */
+  const pageOf = useCallback(
+    (ayahIndex: number): number => {
+      if (!meta) return 1
+      let found = 1
+      for (const page of meta.pages) {
+        if (page.start <= ayahIndex) found = page.n
+        else break
+      }
+      return found
+    },
+    [meta]
+  )
+
+  const go = useCallback((target: number) => {
+    setPage((current) => Math.max(1, Math.min(meta?.pageCount ?? 604, target)))
+  }, [meta])
+
+  const search = async (): Promise<void> => {
+    const result = (await window.sabil.mushafSearch(query)) as { matches: Match[] }
+    setMatches(result.matches)
+    setIndex(null)
+  }
+
+  if (!meta || !data) {
+    return (
+      <section className="page">
+        <p className="muted">بيتجهّز…</p>
+      </section>
+    )
+  }
+
+  return (
+    <section className="page mushaf">
+      <header className="page-head">
+        <div>
+          <h1 className="display">المصحف</h1>
+          <p className="muted">صفحة {page} من {meta.pageCount} · الصفحات على ترتيب مصحف المدينة، وتقسيم السطور جوه الصفحة من عندنا</p>
+        </div>
+        <div className="row">
+          <div className="chips">
+            <button type="button" className={`chip${mode === 'page' ? ' active' : ''}`} onClick={() => setMode('page')}>
+              صفحة
+            </button>
+            <button type="button" className={`chip${mode === 'ayah' ? ' active' : ''}`} onClick={() => setMode('ayah')}>
+              آية آية
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div className="mushaf-bar">
+        <div className="row">
+          <button type="button" className="ghost-button small" onClick={() => setIndex(index === 'sura' ? null : 'sura')}>
+            السور
+          </button>
+          <button type="button" className="ghost-button small" onClick={() => setIndex(index === 'juz' ? null : 'juz')}>
+            الأجزاء
+          </button>
+          <button type="button" className="ghost-button small" onClick={() => setIndex(index === 'page' ? null : 'page')}>
+            الصفحات
+          </button>
+        </div>
+        <div className="row mushaf-search">
+          <input
+            className="input"
+            value={query}
+            placeholder="دوّر في القرآن"
+            onChange={(event) => setQuery(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') void search()
+            }}
+          />
+          <button type="button" className="ghost-button small" onClick={() => void search()}>
+            دوّر
+          </button>
+        </div>
+        <div className="row">
+          <button
+            type="button"
+            className={`ghost-button small${data.bookmarks.includes(page) ? ' active' : ''}`}
+            onClick={() => void window.sabil.mushafBookmark(page).then(() => window.sabil.mushafPage(page)).then((next) => setData(next as PageData))}
+          >
+            {data.bookmarks.includes(page) ? 'معلّم' : 'علّم الصفحة'}
+          </button>
+        </div>
+      </div>
+
+      {index === 'sura' ? (
+        <div className="mushaf-index">
+          {meta.suras.map((sura) => {
+            const pageOfSura = pageOf(sura.start)
+            return (
+              <button
+                key={sura.n}
+                type="button"
+                className="index-item"
+                onClick={() => {
+                  go(pageOfSura)
+                  setIndex(null)
+                }}
+                title={`${sura.ayahs} آية`}
+              >
+                <span>{sura.n}. {sura.name}</span>
+                <span className="muted small">ص {pageOfSura}</span>
+              </button>
+            )
+          })}
+        </div>
+      ) : null}
+
+      {index === 'juz' ? (
+        <div className="mushaf-index">
+          {meta.juzs.map((juz) => (
+            <button
+              key={juz.n}
+              type="button"
+              className="index-item"
+              onClick={() => {
+                go(pageOf(juz.start))
+                setIndex(null)
+              }}
+            >
+              <span>الجزء {juz.n}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {index === 'page' ? (
+        <div className="mushaf-index pages">
+          {Array.from({ length: meta.pageCount }, (_, i) => i + 1).map((n) => (
+            <button
+              key={n}
+              type="button"
+              className={`index-page${n === page ? ' active' : ''}`}
+              onClick={() => {
+                go(n)
+                setIndex(null)
+              }}
+            >
+              {n}
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {matches ? (
+        <div className="mushaf-results">
+          <div className="row">
+            <span className="muted small">{matches.length} نتيجة</span>
+            <button type="button" className="link" onClick={() => setMatches(null)}>
+              اقفل البحث
+            </button>
+          </div>
+          {matches.map((match) => (
+            <button
+              key={match.number}
+              type="button"
+              className="result-item"
+              onClick={() => {
+                go(match.page)
+                setMatches(null)
+              }}
+            >
+              <span>{match.text}</span>
+              <span className="muted small">صفحة {match.page}</span>
+            </button>
+          ))}
+        </div>
+      ) : null}
+
+      {mode === 'page' ? (
+        <PageView data={data} />
+      ) : (
+        <div className="mushaf-ayat">
+          {data.ayahs.map((item) => (
+            <div className="ayah-row" key={item.number}>
+              <span className="ayah-text">{item.text}</span>
+              <span className="muted small ayah-ref">
+                {meta.suras[item.sura - 1]?.name} · {item.aya}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="mushaf-nav">
+        <button type="button" className="ghost-button" onClick={() => go(page - 1)} disabled={page <= 1}>
+          الصفحة اللي قبل
+        </button>
+        <span className="muted small">{page} / {meta.pageCount}</span>
+        <button type="button" className="ghost-button" onClick={() => go(page + 1)} disabled={page >= meta.pageCount}>
+          الصفحة اللي بعد
+        </button>
+      </div>
+    </section>
+  )
+}

@@ -1328,7 +1328,8 @@ a {
 
 .nav-item.active {
   color: var(--on-navy);
-  background: rgba(232, 199, 101, 0.18);
+  /* A surface of its own, tinted from the navy: not a grey veil over it. */
+  background: #24345a;
   box-shadow: inset -3px 0 0 var(--gold-on-navy);
 }
 
@@ -1355,7 +1356,7 @@ a {
 
 @media (prefers-color-scheme: dark) {
   .nav-item.active {
-    background: rgba(232, 199, 101, 0.22);
+    background: #2b3d68;
   }
 
   .badge {
@@ -1638,4 +1639,150 @@ a {
 
 .player-bar-global .player-media {
   grid-area: media;
+}
+
+/* ------------------------------------------------------------------ mushaf */
+.mushaf-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.mushaf-search .input {
+  min-width: 200px;
+}
+
+.mushaf-page {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--sp-4) var(--sp-5);
+  height: calc(15 * 2.05em);
+  overflow: hidden;
+  text-align: justify;
+  text-align-last: center;
+  line-height: 2.05;
+  font-family: 'KFGQPC Uthmanic Script HAFS', 'Cairo', serif;
+  color: var(--ink);
+}
+
+.mushaf-sura {
+  display: block;
+  text-align: center;
+  font-family: 'Aref Ruqaa', serif;
+  font-size: 0.8em;
+  margin: 0.2em 0;
+  padding: 0.1em 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--gold-soft);
+}
+
+.mushaf-marker {
+  font-size: 0.85em;
+  color: var(--bronze);
+  padding: 0 0.15em;
+}
+
+.mushaf-ayat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.ayah-row {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: var(--sp-3);
+}
+
+.ayah-text {
+  font-family: 'KFGQPC Uthmanic Script HAFS', 'Cairo', serif;
+  font-size: 24px;
+  line-height: 2.1;
+}
+
+.ayah-ref {
+  display: block;
+  margin-top: var(--sp-1);
+}
+
+.mushaf-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.mushaf-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--sp-1);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--sp-3);
+  max-height: 320px;
+  overflow: auto;
+}
+
+.mushaf-index.pages {
+  grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+}
+
+.index-item,
+.index-page {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-1);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+  font-size: var(--fs-small);
+  text-align: right;
+}
+
+.index-item:hover,
+.index-page:hover {
+  background: var(--gold-soft);
+}
+
+.index-page {
+  justify-content: center;
+}
+
+.index-page.active {
+  background: var(--navy-fixed);
+  color: var(--on-navy);
+}
+
+.mushaf-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--sp-3);
+  max-height: 320px;
+  overflow: auto;
+}
+
+.result-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  background: none;
+  border: 0;
+  border-top: 1px solid var(--line);
+  padding: var(--sp-2) 0;
+  text-align: right;
+  font-family: 'KFGQPC Uthmanic Script HAFS', 'Cairo', serif;
+  font-size: 19px;
 }
