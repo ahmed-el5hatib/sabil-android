@@ -374,6 +374,18 @@ export default function Mushaf({
     onSettings({ favouriteReciters: next })
   }
 
+  /**
+   * Who can be compared on this ayah: only the per-ayah archives, and the one
+   * he is listening to comes first so the strip never opens on a stranger.
+   */
+  const compareReciters = reciters
+    .filter((entry) => Boolean(entry.ayahBase))
+    .slice()
+    .sort((a, b) => {
+      const rank = (id: string): number => (id === reciter ? 0 : favourites.includes(id) ? 1 : 2)
+      return rank(a.id) - rank(b.id) || a.name.localeCompare(b.name, 'ar')
+    })
+
   const startRecite = async (): Promise<void> => {
     if (!reciter || !suraInfo) return
     setReciting(true)
@@ -400,6 +412,34 @@ export default function Mushaf({
     setPlaying(false)
     setFiles([])
     setAudioIndex(0)
+  }
+
+  /**
+   * The same ayah in another voice.
+   *
+   * Only reciters with per-ayah files can be swapped mid-sura, because the ayah
+   * he is on has to stay the ayah he is on. A reciter whose archive is one file
+   * per sura is left out of this strip rather than faked.
+   */
+  const switchReciter = async (id: string): Promise<void> => {
+    if (!suraInfo || id === reciter) return
+    const keep = audioIndex
+    const wasPlaying = playing
+    setReciter(id)
+    setReciteNote(null)
+    try {
+      const plan = (await window.sabil.recitePlan(id, suraInfo.n, suraInfo.ayahs)) as {
+        kind: 'ayah' | 'surah'
+        files: string[]
+        local: boolean
+      }
+      setFiles(plan.files)
+      setAudioIndex(Math.min(keep, Math.max(0, plan.files.length - 1)))
+      setDownloaded(plan.local)
+      setPlaying(wasPlaying)
+    } catch (error) {
+      setReciteNote(arabicError(error instanceof Error ? error.message : String(error)))
+    }
   }
 
   const downloadRecite = async (): Promise<void> => {
@@ -456,6 +496,21 @@ export default function Mushaf({
           {chosen ? <span className="muted small">{[chosen.rewaya, chosen.style].filter(Boolean).join(' · ')}</span> : null}
           <span className="muted small">{chosen && !chosen.ayahBase ? 'سورة كاملة' : chosen ? 'آية آية' : ''}</span>
         </button>
+        {files.length > 0 && compareReciters.length > 1 ? (
+          <div className="recite-compare" role="group" aria-label="نفس الآية بصوت قارئ تاني">
+            {compareReciters.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                className={`compare-chip${entry.id === reciter ? ' active' : ''}`}
+                title={`${entry.name} — ${entry.rewaya}`}
+                onClick={() => void switchReciter(entry.id)}
+              >
+                {entry.name}
+              </button>
+            ))}
+          </div>
+        ) : null}
         <button
           type="button"
           className="primary small"

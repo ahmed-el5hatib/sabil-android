@@ -2227,3 +2227,16 @@ a {
 .person-chip:hover { border-color: var(--bronze); }
 .person-chip.active { background: rgba(176, 141, 87, 0.16); border-color: var(--bronze); color: var(--navy); }
 .about-note { font-family: var(--font-body); font-size: 13.5px; line-height: 1.9; color: var(--navy); opacity: 0.85; margin: 10px 0 14px; }
+
+/* the reciter strip: same ayah, another voice, without losing the place */
+.recite-compare {
+  display: flex; flex-wrap: nowrap; gap: 6px; align-items: center;
+  overflow-x: auto; flex: 1 1 100%; order: 10; padding-bottom: 2px; scrollbar-width: thin;
+}
+.recite-compare .compare-chip { flex: 0 0 auto; }
+.compare-chip {
+  border: 1px solid rgba(20, 33, 61, 0.14); background: transparent; color: var(--navy);
+  border-radius: 999px; padding: 4px 10px; font-family: var(--font-body); font-size: 12px; cursor: pointer;
+}
+.compare-chip:hover { border-color: var(--bronze); }
+.compare-chip.active { background: rgba(176, 141, 87, 0.18); border-color: var(--bronze); }
