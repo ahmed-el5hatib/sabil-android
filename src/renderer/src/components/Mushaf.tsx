@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { Channel } from '../../../shared/types'
+import type { Track } from './Player'
+import { arabicError } from '../lib/format'
 
 interface Sura {
   n: number
@@ -171,7 +174,22 @@ function PageView({ data }: { data: PageData }): React.JSX.Element {
   )
 }
 
-export default function Mushaf(): React.JSX.Element {
+/**
+ * Titles and sura names spell the same sura differently, so compare them with
+ * the marks and the hamza forms taken out. A reciter's video is only used when
+ * exactly one sura name matches it, never on a guess.
+ */
+function bare(text: string): string {
+  return text
+    .replace(/[\u064B-\u0652\u0670\u06D6-\u06ED]/g, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+export default function Mushaf({ reciters, onPlay }: { reciters: Channel[]; onPlay: (track: Track) => void }): React.JSX.Element {
   const [meta, setMeta] = useState<Meta | null>(null)
   const [data, setData] = useState<PageData | null>(null)
   const [page, setPage] = useState(1)
@@ -179,6 +197,9 @@ export default function Mushaf(): React.JSX.Element {
   const [index, setIndex] = useState<'sura' | 'juz' | 'page' | null>(null)
   const [query, setQuery] = useState('')
   const [matches, setMatches] = useState<Match[] | null>(null)
+  const [reciter, setReciter] = useState<string | null>(null)
+  const [reciting, setReciting] = useState(false)
+  const [reciteNote, setReciteNote] = useState<string | null>(null)
 
   useEffect(() => {
     void (async () => {
@@ -222,6 +243,44 @@ export default function Mushaf(): React.JSX.Element {
     setIndex(null)
   }
 
+  // The first reciter is ready to play, so the button is never a dead end.
+  useEffect(() => {
+    if (!reciter && reciters.length > 0) setReciter(reciters[0].id)
+  }, [reciter, reciters])
+
+  /** The sura the open page starts with, which is what a recitation would follow. */
+  const openSura = data?.headers[0]?.sura ?? data?.ayahs[0]?.sura ?? null
+  const suraName = meta && openSura ? (meta.suras.find((sura) => sura.n === openSura)?.name ?? null) : null
+
+  const recite = async (): Promise<void> => {
+    if (!reciter || !suraName) return
+    setReciting(true)
+    setReciteNote(null)
+    try {
+      const channel = reciters.find((entry) => entry.id === reciter)
+      const list = await window.sabil.lessons(reciter)
+      const wanted = bare(suraName)
+      const found = (list.lessons ?? []).filter((lesson) => bare(lesson.title).includes(wanted))
+      if (found.length === 0) {
+        setReciteNote(`مفيش تلاوة لسورة ${suraName} عند ${channel?.name ?? 'القارئ'} — جرّب قارئ تاني.`)
+        return
+      }
+      const lesson = found[0]
+      onPlay({
+        videoId: lesson.videoId,
+        title: lesson.title,
+        channel: channel?.name ?? '',
+        durationSeconds: lesson.durationSeconds,
+        kind: 'audio'
+      })
+      setReciteNote(null)
+    } catch (error) {
+      setReciteNote(arabicError(error instanceof Error ? error.message : String(error)))
+    } finally {
+      setReciting(false)
+    }
+  }
+
   if (!meta || !data) {
     return (
       <section className="page">
@@ -232,6 +291,26 @@ export default function Mushaf(): React.JSX.Element {
 
   return (
     <section className="page mushaf">
+      <div className="recite-bar">
+        <span className="recite-label">تلاوة</span>
+        <div className="recite-chips">
+          {reciters.map((entry) => (
+            <button
+              key={entry.id}
+              type="button"
+              className={`chip${reciter === entry.id ? ' active' : ''}`}
+              onClick={() => setReciter(entry.id)}
+            >
+              {entry.name}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="primary small" disabled={!reciter || reciting} onClick={() => void recite()}>
+          {reciting ? 'بيجيب التلاوة…' : suraName ? `اسمع سورة ${suraName}` : 'اسمع السورة'}
+        </button>
+        {reciteNote ? <span className="muted small recite-note">{reciteNote}</span> : null}
+      </div>
+
       <header className="page-head">
         <div>
           <h1 className="display">المصحف</h1>

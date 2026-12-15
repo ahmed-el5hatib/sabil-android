@@ -140,7 +140,12 @@ export default function App(): React.JSX.Element {
             <UpdateLine />
           </>
         )}
-        {tab === 'mushaf' && <Mushaf />}
+        {tab === 'mushaf' && (
+          <Mushaf
+            reciters={(state?.channels ?? []).filter((entry) => entry.kind === 'recitation')}
+            onPlay={play}
+          />
+        )}
         {tab === 'lessons' && (
           <Lessons
             channels={state.channels}

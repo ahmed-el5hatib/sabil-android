@@ -75,7 +75,9 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
   const [busyAdd, setBusyAdd] = useState(false)
   const [downloading, setDownloading] = useState<{ url: string; title: string; scope: 'single' | 'playlist' } | null>(null)
 
-  const channel = channels.find((entry) => entry.id === selected) ?? null
+  // Recitation channels belong with the mushaf, so they never appear here.
+  const teaching = channels.filter((entry) => (entry.kind ?? 'lesson') === 'lesson')
+  const channel = teaching.find((entry) => entry.id === selected) ?? null
 
   const load = useCallback(
     async (channelId: string, force = false) => {
@@ -109,7 +111,7 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
   // Open the first verified channel, so the tab is never blank.
   useEffect(() => {
     if (selected) return
-    const first = channels.find((entry) => entry.verified && entry.url)
+    const first = teaching.find((entry) => entry.verified && entry.url)
     if (first) setSelected(first.id)
   }, [channels, selected])
 
@@ -253,7 +255,7 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
 
       <div className="lessons-body">
         <ul className="channel-list">
-          {channels.map((entry) => (
+          {teaching.map((entry) => (
             <li key={entry.id}>
               <button
                 type="button"

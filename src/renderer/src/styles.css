@@ -1990,3 +1990,29 @@ a {
   color: var(--bronze);
   font-size: 12px;
 }
+
+/* The reciter sits with the mushaf, because reading along is the point. */
+.recite-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card, transparent);
+}
+.recite-label {
+  font-family: var(--font-head);
+  color: var(--bronze);
+}
+.recite-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+.recite-note {
+  flex-basis: 100%;
+}

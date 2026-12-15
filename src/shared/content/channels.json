@@ -1,5 +1,5 @@
 {
-  "note": "ترتيب الطالب: التفسير، التلاوة، التجويد، التدبر، السيرة، البودكاست، الدورات، ثم الدروس العامة. الشعراوي مثبّت أول القايمة ومصطفى حسني آخرها. الأسماء زي ما كتبها أصحابها.",
+  "note": "ترتيب الطالب في الدروس: التفسير، التجويد، التدبر، السيرة، البودكاست، الدورات، ثم الدروس العامة. الشعراوي مثبّت أول القايمة ومصطفى حسني آخرها. قنوات التلاوة مفصولة عن الدروس وبتبان في المصحف: المصحف بيفتح السورة والقارئ بيقراها. الأسماء زي ما كتبها أصحابها.",
   "channels": [
     {
       "id": "sharawy",
@@ -8,7 +8,8 @@
       "url": "https://www.youtube.com/channel/UCFBMhX6A_VmT4QIMDbiZ-jA/videos",
       "channelId": "UCFBMhX6A_VmT4QIMDbiZ-jA",
       "verified": true,
-      "note": "القناة اللي صفحات حلقات التفسير على موقع الشيخ نفسه بتضمّن فيديوهاتها"
+      "note": "القناة اللي صفحات حلقات التفسير على موقع الشيخ نفسه بتضمّن فيديوهاتها",
+      "kind": "lesson"
     },
     {
       "id": "UCtF3YygTiodnYSw8vD3UJtQ",
@@ -17,7 +18,8 @@
       "url": "https://www.youtube.com/channel/UCtF3YygTiodnYSw8vD3UJtQ/videos",
       "channelId": "UCtF3YygTiodnYSw8vD3UJtQ",
       "verified": true,
-      "note": null
+      "note": null,
+      "kind": "lesson"
     },
     {
       "id": "UC7naRnmAOTwDPu738W2SljQ",
@@ -26,7 +28,8 @@
       "url": "https://www.youtube.com/channel/UC7naRnmAOTwDPu738W2SljQ/videos",
       "channelId": "UC7naRnmAOTwDPu738W2SljQ",
       "verified": true,
-      "note": null
+      "note": null,
+      "kind": "lesson"
     },
     {
       "id": "UCSdyoKDGT4Y8p6PFeeoCNnw",
@@ -35,7 +38,8 @@
       "url": "https://www.youtube.com/channel/UCSdyoKDGT4Y8p6PFeeoCNnw/videos",
       "channelId": "UCSdyoKDGT4Y8p6PFeeoCNnw",
       "verified": true,
-      "note": null
+      "note": null,
+      "kind": "recitation"
     },
     {
       "id": "UCt2q-yViX-xRLjt3Si81EFQ",
@@ -44,7 +48,8 @@
       "url": "https://www.youtube.com/channel/UCt2q-yViX-xRLjt3Si81EFQ/videos",
       "channelId": "UCt2q-yViX-xRLjt3Si81EFQ",
       "verified": true,
-      "note": null
+      "note": null,
+      "kind": "recitation"
     },
     {
       "id": "UCf5vl3vN4zU2NSdcL-3Z5Nw",
@@ -53,7 +58,8 @@
       "url": "https://www.youtube.com/channel/UCf5vl3vN4zU2NSdcL-3Z5Nw/videos",
       "channelId": "UCf5vl3vN4zU2NSdcL-3Z5Nw",
       "verified": true,
-      "note": null
+      "note": null,
+      "kind": "recitation"
     },
     {
       "id": "UCKtLDrh3IgxwcZtxiTvOQAA",
@@ -63,7 +69,8 @@
       "channelId": "UCKtLDrh3IgxwcZtxiTvOQAA",
       "verified": true,
       "note": null,
-      "sourceName": "Dr. Ayman Swaid"
+      "sourceName": "Dr. Ayman Swaid",
+      "kind": "lesson"
     },
     {
       "id": "UCszBO4J7l4d0YtmVuod3hLA",
@@ -72,7 +79,8 @@
       "url": "https://www.youtube.com/channel/UCszBO4J7l4d0YtmVuod3hLA/videos",
       "channelId": "UCszBO4J7l4d0YtmVuod3hLA",
       "verified": true,
-      "note": null
+      "note": null,
+      "kind": "recitation"
     },
     {
       "id": "UCzUq5H8yLQSVZs2FROXpnhw",
@@ -82,7 +90,8 @@
       "channelId": "UCzUq5H8yLQSVZs2FROXpnhw",
       "verified": true,
       "note": null,
-      "sourceName": "Global Committee for Quranic Reflection"
+      "sourceName": "Global Committee for Quranic Reflection",
+      "kind": "lesson"
     },
     {
       "id": "UCCFclvIzI-oqdzQcJ-OOhEg",
@@ -92,7 +101,8 @@
       "channelId": "UCCFclvIzI-oqdzQcJ-OOhEg",
       "verified": true,
       "note": null,
-      "sourceName": "Dr. Ragheb El Sergany"
+      "sourceName": "Dr. Ragheb El Sergany",
+      "kind": "lesson"
     },
     {
       "id": "UCch6Y4YgssEzMa4Q5zw4xjw",
@@ -101,7 +111,8 @@
       "url": "https://www.youtube.com/channel/UCch6Y4YgssEzMa4Q5zw4xjw/videos",
       "channelId": "UCch6Y4YgssEzMa4Q5zw4xjw",
       "verified": true,
-      "note": null
+      "note": null,
+      "kind": "lesson"
     },
     {
       "id": "UCpPZKwayH_pWPF20Ls0hgVw",
@@ -110,7 +121,8 @@
       "url": "https://www.youtube.com/channel/UCpPZKwayH_pWPF20Ls0hgVw/videos",
       "channelId": "UCpPZKwayH_pWPF20Ls0hgVw",
       "verified": true,
-      "note": null
+      "note": null,
+      "kind": "lesson"
     },
     {
       "id": "UCTW4teojDBh2Bs2cDSMgztA",
@@ -119,7 +131,8 @@
       "url": "https://www.youtube.com/channel/UCTW4teojDBh2Bs2cDSMgztA/videos",
       "channelId": "UCTW4teojDBh2Bs2cDSMgztA",
       "verified": true,
-      "note": null
+      "note": null,
+      "kind": "lesson"
     },
     {
       "id": "UCuIayeub56xP83u7u-_d-SQ",
@@ -128,7 +141,8 @@
       "url": "https://www.youtube.com/channel/UCuIayeub56xP83u7u-_d-SQ/videos",
       "channelId": "UCuIayeub56xP83u7u-_d-SQ",
       "verified": true,
-      "note": null
+      "note": null,
+      "kind": "lesson"
     },
     {
       "id": "UCBoe29aQT-zMECFyyyO7H4Q",
@@ -138,7 +152,8 @@
       "channelId": "UCBoe29aQT-zMECFyyyO7H4Q",
       "verified": true,
       "note": null,
-      "sourceName": "برنامج أكاديمية زاد - Zad academy"
+      "sourceName": "برنامج أكاديمية زاد - Zad academy",
+      "kind": "lesson"
     },
     {
       "id": "UC_FFy2YxiElNMba-t-6VwTA",
@@ -147,7 +162,8 @@
       "url": "https://www.youtube.com/channel/UC_FFy2YxiElNMba-t-6VwTA/videos",
       "channelId": "UC_FFy2YxiElNMba-t-6VwTA",
       "verified": true,
-      "note": null
+      "note": null,
+      "kind": "lesson"
     },
     {
       "id": "UCF3kYy_SVFZVj5-YbFriKpQ",
@@ -156,7 +172,8 @@
       "url": "https://www.youtube.com/channel/UCF3kYy_SVFZVj5-YbFriKpQ/videos",
       "channelId": "UCF3kYy_SVFZVj5-YbFriKpQ",
       "verified": true,
-      "note": null
+      "note": null,
+      "kind": "lesson"
     },
     {
       "id": "UCwttCEi9Fq1DgTd5Anil6rQ",
@@ -166,7 +183,8 @@
       "channelId": "UCwttCEi9Fq1DgTd5Anil6rQ",
       "verified": true,
       "note": null,
-      "sourceName": "Mustafa Hosny"
+      "sourceName": "Mustafa Hosny",
+      "kind": "lesson"
     }
   ]
 }

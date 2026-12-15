@@ -13,6 +13,11 @@ export interface Channel {
   note: string | null
   /** The name the channel uses itself, when we show an Arabic one. */
   sourceName?: string | null
+  /**
+   * What the channel actually holds. A reciter channel is recitation of the
+   * Quran, not teaching, so it belongs with the mushaf and never in lessons.
+   */
+  kind?: 'lesson' | 'recitation'
   addedAt: number
 }
 
