@@ -204,6 +204,11 @@ body {
   color: var(--bronze);
 }
 
+.update-line {
+  margin: 10px 0 0;
+  line-height: 1.8;
+}
+
 /* ------------------------------------------------------------------- toast */
 
 .m-toast {

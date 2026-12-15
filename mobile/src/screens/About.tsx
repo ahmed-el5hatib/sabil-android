@@ -1,8 +1,30 @@
+import { useEffect, useState } from 'react'
+import { canCheckUpdate, checkForUpdate, onUpdateResult, type UpdateStatus } from '../api'
+
 /**
  * About: the sentence he asked for, then what this build does and does not do,
- * then where every piece of content comes from. Dignified, short, no preaching.
+ * then the update check, then where every piece of content comes from.
+ * Dignified, short, no preaching.
  */
 export default function About({ version }: { version: string }): React.JSX.Element {
+  const [checking, setChecking] = useState(false)
+  const [result, setResult] = useState<UpdateStatus | null>(null)
+
+  useEffect(
+    () =>
+      onUpdateResult((status) => {
+        setChecking(false)
+        setResult(status)
+      }),
+    []
+  )
+
+  const check = (): void => {
+    setChecking(true)
+    setResult(null)
+    checkForUpdate()
+  }
+
   return (
     <section className="page about">
       <header className="page-head">
@@ -30,11 +52,36 @@ export default function About({ version }: { version: string }): React.JSX.Eleme
       </article>
 
       <article className="card">
+        <h2 className="card-title">التحديث</h2>
+        <p className="about-note">
+          التطبيق بيسأل جيتهب لو فيه نسخة أحدث، وبيقوّلك اللي اتغيّر، وينزّلها ويسلّمها لمثبّت أندرويد. الإنترنت
+          بيتستخدم في الحاجة دي بس: سؤال ونزول التحديث. مفيش أي بيانات بتتبعت من الجهاز.
+        </p>
+        {canCheckUpdate() ? (
+          <>
+            <button type="button" className="ghost-button small" onClick={check} disabled={checking}>
+              {checking ? 'بيتحقق…' : 'تحقق من التحديث'}
+            </button>
+            {result ? (
+              <p className="muted small update-line">
+                {result.status === 'available'
+                  ? `فيه نسخة ${result.version}. ${result.notes ?? ''}`
+                  : result.status === 'latest'
+                    ? 'إنت على آخر نسخة.'
+                    : (result.message ?? 'مش عارف يتحقق دلوقتي.')}
+              </p>
+            ) : null}
+          </>
+        ) : (
+          <p className="muted small update-line">التحقق من التحديث بيشتغل على الموبايل.</p>
+        )}
+      </article>
+
+      <article className="card">
         <h2 className="card-title">اللي لسه جاي</h2>
         <ul className="about-list">
           <li>المصحف على الموبايل.</li>
           <li>الصوت في الخلفية، وتنزيل التلاوات على مساحة الموبايل.</li>
-          <li>التحديث من جوه التطبيق، زي نسخة الكمبيوتر.</li>
         </ul>
       </article>
 

@@ -13,6 +13,8 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import org.json.JSONObject;
+
 /**
  * The phone shell.
  *
@@ -24,6 +26,7 @@ import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
 
   private WebView web;
+  private Updater updater;
 
   @Override
   protected void onCreate(Bundle saved) {
@@ -44,6 +47,10 @@ public class MainActivity extends Activity {
     settings.setTextZoom(100);
 
     web.addJavascriptInterface(new Bridge(this), "SabilNative");
+
+    // The desktop app checks for updates on its own; so does this one.
+    updater = new Updater(this);
+    updater.checkQuietly();
 
     web.setWebViewClient(new WebViewClient() {
       @Override
@@ -101,6 +108,22 @@ public class MainActivity extends Activity {
     @JavascriptInterface
     public void set(String key, String value) {
       prefs.edit().putString(key, value).apply();
+    }
+
+    /** The About screen asks; the answer comes back through window.__sabilUpdate. */
+    @JavascriptInterface
+    public void checkUpdate() {
+      updater.checkForWeb(new Updater.Callback() {
+        @Override
+        public void onResult(final String json) {
+          runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+              web.evaluateJavascript("window.__sabilUpdate && window.__sabilUpdate(" + JSONObject.quote(json) + ")", null);
+            }
+          });
+        }
+      });
     }
 
     @JavascriptInterface

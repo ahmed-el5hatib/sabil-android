@@ -32,6 +32,8 @@ for arg in "$@"; do
 done
 
 VERSION_NAME="${SABIL_VERSION_NAME:-$(node -p "require('$MOBILE/package.json').version")}"
+# major*10000 + minor*100 + patch: 0.2.1 must be newer than 0.2.0 to the updater.
+VERSION_CODE="${SABIL_VERSION_CODE:-$(node -p "const v='$VERSION_NAME'.split('.').map(n=>parseInt(n,10)||0); v[0]*10000+v[1]*100+v[2]")}"
 
 # A JDK, not just a JRE: javac compiles the shell and d8 runs on the same java.
 JAVA_BIN="${JAVA_HOME:+$JAVA_HOME/bin}"
@@ -133,7 +135,7 @@ echo "== aapt2"
   --java "$BUILD/gen" \
   --min-sdk-version 24 \
   --target-sdk-version 34 \
-  --version-code 1 \
+  --version-code "$VERSION_CODE" \
   --version-name "$VERSION_NAME" \
   --auto-add-overlay
 
@@ -145,19 +147,34 @@ echo "== aapt2"
 
 # -------------------------------------------------------------------- sign
 
-KEYSTORE="$HERE/keystore/sabil-debug.jks"
-if [ ! -f "$KEYSTORE" ]; then
-  echo "== keystore"
-  mkdir -p "$(dirname "$KEYSTORE")"
-  "$JAVA_BIN/keytool" -genkeypair -keystore "$KEYSTORE" -alias sabil -keyalg RSA -keysize 2048 \
-    -validity 10000 -storepass android -keypass android \
-    -dname "CN=Sabil Debug, O=Sabil, C=EG" >/dev/null 2>&1
+# One key, everywhere.
+# Android only installs an update over an app signed with the same key, so the
+# build he installs and the build CI publishes have to share one. That key lives
+# in CI secrets (SABIL_KEYSTORE as a base64 file, SABIL_KEYSTORE_PASSWORD) and
+# nowhere in the repository. Without it this falls back to a throwaway debug key,
+# which is fine for a local look and never for something that will be updated.
+KEY_ALIAS="${SABIL_KEY_ALIAS:-sabil}"
+KEYSTORE="${SABIL_KEYSTORE:-$HERE/keystore/sabil.jks}"
+KEYSTORE_PASSWORD="${SABIL_KEYSTORE_PASSWORD:-}"
+
+if [ -z "$KEYSTORE_PASSWORD" ] || [ ! -f "$KEYSTORE" ]; then
+  KEYSTORE="$HERE/keystore/sabil-debug.jks"
+  KEYSTORE_PASSWORD="android"
+  if [ ! -f "$KEYSTORE" ]; then
+    mkdir -p "$(dirname "$KEYSTORE")"
+    "$JAVA_BIN/keytool" -genkeypair -keystore "$KEYSTORE" -alias "$KEY_ALIAS" -keyalg RSA \
+      -keysize 2048 -validity 10000 -storepass "$KEYSTORE_PASSWORD" -keypass "$KEYSTORE_PASSWORD" \
+      -dname "CN=Sabil Debug, O=Sabil, C=EG" >/dev/null 2>&1
+  fi
+  echo "== signing with a throwaway debug key (set SABIL_KEYSTORE and SABIL_KEYSTORE_PASSWORD for a release)"
+else
+  echo "== signing with $KEYSTORE"
 fi
 
 APK="$OUT/Sabil-$VERSION_NAME.apk"
 echo "== sign"
-"$BT/apksigner" sign --ks "$KEYSTORE" --ks-key-alias sabil \
-  --ks-pass pass:android --key-pass pass:android \
+"$BT/apksigner" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" \
+  --ks-pass "pass:$KEYSTORE_PASSWORD" --key-pass "pass:$KEYSTORE_PASSWORD" \
   --min-sdk-version 24 --out "$APK" "$BUILD/aligned.apk"
 "$BT/apksigner" verify --min-sdk-version 24 "$APK"
 

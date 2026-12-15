@@ -2,17 +2,38 @@
 <!--
   سبيل على أندرويد.
 
-  The app asks for no permissions at all: the content ships inside the APK, the
-  wird is stored on the device, and a lesson opens in YouTube only when the
-  person taps it. That is why there is no INTERNET permission here — it is the
-  plain truth about what this build can do, not a claim.
+  The content ships inside the APK and the wird is stored on the device, so the
+  app worked with no permissions at all until the updater arrived. It now asks
+  for exactly two, both for the update check: INTERNET to ask GitHub Releases
+  whether there is a newer build and to download it, and
+  REQUEST_INSTALL_PACKAGES so Android can show its own install prompt. Nothing
+  else in the app reaches the network.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="app.sabil.mobile"
-    android:versionCode="1"
-    android:versionName="0.1.0">
+    android:versionCode="200"
+    android:versionName="0.2.0">
 
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+
+  <!--
+    Two permissions, both for one job: the update check.
+    INTERNET is the check itself (one GET to the public releases feed) and the
+    download of the new APK. REQUEST_INSTALL_PACKAGES is what lets Android show
+    its own "install this update?" prompt; without it the system refuses to
+    install anything the app hands it. Nothing else in the app touches the
+    network, and the About screen says so.
+  -->
+  <uses-permission android:name="android.permission.INTERNET" />
+  <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+  <!-- The system installer is an app we hand a file to; Android 11 needs to see it. -->
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.VIEW" />
+      <data android:mimeType="application/vnd.android.package-archive" />
+    </intent>
+  </queries>
 
   <application
       android:label="@string/app_name"
@@ -33,5 +54,12 @@
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
     </activity>
+
+    <!-- Serves the downloaded APK to the installer over content://, read only. -->
+    <provider
+        android:name=".ApkProvider"
+        android:authorities="app.sabil.mobile.updates"
+        android:exported="false"
+        android:grantUriPermissions="true" />
   </application>
 </manifest>

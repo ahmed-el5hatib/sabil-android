@@ -10,12 +10,16 @@ interface SabilNativeBridge {
   set(key: string, value: string): void
   /** Open a link in the phone's browser or the YouTube app. */
   open(url: string): void
+  /** Ask GitHub Releases for a newer build; the answer comes back through window.__sabilUpdate. */
+  checkUpdate?(): void
 }
 
 declare global {
   interface Window {
     sabil: any
     SabilNative?: SabilNativeBridge
+    /** The shell answers the update check here. */
+    __sabilUpdate?: ((json: string) => void) | null
   }
 }
 

@@ -16,9 +16,10 @@ import duasContent from '../../src/shared/content/duas.json'
 import seriesContent from '../../src/shared/content/series.json'
 import wirdContent from '../../src/shared/content/wird.json'
 import { openExternal, readJson, writeJson } from './storage'
+import pkg from '../package.json'
 
-/** Matches mobile/package.json; the phone reads it from the app itself. */
-export const APP_VERSION = '0.1.0'
+/** One version, read from the project itself so it cannot drift from the APK. */
+export const APP_VERSION: string = pkg.version
 
 const SETTINGS_KEY = 'sabil.settings'
 const WIRD_LOG_KEY = 'sabil.wird-log'
@@ -123,6 +124,38 @@ const api = {
   onUpdate: noop,
   onToolProgress: noop,
   updateState: async () => ({ state: 'idle' as const, version: null })
+}
+
+/** What the Android shell says about the update check. */
+export interface UpdateStatus {
+  status: 'available' | 'latest' | 'error'
+  version?: string
+  notes?: string
+  message?: string
+}
+
+/**
+ * The check itself lives in the shell (it needs the network and the installer),
+ * so the screen listens for its answer here. Returns the unsubscribe.
+ */
+export function onUpdateResult(handler: (status: UpdateStatus) => void): () => void {
+  window.__sabilUpdate = (json: string): void => {
+    try {
+      handler(JSON.parse(json) as UpdateStatus)
+    } catch {
+      handler({ status: 'error', message: 'حصلت مشكلة في قراءة رد التحديث.' })
+    }
+  }
+  return () => {
+    window.__sabilUpdate = null
+  }
+}
+
+/** False in a browser preview: only the phone can look for and install an update. */
+export const canCheckUpdate = (): boolean => typeof window.SabilNative?.checkUpdate === 'function'
+
+export function checkForUpdate(): void {
+  window.SabilNative?.checkUpdate?.()
 }
 
 export function installSabilApi(): void {
