@@ -9,6 +9,10 @@ import { canCheckUpdate, checkForUpdate, onUpdateResult, type UpdateStatus } fro
 export default function About({ version }: { version: string }): React.JSX.Element {
   const [checking, setChecking] = useState(false)
   const [result, setResult] = useState<UpdateStatus | null>(null)
+  const [diagnostics, setDiagnostics] = useState<string | null>(null)
+  const [copied, setCopied] = useState(false)
+
+  const playbackOk = window.SabilNative?.playbackFromServer?.() ?? true
 
   useEffect(
     () =>
@@ -18,6 +22,22 @@ export default function About({ version }: { version: string }): React.JSX.Eleme
       }),
     []
   )
+
+  useEffect(() => {
+    setDiagnostics(window.SabilNative?.diagnostics?.() ?? null)
+  }, [])
+
+  /** So the next report from him is specific, without a debugger. */
+  const copyDiagnostics = async (): Promise<void> => {
+    if (!diagnostics) return
+    try {
+      await navigator.clipboard.writeText(diagnostics)
+      setCopied(true)
+      window.setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setCopied(false)
+    }
+  }
 
   const check = (): void => {
     setChecking(true)
@@ -75,6 +95,21 @@ export default function About({ version }: { version: string }): React.JSX.Eleme
         ) : (
           <p className="muted small update-line">التحقق من التحديث بيشتغل على الموبايل.</p>
         )}
+      </article>
+
+      <article className="card">
+        <h2 className="card-title">تشخيص</h2>
+        {playbackOk ? null : (
+          <p className="m-player-note m-warn">
+            التطبيق فتح من النسخة المحفوظة جوه الملف، وفي الحالة دي التشغيل جوه التطبيق مش شغال.
+          </p>
+        )}
+        <pre className="m-diag" dir="ltr">
+          {diagnostics ?? 'مفيش سطور لسه.'}
+        </pre>
+        <button type="button" className="ghost-button small" onClick={() => void copyDiagnostics()}>
+          {copied ? 'اتنسخ' : 'انسخ التشخيص'}
+        </button>
       </article>
 
       <article className="card">

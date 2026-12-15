@@ -3,36 +3,53 @@ package app.sabil.mobile;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageInfo;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
+import android.view.Gravity;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.ScrollView;
+import android.widget.TextView;
 
 import org.json.JSONObject;
 
 /**
  * The phone shell.
  *
- * The app itself is the same build the desktop window renders: the HTML, CSS
- * and JS in assets/www, so this class only does what a browser page cannot:
- * it gives the page a place to keep what it remembers (SharedPreferences), and
- * it sends a link out to the phone's browser or the YouTube app.
+ * The app itself is the bundle in assets/www. This class gives it a place to
+ * keep what it remembers, a loopback origin so media can start, the updater,
+ * and — the part that matters most when something goes wrong — a screen that
+ * says what failed instead of a white page.
  */
 public class MainActivity extends Activity {
+
+  private static final String TAG = "Sabil";
 
   private WebView web;
   private Updater updater;
   private AssetServer server;
   private volatile boolean drawerOpen = false;
 
+  private final StringBuilder log = new StringBuilder();
+  private boolean usingServer = false;
+  private int pageAttempts = 0;
+
   @Override
   protected void onCreate(Bundle saved) {
     super.onCreate(saved);
+
+    note("سبيل " + versionName() + " (" + versionCode() + ")");
+    note("android " + android.os.Build.VERSION.RELEASE + " · api " + android.os.Build.VERSION.SDK_INT);
 
     web = new WebView(this);
     web.setLayoutParams(new ViewGroup.LayoutParams(
@@ -47,64 +64,142 @@ public class MainActivity extends Activity {
     settings.setSupportZoom(false);
     settings.setBuiltInZoomControls(false);
     settings.setTextZoom(100);
+    // Recitations start from a tap, and the page must be allowed to start them.
+    settings.setMediaPlaybackRequiresUserGesture(false);
 
-    web.addJavascriptInterface(new Bridge(this), "SabilNative");
-
-    // The desktop app checks for updates on its own; so does this one.
-    updater = new Updater(this);
-    updater.checkQuietly();
-
+    web.addJavascriptInterface(new Bridge(), "SabilNative");
     web.setWebViewClient(new WebViewClient() {
       @Override
       public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
         Uri uri = request.getUrl();
         String scheme = uri.getScheme() == null ? "" : uri.getScheme();
-        // The app's own pages stay inside; anything else leaves for the browser.
-        if (scheme.equals("file") || scheme.equals("about") || scheme.equals("data")) {
-          return false;
-        }
+        if (scheme.equals("http") && uri.getHost() != null && uri.getHost().equals("127.0.0.1")) return false;
+        if (scheme.equals("file") || scheme.equals("about") || scheme.equals("data")) return false;
         openOutside(uri);
         return true;
+      }
+
+      @Override
+      public void onReceivedError(WebView view, WebResourceRequest request, WebResourceError error) {
+        if (request == null || !request.isForMainFrame()) return;
+        note("page error: " + error.getDescription() + " (" + error.getErrorCode() + ")");
+        if (usingServer && pageAttempts == 0) {
+          pageAttempts++;
+          note("falling back to the bundled copy");
+          loadBundled();
+          return;
+        }
+        showFailure("مش عارف يفتح الشاشة", "الشاشة ما اتحمّلتش من جوه التطبيق.");
+      }
+
+      @Override
+      public void onPageFinished(WebView view, String url) {
+        // A page that loaded but rendered nothing is still a blank screen.
+        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+          @Override
+          public void run() {
+            view.evaluateJavascript(
+                "(function(){var r=document.getElementById('root');return r?String(r.childElementCount):'-1'})()",
+                new android.webkit.ValueCallback<String>() {
+                  @Override
+                  public void onReceiveValue(String value) {
+                    String count = value == null ? "-1" : value.replace("\"", "");
+                    if ("0".equals(count) || "-1".equals(count)) {
+                      note("the app rendered nothing (root children: " + count + ")");
+                      if (usingServer && pageAttempts == 0) {
+                        pageAttempts++;
+                        note("falling back to the bundled copy");
+                        loadBundled();
+                        return;
+                      }
+                      showFailure("الشاشة فتحت فاضية", "الكود اتحمّل لكن مفيش حاجة ظهرت.");
+                    } else {
+                      note("app rendered (" + count + " nodes)");
+                    }
+                  }
+                });
+          }
+        }, 2500);
       }
     });
 
     setContentView(web);
+
+    updater = new Updater(this);
 
     if (saved != null) {
       web.restoreState(saved);
     } else {
       loadApp();
     }
+    updater.checkQuietly();
   }
 
-  /**
-   * The bundle is served over loopback, not from file://: an opaque origin
-   * cannot start media, and a player that cannot start is the app failing.
-   */
+  /** The loopback origin first; the bundled copy if it cannot be reached. */
   private void loadApp() {
     try {
       if (server == null) server = new AssetServer(this);
       int port = server.start();
-      web.loadUrl("http://127.0.0.1:" + port + "/index.html");
+      note("asset server: " + (port > 0 ? "port " + port : "did not start"));
+      if (port > 0 && server.ready(2000)) {
+        usingServer = true;
+        note("loading http://127.0.0.1:" + port + "/index.html");
+        web.loadUrl("http://127.0.0.1:" + port + "/index.html");
+        return;
+      }
+      note("asset server did not answer; using the bundled copy");
     } catch (Exception failed) {
-      web.loadUrl("file:///android_asset/www/index.html");
+      note("asset server failed: " + failed);
+    }
+    loadBundled();
+  }
+
+  private void loadBundled() {
+    usingServer = false;
+    note("loading file:///android_asset/www/index.html");
+    web.loadUrl("file:///android_asset/www/index.html");
+  }
+
+  /** Never a white screen: the failure, the stage, and the log, in Arabic. */
+  private void showFailure(final String title, final String detail) {
+    runOnUiThread(new Runnable() {
+      @Override
+      public void run() {
+        TextView text = new TextView(MainActivity.this);
+        text.setText(title + "\n\n" + detail
+            + "\n\nابعت السطور دي لصاحب التطبيق:\n\n" + log);
+        text.setTextSize(15);
+        text.setTextColor(Color.parseColor("#16203A"));
+        text.setBackgroundColor(Color.parseColor("#F4EDE1"));
+        text.setGravity(Gravity.TOP | Gravity.START);
+        text.setPadding(48, 96, 48, 96);
+        ScrollView scroll = new ScrollView(MainActivity.this);
+        scroll.setBackgroundColor(Color.parseColor("#F4EDE1"));
+        scroll.addView(text);
+        setContentView(scroll);
+      }
+    });
+  }
+
+  private void note(String line) {
+    Log.i(TAG, line);
+    if (log.length() < 4000) log.append(line).append('\n');
+  }
+
+  private String versionName() {
+    try {
+      return getPackageManager().getPackageInfo(getPackageName(), 0).versionName;
+    } catch (Exception ignored) {
+      return "?";
     }
   }
 
-  @Override
-  protected void onDestroy() {
-    if (server != null) server.stop();
-    super.onDestroy();
-  }
-
-  /** A link the app cannot render itself goes to whatever app owns it. */
-  private void openOutside(Uri uri) {
+  private int versionCode() {
     try {
-      Intent out = new Intent(Intent.ACTION_VIEW, uri);
-      out.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-      startActivity(out);
+      PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+      return info.versionCode;
     } catch (Exception ignored) {
-      // No browser and no app that can take the link: staying put is right.
+      return -1;
     }
   }
 
@@ -120,17 +215,34 @@ public class MainActivity extends Activity {
   }
 
   @Override
+  protected void onDestroy() {
+    if (server != null) server.stop();
+    super.onDestroy();
+  }
+
+  @Override
   protected void onSaveInstanceState(Bundle out) {
     super.onSaveInstanceState(out);
     web.saveState(out);
   }
 
-  /** What the page keeps: the wird ticks and the settings, on this device only. */
+  /** A link the app cannot render itself goes to whatever app owns it. */
+  private void openOutside(Uri uri) {
+    try {
+      Intent out = new Intent(Intent.ACTION_VIEW, uri);
+      out.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+      startActivity(out);
+    } catch (Exception ignored) {
+      // No browser and no app that can take the link: staying put is right.
+    }
+  }
+
+  /** What the page keeps, and what it can ask the shell. */
   public class Bridge {
     private final SharedPreferences prefs;
 
-    Bridge(Activity activity) {
-      prefs = activity.getSharedPreferences("sabil", MODE_PRIVATE);
+    Bridge() {
+      prefs = getSharedPreferences("sabil", MODE_PRIVATE);
     }
 
     @JavascriptInterface
@@ -143,10 +255,22 @@ public class MainActivity extends Activity {
       prefs.edit().putString(key, value).apply();
     }
 
-    /** The About screen asks; the answer comes back through window.__sabilUpdate. */
     @JavascriptInterface
     public void setDrawerOpen(boolean open) {
       drawerOpen = open;
+    }
+
+    /** What the About screen shows him, and what he can copy into a message. */
+    @JavascriptInterface
+    public String diagnostics() {
+      return "origin: " + (usingServer ? "loopback http (media can play)" : "file (media cannot play)")
+          + "\n" + log;
+    }
+
+    /** False when the app fell back to file://, where audio will not start. */
+    @JavascriptInterface
+    public boolean playbackFromServer() {
+      return usingServer;
     }
 
     @JavascriptInterface

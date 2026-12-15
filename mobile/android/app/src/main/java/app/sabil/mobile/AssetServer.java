@@ -2,12 +2,14 @@ package app.sabil.mobile;
 
 import android.content.Context;
 import android.content.res.AssetManager;
+import android.util.Log;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.InetAddress;
+import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.URLDecoder;
@@ -15,32 +17,76 @@ import java.net.URLDecoder;
 /**
  * Serves the app's own bundle from http://127.0.0.1:<port>.
  *
- * A page loaded from `file://` is an opaque origin: the WebView refuses to start
- * media from it, and a recitation that never starts is the whole app failing.
- * A loopback server gives the bundle a normal origin, so audio, fonts and the
- * rest load the way they would from any page. It binds to the loopback address
- * only, serves nothing but the APK's own assets, and never leaves the device.
+ * A page loaded from `file://` is an opaque origin, and media will not start
+ * from one. A loopback server gives the bundle a normal origin. It binds to the
+ * loopback address only, serves nothing but the APK's own assets, and never
+ * leaves the device.
+ *
+ * If this cannot start, the app still opens: the activity falls back to
+ * `file://` and says so on screen instead of showing a white page.
  */
 final class AssetServer {
 
+  private static final String TAG = "SabilAssets";
+
   private final Context context;
   private ServerSocket socket;
+  private int port = -1;
 
   AssetServer(Context context) {
     this.context = context;
   }
 
-  int start() throws IOException {
-    socket = new ServerSocket(0, 4, InetAddress.getByName("127.0.0.1"));
-    Thread thread = new Thread(new Runnable() {
-      @Override
-      public void run() {
-        loop();
+  /** The port it bound, or -1 when it could not start. */
+  int start() {
+    try {
+      socket = new ServerSocket(0, 8, InetAddress.getByName("127.0.0.1"));
+      port = socket.getLocalPort();
+      Thread thread = new Thread(new Runnable() {
+        @Override
+        public void run() {
+          loop();
+        }
+      });
+      thread.setDaemon(true);
+      thread.start();
+      Log.i(TAG, "serving assets on http://127.0.0.1:" + port);
+      return port;
+    } catch (Exception failed) {
+      Log.e(TAG, "could not start the asset server", failed);
+      port = -1;
+      return -1;
+    }
+  }
+
+  /** Waits until the socket answers, so the page is never loaded into a dead server. */
+  boolean ready(int timeoutMs) {
+    if (port <= 0) return false;
+    long deadline = System.currentTimeMillis() + timeoutMs;
+    while (System.currentTimeMillis() < deadline) {
+      Socket probe = new Socket();
+      try {
+        probe.connect(new InetSocketAddress("127.0.0.1", port), 250);
+        return true;
+      } catch (Exception notYet) {
+        try {
+          Thread.sleep(50);
+        } catch (InterruptedException ignored) {
+          return false;
+        }
+      } finally {
+        try {
+          probe.close();
+        } catch (IOException ignored) {
+          // nothing to do
+        }
       }
-    });
-    thread.setDaemon(true);
-    thread.start();
-    return socket.getLocalPort();
+    }
+    return false;
+  }
+
+  int port() {
+    return port;
   }
 
   void stop() {
@@ -49,6 +95,7 @@ final class AssetServer {
     } catch (IOException ignored) {
       // closing a socket that is already gone is not a problem
     }
+    port = -1;
   }
 
   private void loop() {
@@ -70,7 +117,7 @@ final class AssetServer {
   }
 
   private void handle(Socket client) throws IOException {
-    byte[] buffer = new byte[2048];
+    byte[] buffer = new byte[4096];
     int read = client.getInputStream().read(buffer);
     if (read <= 0) return;
 
@@ -84,8 +131,8 @@ final class AssetServer {
     path = URLDecoder.decode(path, "UTF-8");
 
     byte[] body = null;
-    AssetManager assets = context.getAssets();
     try {
+      AssetManager assets = context.getAssets();
       InputStream stream = assets.open("www/" + path);
       body = readAll(stream);
       stream.close();
