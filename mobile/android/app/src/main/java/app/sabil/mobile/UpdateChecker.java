@@ -18,7 +18,7 @@ import java.net.URL;
 final class UpdateChecker {
 
   /** The repository the releases live in. Public, so no credential is needed. */
-  private static final String FEED = "https://api.github.com/repos/ahmed-el5hatib/sabil-app/releases?per_page=20";
+  private static final String FEED = "https://api.github.com/repos/ahmed-el5hatib/sabil-android/releases?per_page=20";
 
   /** Android releases are tagged `mobile-v0.2.0`; the desktop ones are `v0.2.0`. */
   private static final String TAG_PREFIX = "mobile-v";
