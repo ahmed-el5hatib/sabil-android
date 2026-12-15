@@ -45,10 +45,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -e
           TAG="${GITHUB_REF#refs/tags/}"
           gh release delete "$TAG" --yes || true
-          gh release create "$TAG" release/*.exe release/*.blockmap \
-            --title "سبيل $TAG" \
-            --notes "نسخة ويندوز من سبيل: ورد يومي يعمل بدون إنترنت، دروس من قنوات المشايخ الرسمية بصوت أولاً، دعاء بالموقف، والمصحف.
-
-المثبت: Sabil-Setup-$TAG.exe (شيل v من الإصدار في الاسم). النسخة المحمولة: بدون تثبيت." 
+          {
+            echo "نسخة ويندوز من سبيل."
+            echo ""
+            echo "المثبت في الملف Sabil-Setup-0.1.1.exe، والنسخة المحمولة بدون تثبيت."
+            echo ""
+            echo "الورد اليومي يعمل بدون إنترنت، والدروس صوت أولاً، والمصحف بصفحات مصحف المدينة."
+          } > notes.md
+          gh release create "$TAG" release/*.exe release/*.blockmap --title "سبيل $TAG" --notes-file notes.md
