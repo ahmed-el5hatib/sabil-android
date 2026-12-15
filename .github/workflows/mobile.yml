@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main, 'mobile/**']
+    # A tag is what publishes: `mobile-v0.2.0` builds and attaches the APK to a
+    # release, and the updater inside every installed copy reads those releases.
+    tags: ['mobile-v*']
     paths:
       - 'mobile/**'
       - 'src/renderer/**'
