@@ -1,4 +1,4 @@
-import { splitBi, stripIpcPrefix } from '../../../shared/i18n-error.js'
+import { BI_SEPARATOR, arForStored, splitBi, stripIpcPrefix } from '../../../shared/i18n-error.js'
 
 export function humanDuration(seconds: number | null): string {
   if (seconds === null || !Number.isFinite(seconds) || seconds <= 0) return ''
@@ -28,11 +28,31 @@ export function humanSpeed(bytesPerSecond: number): string {
   return `${humanBytes(bytesPerSecond)}/ث`
 }
 
-/** The Arabic half of an engine message, without Electron's IPC wrapper. */
+/**
+ * What the window says when a tool fails. A sentence the app itself wrote comes
+ * back in Arabic; anything still in English is replaced, because a raw yt-dlp
+ * or ffmpeg line is not something to put on his screen. The original is one
+ * click away through errorDetail.
+ */
+export const GENERIC_ERROR = 'حصلت مشكلة مش متوقعة. جرّب تاني، ولو اتكررت افتح التفاصيل.'
+
+const LATIN = /[A-Za-z]{3,}/
+
 export function arabicError(message: string): string {
   const clean = stripIpcPrefix(String(message ?? ''))
   const halves = splitBi(clean)
-  return (halves?.ar ?? clean).trim()
+  if (halves) return halves.ar.trim()
+  const known = arForStored(clean)
+  if (known) return known
+  if (LATIN.test(clean)) return GENERIC_ERROR
+  return clean.trim()
+}
+
+/** The tool's own words, kept for the person who asks to see them. */
+export function errorDetail(message: string): string {
+  const clean = stripIpcPrefix(String(message ?? ''))
+  const at = clean.indexOf(BI_SEPARATOR)
+  return (at === -1 ? clean : clean.slice(at + 1)).trim()
 }
 
 const AR_DATE = new Intl.DateTimeFormat('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', numberingSystem: 'latn' })

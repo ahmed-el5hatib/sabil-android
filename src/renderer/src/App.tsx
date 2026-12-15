@@ -6,7 +6,6 @@ import Home from './components/Home'
 import Lessons from './components/Lessons'
 import Logo from './components/Logo'
 import SettingsPanel from './components/Settings'
-import ShareCard from './components/ShareCard'
 
 type Tab = 'home' | 'lessons' | 'duas' | 'settings'
 
@@ -23,7 +22,6 @@ export default function App(): React.JSX.Element {
   const [duas, setDuas] = useState<DuaCategory[]>([])
   const [jobs, setJobs] = useState<DownloadJob[]>([])
   const [tab, setTab] = useState<Tab>((window.sabil.initialTab as Tab | null) ?? 'home')
-  const [sharing, setSharing] = useState(false)
 
   useEffect(() => {
     void (async () => {
@@ -93,7 +91,7 @@ export default function App(): React.JSX.Element {
       </aside>
 
       <main className="main">
-        {tab === 'home' && <Home wird={wird} onShare={() => setSharing(true)} />}
+        {tab === 'home' && <Home wird={wird} />}
         {tab === 'lessons' && (
           <Lessons
             channels={state.channels}
@@ -115,8 +113,6 @@ export default function App(): React.JSX.Element {
       </main>
 
       <DownloadTray jobs={jobs} />
-
-      {sharing && <ShareCard onClose={() => setSharing(false)} />}
     </div>
   )
 }

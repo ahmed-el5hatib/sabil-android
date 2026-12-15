@@ -3,10 +3,9 @@ import { todayLabel } from '../lib/format'
 
 interface Props {
   wird: WirdDay | null
-  onShare: () => void
 }
 
-export default function Home({ wird, onShare }: Props): React.JSX.Element {
+export default function Home({ wird }: Props): React.JSX.Element {
   if (!wird) {
     return (
       <section className="page">
@@ -22,9 +21,6 @@ export default function Home({ wird, onShare }: Props): React.JSX.Element {
           <h1 className="display">ورد اليوم</h1>
           <p className="muted">{todayLabel()}</p>
         </div>
-        <button type="button" className="ghost-button" onClick={onShare}>
-          كارت الحمد لله
-        </button>
       </header>
 
       <article className="card verse">
@@ -39,7 +35,7 @@ export default function Home({ wird, onShare }: Props): React.JSX.Element {
           <div className="card-foot">
             <span className="ref">{wird.dhikr.ref}</span>
             {wird.dhikr.repeat && wird.dhikr.repeat > 1 ? (
-              <span className="badge">× {wird.dhikr.repeat}</span>
+              <span className="badge">{wird.dhikr.repeat} مرة</span>
             ) : null}
           </div>
         </article>
@@ -49,12 +45,12 @@ export default function Home({ wird, onShare }: Props): React.JSX.Element {
           <p className="card-body">{wird.dua.text}</p>
           <div className="card-foot">
             <span className="ref">{wird.dua.ref}</span>
-            {wird.dua.repeat && wird.dua.repeat > 1 ? <span className="badge">× {wird.dua.repeat}</span> : null}
+            {wird.dua.repeat && wird.dua.repeat > 1 ? <span className="badge">{wird.dua.repeat} مرة</span> : null}
           </div>
         </article>
       </div>
 
-      <p className="muted small">
+      <p className="muted small home-foot">
         الورد بيتغير لوحده كل يوم، وشغال من غير إنترنت. النصوص من مصدرها، والمرجع مكتوب معاها.
       </p>
     </section>

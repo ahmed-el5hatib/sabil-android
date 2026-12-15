@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { AppState, Settings, ToolState } from '../../../shared/types'
-import { arabicError, humanBytes } from '../lib/format'
+import { arabicError, errorDetail, humanBytes } from '../lib/format'
 
 interface Props {
   state: AppState
@@ -20,16 +20,21 @@ export default function SettingsPanel({ state, onSettings, onTools }: Props): Re
   const [installing, setInstalling] = useState<string | null>(null)
   const [progress, setProgress] = useState<{ tool: string; received: number; total: number | null } | null>(null)
   const [toolError, setToolError] = useState<string | null>(null)
+  const [toolRaw, setToolRaw] = useState<string | null>(null)
 
-  const install = async (which: 'ytdlp' | 'ytdlp-newest' | 'ffmpeg'): Promise<void> => {
-    setInstalling(which)
+  /** Bring the download engine up to date without naming it on screen. */
+  const setup = async (): Promise<void> => {
+    setInstalling('setup')
     setToolError(null)
     const off = window.sabil.onToolProgress(setProgress)
     try {
-      const next = await window.sabil.installTool(which)
-      onTools(next)
+      let next = await window.sabil.installTool('ytdlp').catch(() => null)
+      if (next) onTools(next)
+      next = await window.sabil.installTool('ffmpeg').catch(() => null)
+      if (next) onTools(next)
     } catch (err) {
       setToolError(arabicError(String(err)))
+      setToolRaw(String(err))
     } finally {
       off()
       setInstalling(null)
@@ -54,10 +59,35 @@ export default function SettingsPanel({ state, onSettings, onTools }: Props): Re
       <div className="card">
         <h2 className="card-title">التنزيل</h2>
 
+        {!state.tools.ytdlp.available || !state.tools.ffmpeg.available ? (
+          <div className="notice">
+            <p>
+              التنزيل مش جاهز على الجهاز ده لسه. {installing ? 'بنجهّزه دلوقتي…' : 'دوس جهّزه وهيتظبط لوحده.'}
+            </p>
+            <div className="row">
+              <button type="button" className="ghost-button small" disabled={installing !== null} onClick={() => void setup()}>
+                {installing ? 'بنجهّز…' : 'جهّزه'}
+              </button>
+            </div>
+            {progress ? (
+              <p className="muted small">
+                {humanBytes(progress.received)}
+                {progress.total ? ` من ${humanBytes(progress.total)}` : ''}
+              </p>
+            ) : null}
+            {toolError ? (
+              <details>
+                <summary>التفاصيل</summary>
+                <pre className="tech-block">{errorDetail(toolRaw ?? '')}</pre>
+              </details>
+            ) : null}
+          </div>
+        ) : null}
+
         <div className="setting-row">
           <div>
             <div>مكان التنزيل</div>
-            <div className="muted small clamp">{settings.downloadDir}</div>
+            <div className="muted small path">{settings.downloadDir}</div>
           </div>
           <button type="button" className="ghost-button small" onClick={() => void pickFolder()}>
             تغيير
@@ -114,64 +144,6 @@ export default function SettingsPanel({ state, onSettings, onTools }: Props): Re
 
         <p className="muted small">
           التنزيل للاستخدام الشخصي. المحتوى ملك أصحابه، والتطبيق مش بيعيد نشره ولا بيوزّعه.
-        </p>
-      </div>
-
-      <div className="card">
-        <h2 className="card-title">أدوات التنزيل</h2>
-
-        <div className="setting-row">
-          <div>
-            <div>yt-dlp</div>
-            <div className="muted small">
-              {tools.ytdlp.available
-                ? `${tools.ytdlp.version ?? ''} — ${tools.ytdlp.how ?? ''}${
-                    tools.ytdlp.trust === 'verified' ? ' (متأكد من البصمة)' : ''
-                  }`
-                : 'مش متثبت'}
-            </div>
-          </div>
-          <div className="row">
-            <button type="button" className="ghost-button small" disabled={installing !== null} onClick={() => void install('ytdlp')}>
-              {installing === 'ytdlp' ? 'بيثبت…' : 'ثبّت'}
-            </button>
-            <button
-              type="button"
-              className="ghost-button small"
-              disabled={installing !== null}
-              onClick={() => void install('ytdlp-newest')}
-            >
-              {installing === 'ytdlp-newest' ? 'بيجيب…' : 'أحدث نسخة'}
-            </button>
-          </div>
-        </div>
-
-        <div className="setting-row">
-          <div>
-            <div>ffmpeg</div>
-            <div className="muted small">
-              {tools.ffmpeg.available ? tools.ffmpeg.path : 'مش موجود — من غيره الدمج والتحويل لصوت mp3 مش هيشتغل'}
-            </div>
-          </div>
-          {state.platform === 'win32' ? (
-            <button type="button" className="ghost-button small" disabled={installing !== null} onClick={() => void install('ffmpeg')}>
-              {installing === 'ffmpeg' ? 'بيثبت…' : 'ثبّت'}
-            </button>
-          ) : (
-            <span className="muted small">من مدير الحزم عندك</span>
-          )}
-        </div>
-
-        {progress ? (
-          <p className="muted small">
-            {progress.tool}: {humanBytes(progress.received)}
-            {progress.total ? ` من ${humanBytes(progress.total)}` : ''}
-          </p>
-        ) : null}
-        {toolError ? <p className="notice error">{toolError}</p> : null}
-
-        <p className="muted small">
-          الأدوات بتتنزّل من مصدرها الرسمي بإصدار مثبت، وبتتحقق من البصمة قبل ما تشتغل. أي ملف مش متحقق منه مش بيتشغّل.
         </p>
       </div>
 

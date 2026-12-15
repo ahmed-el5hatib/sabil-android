@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { AppState, Channel, ChannelLessons, Settings, ToolState } from '../../../shared/types'
+import { errorDetail } from '../lib/format'
 import { arabicError, humanDuration } from '../lib/format'
 import DownloadDialog, { type DownloadChoice } from './DownloadDialog'
 
@@ -40,17 +41,10 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
     []
   )
 
-  // Open the first channel that has an address, so the tab is never blank.
+  // Open the first verified channel, so the tab is never blank.
   useEffect(() => {
     if (selected) return
-    const first = channels.find((entry) => entry.url)
-    if (first) setSelected(first.id)
-  }, [channels, selected])
-
-  // Open the first channel that has an address, so the tab is never blank.
-  useEffect(() => {
-    if (selected) return
-    const first = channels.find((entry) => entry.url)
+    const first = channels.find((entry) => entry.verified && entry.url)
     if (first) setSelected(first.id)
   }, [channels, selected])
 
@@ -128,9 +122,9 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
 
       {needsTool ? (
         <p className="notice">
-          محرك التنزيل (yt-dlp) مش متثبت، فمش هيقدر يجيب قايمة الدروس.{' '}
+          التنزيل مش جاهز على الجهاز ده لسه، فمش هيقدر يجيب قايمة الدروس.{' '}
           <button type="button" className="link" onClick={onOpenSettings}>
-            ثبته من الإعدادات
+            جهّزه من الإعدادات
           </button>
         </p>
       ) : null}
@@ -141,11 +135,11 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
             <li key={entry.id}>
               <button
                 type="button"
-                className={`channel${selected === entry.id ? ' active' : ''}${entry.url ? '' : ' pending'}`}
+                className={`channel${selected === entry.id ? ' active' : ''}${entry.verified ? '' : ' pending'}`}
                 onClick={() => setSelected(entry.id)}
               >
                 <span className="channel-name">{entry.name}</span>
-                <span className="channel-state">{entry.url ? 'قناة' : 'لسه بيتحقق'}</span>
+                <span className="channel-state">{entry.verified ? 'قناة رسمية' : 'لسه بيتحقق'}</span>
               </button>
               {entry.id.startsWith('seed-') ? null : (
                 <button type="button" className="remove" title="شيل القناة" onClick={() => void removeChannel(entry.id)}>
@@ -160,16 +154,17 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
           {!channel ? (
             <div className="pad">
               <p className="muted">
-                {channels.some((entry) => entry.url)
+                {channels.some((entry) => entry.verified)
                   ? 'اختار قناة من اليمين.'
-                  : 'مفيش قناة متحقق منها لسه. القايمة اللي على اليمين أسماء مطلوبة وبتتحقق واحدة واحدة، ومش بنعرض ولا بنشغّل حاجة باسم شيخ قبل ما نتأكد إنها قناته الرسمية. تقدر تجرّب دلوقتي إنك تضيف قناة بنفسك من فوق.'}
+                  : 'مفيش قناة متحقق منها لسه. القايمة اللي على اليمين أسماء مطلوبة وبتتحقق واحدة واحدة، ومش بنعرض ولا بنشغّل حاجة باسم شيخ قبل ما نتأكد إنها قناته الرسمية.'}
               </p>
             </div>
-          ) : !channel.url ? (
+          ) : !channel.verified || !channel.url ? (
             <div className="pad">
               <p className="muted">
                 {channel.name}: القناة لسه بتتحقق. مش هنعرض ولا نشغّل حاجة باسمها قبل ما نتأكد إنها قناته الرسمية.
               </p>
+              {channel.note ? <p className="muted small">{channel.note}</p> : null}
             </div>
           ) : (
             <>
@@ -180,7 +175,17 @@ export default function Lessons({ channels, settings, tools, onChannels, onSetti
                 </button>
               </div>
 
-              {lessons?.error ? <p className="notice error">{arabicError(lessons.error)}</p> : null}
+              {channel.note ? <p className="muted small lesson-note">{channel.note}</p> : null}
+
+              {lessons?.error ? (
+                <div className="notice error">
+                  <p>{arabicError(lessons.error)}</p>
+                  <details>
+                    <summary>التفاصيل</summary>
+                    <pre className="tech-block">{errorDetail(lessons.error)}</pre>
+                  </details>
+                </div>
+              ) : null}
 
               {playing ? (
                 <div className={`player${audioOnly ? ' audio-only' : ''}`}>

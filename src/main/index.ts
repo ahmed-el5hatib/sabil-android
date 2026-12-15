@@ -1,4 +1,4 @@
-import { app, BrowserWindow, Menu, dialog, ipcMain, session, shell } from 'electron'
+import { app, BrowserWindow, Menu, dialog, ipcMain, nativeTheme, session, shell } from 'electron'
 import * as fs from 'node:fs'
 import * as path from 'node:path'
 import channelSeed from '../shared/content/channels.json'
@@ -20,6 +20,7 @@ import { DownloadQueue } from './engine/queue.js'
 import { describeChannel, fetchChannelLessons } from './engine/lessons.js'
 import { installFfmpeg, installYtDlp, installYtDlpNewest } from './engine/install-tools.js'
 import { toolTrust } from './engine/tool-integrity.js'
+import { splitBi } from '../shared/i18n-error.js'
 import { normalizeSettings, readJson, writeJson } from './engine/store.js'
 import { resolveFfmpeg, resolveYtDlp } from './engine/ytdlp.js'
 
@@ -35,12 +36,17 @@ const channelsFile = (): string => path.join(userData(), 'channels.json')
 const lessonsCacheFile = (): string => path.join(userData(), 'lessons-cache.json')
 const bundledDir = (): string | null => (app.isPackaged ? path.join(process.resourcesPath, 'bin') : null)
 
+/** A folder the app owns, with a name that makes sense on every platform. */
+function defaultDownloadDir(): string {
+  return path.join(app.getPath('documents'), 'Sabil')
+}
+
 function settings(): Settings {
-  return normalizeSettings(readJson<Partial<Settings>>(settingsFile(), {}), app.getPath('downloads'))
+  return normalizeSettings(readJson<Partial<Settings>>(settingsFile(), {}), defaultDownloadDir())
 }
 
 function saveSettings(patch: Partial<Settings>): Settings {
-  const next = normalizeSettings({ ...settings(), ...patch }, app.getPath('downloads'))
+  const next = normalizeSettings({ ...settings(), ...patch }, defaultDownloadDir())
   writeJson(settingsFile(), next)
   return next
 }
@@ -48,9 +54,13 @@ function saveSettings(patch: Partial<Settings>): Settings {
 /* --------------------------------------------------------------- channels */
 
 interface SeedChannel {
+  id?: string
   name: string
   url?: string
   channelId?: string
+  verified?: boolean
+  note?: string | null
+  addedAt?: number
 }
 
 /**
@@ -63,13 +73,13 @@ interface SeedChannel {
  */
 function channels(): Channel[] {
   const seed = (channelSeed.channels as SeedChannel[]).map((entry, index) => ({
-    id: `seed-${index}`,
+    id: entry.id ?? `seed-${index}`,
     name: entry.name,
     url: entry.url ?? '',
     channelId: entry.channelId ?? null,
-    verified: false,
-    note: entry.url ? null : 'لسه بيتحقق',
-    addedAt: 0
+    verified: entry.verified === true,
+    note: entry.note ?? (entry.verified === true ? null : 'لسه بيتحقق'),
+    addedAt: entry.addedAt ?? 0
   }))
   const mine = readJson<Channel[]>(channelsFile(), [])
   return [...seed, ...mine.filter((channel) => channel && channel.id)]
@@ -153,7 +163,7 @@ async function toolState(): Promise<ToolState> {
       available: Boolean(tool),
       path: tool?.path ?? null,
       version: tool?.version ?? null,
-      how: tool?.how ?? null,
+      how: tool?.how ? (splitBi(tool.how)?.ar ?? tool.how) : null,
       trust: await toolTrust(toolsDir(), fileName)
     },
     ffmpeg: { available: Boolean(ffmpeg), path: ffmpeg }
@@ -253,6 +263,20 @@ function registerIpc(): void {
     window?.webContents.send('sabil:tools', await toolState())
     return next
   })
+  ipcMain.handle('sabil:choose-binary', async (_event, which: 'ytdlp' | 'ffmpeg') => {
+    const exe = process.platform === 'win32' ? '.exe' : ''
+    const result = await dialog.showOpenDialog(window!, {
+      title: which === 'ytdlp' ? 'اختار ملف yt-dlp' : 'اختار ملف ffmpeg',
+      properties: ['openFile'],
+      filters: process.platform === 'win32' ? [{ name: which, extensions: [exe.replace('.', '')] }] : []
+    })
+    if (result.canceled || !result.filePaths[0]) return null
+    saveSettings(which === 'ytdlp' ? { ytdlpPath: result.filePaths[0] } : { ffmpegPath: result.filePaths[0] })
+    const state = await toolState()
+    window?.webContents.send('sabil:tools', state)
+    return state
+  })
+
   ipcMain.handle('sabil:choose-folder', async () => {
     const result = await dialog.showOpenDialog(window!, { properties: ['openDirectory', 'createDirectory'] })
     return result.canceled ? null : (result.filePaths[0] ?? null)
@@ -317,6 +341,7 @@ function createWindow(): void {
   // SABIL_SHOT=/path.png saves one screenshot and quits. Used for demos and
   // for checking the window without a person sitting in front of it.
   const shotPath = process.env['SABIL_SHOT']
+  const shotDelay = Number(process.env['SABIL_SHOT_DELAY'] ?? 2400)
   if (shotPath) {
     window.webContents.once('did-finish-load', () => {
       setTimeout(() => {
@@ -324,7 +349,7 @@ function createWindow(): void {
           fs.writeFileSync(shotPath, image.toPNG())
           app.quit()
         })
-      }, 2400)
+      }, shotDelay)
     })
   }
   window.webContents.setWindowOpenHandler(({ url }) => {
@@ -338,6 +363,10 @@ function createWindow(): void {
 }
 
 app.setName('Sabil')
+// A throwaway profile, so a demo run starts cold instead of reusing state.
+if (process.env['SABIL_USER_DATA']) app.setPath('userData', process.env['SABIL_USER_DATA'] as string)
+if (process.env['SABIL_THEME'] === 'dark') nativeTheme.themeSource = 'dark'
+if (process.env['SABIL_THEME'] === 'light') nativeTheme.themeSource = 'light'
 
 app.whenReady().then(() => {
   Menu.setApplicationMenu(null)

@@ -34,6 +34,8 @@ const api = {
   openFile: (id: string): Promise<{ ok: boolean }> => ipcRenderer.invoke('sabil:open-file', id),
   updateSettings: (patch: Partial<Settings>): Promise<Settings> => ipcRenderer.invoke('sabil:settings-update', patch),
   chooseFolder: (): Promise<string | null> => ipcRenderer.invoke('sabil:choose-folder'),
+  chooseBinary: (which: 'ytdlp' | 'ffmpeg'): Promise<ToolState | null> =>
+    ipcRenderer.invoke('sabil:choose-binary', which),
   tools: (): Promise<ToolState> => ipcRenderer.invoke('sabil:tools'),
   installTool: (which: 'ytdlp' | 'ytdlp-newest' | 'ffmpeg'): Promise<ToolState> => ipcRenderer.invoke('sabil:install-tool', which),
   saveImage: (dataUrl: string, suggestedName: string): Promise<SaveResult> =>

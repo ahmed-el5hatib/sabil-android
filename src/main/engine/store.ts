@@ -25,7 +25,7 @@ export function defaultSettings(downloadDir: string): Settings {
   return {
     downloadDir,
     quality: 'best',
-    audioOnly: false,
+    audioOnly: true,
     showShorts: false,
     maxConcurrent: 1,
     ytdlpPath: null,
@@ -43,7 +43,7 @@ export function normalizeSettings(input: Partial<Settings> | null, downloadDir: 
   return {
     downloadDir: typeof input.downloadDir === 'string' && input.downloadDir.trim() ? input.downloadDir : base.downloadDir,
     quality,
-    audioOnly: input.audioOnly === true,
+    audioOnly: input.audioOnly !== false,
     showShorts: input.showShorts === true,
     maxConcurrent: Math.min(3, Math.max(1, Math.round(Number(input.maxConcurrent) || 1))),
     ytdlpPath: typeof input.ytdlpPath === 'string' && input.ytdlpPath.trim() ? input.ytdlpPath : null,
