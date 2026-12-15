@@ -291,6 +291,11 @@ function registerIpc(): void {
     return next
   })
   // The Mushaf: text and page boundaries from Tanzil, read from disk.
+  ipcMain.handle('sabil:dump', (_event, payload: unknown) => {
+    fs.appendFileSync(path.join(userData(), 'mushaf-dump.jsonl'), `${JSON.stringify(payload)}\n`)
+    return { ok: true }
+  })
+
   ipcMain.handle('sabil:mushaf-meta', () => ({
     suras: quranData.suras,
     juzs: quranData.juzs,

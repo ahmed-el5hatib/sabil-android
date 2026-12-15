@@ -43,6 +43,9 @@ const api = {
   chooseBinary: (which: 'ytdlp' | 'ffmpeg'): Promise<ToolState | null> =>
     ipcRenderer.invoke('sabil:choose-binary', which),
   tools: (): Promise<ToolState> => ipcRenderer.invoke('sabil:tools'),
+  dump: process.env['SABIL_DUMP'] === '1',
+  startPage: process.env['SABIL_MUSHAF_PAGE'] ?? null,
+  reportDump: (payload: unknown) => ipcRenderer.invoke('sabil:dump', payload),
   mushafMeta: () => ipcRenderer.invoke('sabil:mushaf-meta'),
   mushafPage: (page: number) => ipcRenderer.invoke('sabil:mushaf-page', page),
   mushafOpen: (page: number) => ipcRenderer.invoke('sabil:mushaf-open', page),

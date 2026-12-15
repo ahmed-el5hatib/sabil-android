@@ -1800,6 +1800,7 @@ a {
    its foot where a mushaf puts it. */
 .mushaf-sheet {
   position: relative;
+  padding-inline-end: 30px;
   height: min(72vh, 640px);
   display: flex;
   background: var(--surface);
@@ -1860,7 +1861,8 @@ a {
 .mushaf-sura {
   border-top: 1px solid var(--bronze);
   border-bottom: 1px solid var(--bronze);
-  background: var(--gold-soft);
+  background: color-mix(in srgb, var(--bronze) 18%, transparent);
+  color: var(--bronze-ink, var(--ink));
   font-size: 0.85em;
   letter-spacing: 0;
 }
@@ -1878,11 +1880,29 @@ a {
 .mushaf-margin {
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-end: 4px;
+  inset-inline-end: -26px;
   inset-inline-start: auto;
   transform: translateY(-50%) rotate(90deg);
   transform-origin: center;
   font-size: var(--fs-micro);
   color: var(--bronze);
   white-space: nowrap;
+}
+
+/* One bronze family for the frame, the rosettes and the sura band. */
+@media (prefers-color-scheme: dark) {
+  .mushaf-sura {
+    background: color-mix(in srgb, var(--bronze) 26%, transparent);
+    color: #e6cf9f;
+  }
+}
+
+/* A word and its rosette are one box: no break between them, ever. */
+.nowrap {
+  white-space: nowrap;
+}
+
+.mushaf-marker {
+  unicode-bidi: isolate;
+  direction: rtl;
 }

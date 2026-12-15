@@ -85,16 +85,59 @@ function PageView({ data }: { data: PageData }): React.JSX.Element {
   }, [data.page])
 
   const blocks = useMemo(() => {
-    const out: Array<{ kind: 'sura'; name: string } | { kind: 'ayah'; item: PageAyah }> = []
+    const out: Array<{ kind: 'sura'; name: string } | { kind: 'ayah'; item: PageAyah; head: string; tail: string }> = []
     const headerAt = new Map<number, string>()
     for (const header of data.headers) headerAt.set(header.firstAyah, header.name)
     for (const item of data.ayahs) {
       const name = headerAt.get(item.number)
       if (name) out.push({ kind: 'sura', name })
-      out.push({ kind: 'ayah', item })
+      const cut = item.text.lastIndexOf(' ')
+      const head = cut > 0 ? `${item.text.slice(0, cut)} ` : ''
+      const tail = cut > 0 ? item.text.slice(cut + 1) : item.text
+      out.push({ kind: 'ayah', item, head, tail })
     }
     return out
   }, [data])
+
+  useEffect(() => {
+    const dump = (window.sabil as unknown as { dump?: boolean }).dump
+    if (!dump) return
+    const id = window.setTimeout(() => {
+      const page = box.current
+      if (!page) return
+      const items: Array<{ top: number; left: number; label: string; attached: boolean }> = []
+      let detached = 0
+      for (const ayah of Array.from(page.querySelectorAll('[data-ayah]')) as HTMLElement[]) {
+        const markerEl = ayah.querySelector('[data-marker]') as HTMLElement | null
+        if (!markerEl) continue
+        const box = markerEl.parentElement
+        const attached = Boolean(box && box.classList.contains('nowrap') && (box.textContent ?? '').length > (markerEl.textContent ?? '').length)
+        if (!attached) detached++
+        const markerRect = markerEl.getBoundingClientRect()
+        const boxRect = box?.getBoundingClientRect() ?? markerRect
+        // A marker that shares its unbreakable box with the last word can only
+        // be on that word's line, so the box check is the whole check.
+        items.push({
+          top: Math.round(markerRect.top),
+          left: markerRect.left,
+          label: `[${ayah.dataset.aya ?? ''}]`,
+          attached
+        })
+      }
+      items.sort((a, b) => a.top - b.top || b.left - a.left)
+      const lines: string[] = []
+      let lastTop = -999
+      for (const item of items) {
+        if (Math.abs(item.top - lastTop) > 6) {
+          lastTop = item.top
+          lines.push('')
+        }
+        lines[lines.length - 1] += `${item.label} `
+      }
+      void window.sabil.reportDump({ page: data.page, lines, bad: detached, total: items.length, detached })
+    }, 600)
+    return () => window.clearTimeout(id)
+  }, [data.page])
 
   return (
     <div className="mushaf-sheet">
@@ -107,9 +150,17 @@ function PageView({ data }: { data: PageData }): React.JSX.Element {
             {block.name}
           </div>
         ) : (
-          <span className="mushaf-ayah" key={`a-${block.item.number}`}>
-            {block.item.text}
-            <span className="mushaf-marker">{marker(block.item.aya)}</span>{' '}
+          <span className="mushaf-ayah" key={`a-${block.item.number}`} data-ayah={block.item.number} data-aya={block.item.aya}>
+            {block.head}
+            {/* The rosette belongs to the last word of its own ayah, so the two
+                are kept in one unbreakable box: it can never start a line
+                before the word it follows. */}
+            <span className="nowrap">
+              {block.tail}
+              <span className="mushaf-marker" data-marker={block.item.number}>
+                {marker(block.item.aya)}
+              </span>
+            </span>{' '}
           </span>
         )
       )}
@@ -134,7 +185,8 @@ export default function Mushaf(): React.JSX.Element {
       const next = (await window.sabil.mushafMeta()) as Meta
       setMeta(next)
       const first = (await window.sabil.mushafPage(1)) as PageData
-      setPage(first.lastPage || 1)
+      const forced = Number((window.sabil as unknown as { startPage?: string }).startPage ?? 0)
+      setPage(forced > 0 ? forced : first.lastPage || 1)
     })()
   }, [])
 
