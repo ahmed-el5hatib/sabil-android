@@ -1,0 +1,64 @@
+name: mobile-verify
+
+# Installs a published APK on a real Android system and screenshots it.
+# This exists because "it builds" is not "it opens": the only honest check is a
+# device booting the app and a picture of what the screen actually shows.
+on:
+  workflow_dispatch:
+    inputs:
+      apk_url:
+        description: Release asset URL to install
+        required: true
+
+jobs:
+  install-and-screenshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+            | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm
+
+      - name: Fetch the APK under test
+        run: |
+          curl -sSL "${{ inputs.apk_url }}" -o /tmp/sabil.apk
+          ls -l /tmp/sabil.apk
+          unzip -l /tmp/sabil.apk | grep -E 'assets/www/index.html|classes.dex'
+
+      - name: Boot the phone, install, open, screenshot
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: |
+            adb wait-for-device
+            adb shell settings put global window_animation_scale 0 || true
+            adb install -r /tmp/sabil.apk
+            adb logcat -c
+            adb shell am start -W -n app.sabil.mobile/.MainActivity
+            sleep 20
+            adb exec-out screencap -p > home.png
+            adb shell dumpsys activity activities | grep -E 'mResumedActivity|topResumedActivity' || true
+            adb logcat -d > logcat.txt
+            adb shell uiautomator dump /sdcard/ui.xml || true
+            adb pull /sdcard/ui.xml ui.xml || true
+            echo "--- app log lines ---"
+            grep -E 'Sabil|chromium|AndroidRuntime' logcat.txt | tail -60 || true
+
+      - name: Keep the evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: device-evidence
+          path: |
+            home.png
+            logcat.txt
+            ui.xml
