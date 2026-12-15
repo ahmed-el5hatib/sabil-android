@@ -1,0 +1,56 @@
+name: mobile
+
+# The APK is built here the same way it is built on a machine: one script, no
+# Gradle. A phone build that only works on one laptop is not a build.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'mobile/**']
+    paths:
+      - 'mobile/**'
+      - 'src/renderer/**'
+      - 'src/shared/**'
+      - '.github/workflows/mobile.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: build the apk
+        run: |
+          cd mobile
+          npm ci --no-audit --no-fund
+          cd android
+          ./build-apk.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sabil-android
+          path: mobile/android/dist/*.apk
+          if-no-files-found: error
+      - name: attach the apk to a release
+        if: startsWith(github.ref, 'refs/tags/mobile-v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -e
+          TAG="${GITHUB_REF#refs/tags/}"
+          VER="${TAG#mobile-v}"
+          {
+            echo "نسخة أندرويد من سبيل $VER."
+            echo ""
+            echo "الملف Sabil-$VER.apk بيتثبت على الموبايل على طول (لازم تسمح بالتثبيت من مصدر مش معروف)."
+            echo "التطبيق مش طالب صلاحية إنترنت، وكل حاجة جواه."
+          } > notes.md
+          gh release delete "$TAG" --yes || true
+          gh release create "$TAG" mobile/android/dist/*.apk --title "سبيل أندرويد $TAG" --notes-file notes.md

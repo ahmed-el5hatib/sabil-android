@@ -1,0 +1,206 @@
+/* --------------------------------------------------------------------------
+   The phone layer.
+
+   The desktop stylesheet is the source of the look: same colours, same fonts,
+   same cards. This file only changes the shape of the shell — a bar at the top,
+   four taps at the bottom, one column in between — and gives the type a little
+   more room to breathe on a small screen.
+   -------------------------------------------------------------------------- */
+
+:root {
+  --m-head: 58px;
+  --m-tabs: 62px;
+}
+
+html,
+body {
+  overscroll-behavior-y: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  /* A tap should not leave a grey flash on a card. */
+  -webkit-tap-highlight-color: transparent;
+}
+
+.m-app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  height: 100%;
+}
+
+/* -------------------------------------------------------------------- head */
+
+.m-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top) + 10px) 16px 10px;
+  background: var(--cream);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.m-head-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.m-name {
+  font-family: 'Aref Ruqaa', serif;
+  font-size: 20px;
+  color: var(--ink);
+}
+
+.m-sub {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.m-ver {
+  margin-inline-start: auto;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------------------- body */
+
+.m-main {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 14px 14px calc(var(--m-tabs) + env(safe-area-inset-bottom) + 18px);
+}
+
+.m-main .page {
+  max-width: none;
+  gap: 14px;
+}
+
+.m-main .page-head h1 {
+  font-size: 26px;
+}
+
+/* Two columns are a desktop luxury; the phone reads down the page. */
+.m-main .pair {
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.m-main .card {
+  padding: 16px 18px;
+}
+
+/* The verse card carries a share button in its corner; on a phone the text
+   runs into it, so the card gives the button its own band at the top. */
+.m-main .verse {
+  padding: 62px 18px 18px;
+}
+
+.m-main .verse-share {
+  inset-block-start: 12px;
+  inset-inline-start: 12px;
+  height: 36px;
+  padding: 0 14px;
+}
+
+/* A row of series is a tap target, not a line of text. */
+.m-main .series-row {
+  padding: 12px 2px;
+}
+
+.m-main .series-title {
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.m-main .chip {
+  height: 36px;
+}
+
+/* -------------------------------------------------------------------- tabs */
+
+.m-tabs {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  background: var(--cream);
+  border-top: 1px solid var(--line);
+}
+
+.m-tab {
+  min-height: 48px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 12px;
+  font-family: 'Cairo', system-ui, sans-serif;
+  font-size: 13px;
+  padding: 6px 2px;
+}
+
+.m-tab.active {
+  color: var(--ink);
+  background: var(--gold-soft);
+  box-shadow: inset 0 -3px 0 var(--gold);
+}
+
+/* ------------------------------------------------------------------- about */
+
+.about-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14.5px;
+  line-height: 1.85;
+}
+
+.about-list li {
+  position: relative;
+  padding-inline-start: 18px;
+}
+
+.about-list li::before {
+  content: '•';
+  position: absolute;
+  inset-inline-start: 2px;
+  color: var(--bronze);
+}
+
+/* ------------------------------------------------------------------- toast */
+
+.m-toast {
+  position: fixed;
+  inset-inline: 0;
+  bottom: calc(var(--m-tabs) + env(safe-area-inset-bottom) + 16px);
+  margin: 0 auto;
+  width: max-content;
+  max-width: 80%;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: var(--cream);
+  font-size: 13px;
+  z-index: 40;
+}
+
+@media (prefers-color-scheme: dark) {
+  .m-toast {
+    background: var(--navy-soft);
+    color: #16203a;
+  }
+}

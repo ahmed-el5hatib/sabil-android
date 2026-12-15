@@ -8,6 +8,7 @@ import { downloadSura, planFor, type ReciterEntry } from './engine/recite.js'
 import * as playlists from './engine/playlists.js'
 import * as khatma from './engine/khatma.js'
 import * as wirdLog from './engine/wird.js'
+import { wirdFor } from '../shared/wird.js'
 import wirdData from '../shared/content/wird.json'
 import duasData from '../shared/content/duas.json'
 import quranRaw from '../shared/content/quran.json'
@@ -213,36 +214,14 @@ async function toolState(): Promise<ToolState> {
 
 /* ------------------------------------------------------------------ wird */
 
-const MS_PER_DAY = 86_400_000
-const WIRD_ANCHOR = Date.UTC(2026, 0, 1)
-
-function dateKey(now = new Date()): string {
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-}
-
-function dayNumber(now = new Date()): number {
-  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())
-  return Math.floor((today - WIRD_ANCHOR) / MS_PER_DAY)
-}
-
 const verses = wirdData.verses as WirdItem[]
 const adhkar = wirdData.adhkar as WirdItem[]
 const dailyDuas = wirdData.duas as WirdItem[]
 const duaCategories = duasData.categories as DuaCategory[]
 
-function pick<T>(list: T[], index: number): T {
-  const at = ((index % list.length) + list.length) % list.length
-  return list[at]
-}
-
+/** Today's wird comes from the shared core, so the phone picks the same items. */
 function wirdToday(): WirdDay {
-  const day = dayNumber()
-  return {
-    dateKey: dateKey(),
-    verse: pick(verses, day),
-    dhikr: pick(adhkar, day),
-    dua: pick(dailyDuas, Math.floor(day / 2))
-  }
+  return wirdFor({ verses, adhkar, duas: dailyDuas })
 }
 
 /* ----------------------------------------------------------------- queue */

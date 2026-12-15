@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  سبيل على أندرويد.
+
+  The app asks for no permissions at all: the content ships inside the APK, the
+  wird is stored on the device, and a lesson opens in YouTube only when the
+  person taps it. That is why there is no INTERNET permission here — it is the
+  plain truth about what this build can do, not a claim.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="app.sabil.mobile"
+    android:versionCode="1"
+    android:versionName="0.1.0">
+
+  <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
+
+  <application
+      android:label="@string/app_name"
+      android:icon="@mipmap/ic_launcher"
+      android:theme="@style/SabilTheme"
+      android:allowBackup="true"
+      android:supportsRtl="true"
+      android:hardwareAccelerated="true">
+
+    <activity
+        android:name=".MainActivity"
+        android:exported="true"
+        android:label="@string/app_name"
+        android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|density|fontScale"
+        android:windowSoftInputMode="adjustResize">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

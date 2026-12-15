@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <!-- The cream field of the desktop window, carried to the system bars. -->
+  <style name="SabilTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">#F4EDE1</item>
+    <item name="android:statusBarColor">#F4EDE1</item>
+    <item name="android:navigationBarColor">#F4EDE1</item>
+    <item name="android:windowLightStatusBar">true</item>
+  </style>
+</resources>
