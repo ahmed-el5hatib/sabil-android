@@ -2068,3 +2068,19 @@ a {
 .reciter-pick { flex: 1; display: flex; gap: 10px; align-items: baseline; background: none; border: 0; font: inherit; color: inherit; cursor: pointer; text-align: start; }
 .star { background: none; border: 0; font-size: 18px; color: var(--bronze); cursor: pointer; }
 .badge.ok { color: var(--bronze); }
+
+.reciter-scroll { overflow-y: auto; max-height: 62vh; padding-inline-end: 4px; }
+.reciter-group-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0 2px;
+  padding: 6px 2px;
+  background: var(--bg, #f4ede1);
+  font-size: 13px;
+  color: var(--bronze);
+  border-bottom: 1px solid var(--line);
+}
+.sheet-close { white-space: nowrap; }

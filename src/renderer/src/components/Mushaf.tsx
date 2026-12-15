@@ -329,6 +329,39 @@ export default function Mushaf({
     return ordered.filter((entry) => bare(entry.name).includes(needle) || bare(entry.rewaya).includes(needle))
   }, [ordered, pickerQuery])
 
+  /** Headed sections, so the ordering is visible instead of implied. */
+  const groups = useMemo(() => {
+    const favouritesGroup: Reciter[] = []
+    const radio: Reciter[] = []
+    const byRewaya = new Map<string, Reciter[]>()
+    for (const entry of visible) {
+      if (favourites.includes(entry.id)) favouritesGroup.push(entry)
+      else if (RADIO_GENERATION.includes(entry.name)) radio.push(entry)
+      else {
+        const key = entry.rewaya || 'روايات أخرى'
+        if (!byRewaya.has(key)) byRewaya.set(key, [])
+        byRewaya.get(key)!.push(entry)
+      }
+    }
+    const out: Array<{ title: string; items: Reciter[] }> = []
+    if (favouritesGroup.length) out.push({ title: 'المفضّلون', items: favouritesGroup })
+    if (radio.length) out.push({ title: 'الجيل الذهبي لإذاعة القرآن', items: radio })
+    for (const [title, items] of [...byRewaya.entries()].sort((a, b) => a[0].localeCompare(b[0], 'ar'))) {
+      out.push({ title, items })
+    }
+    return out
+  }, [visible, favourites])
+
+  // Escape closes the sheet: this is a desktop app and he will reach for it.
+  useEffect(() => {
+    if (!pickerOpen) return
+    const onKey = (event: KeyboardEvent): void => {
+      if (event.key === 'Escape') setPickerOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [pickerOpen])
+
   const toggleFavourite = (id: string): void => {
     const next = favourites.includes(id) ? favourites.filter((entry) => entry !== id) : [...favourites, id]
     onSettings({ favouriteReciters: next })
@@ -454,6 +487,9 @@ export default function Mushaf({
           <div className="sheet" onClick={(event) => event.stopPropagation()}>
             <div className="sheet-head">
               <h2 className="card-title">القرّاء</h2>
+              <span className="muted small">
+                {reciters.length} نسخة تلاوة · {reciters.filter((entry) => entry.ayahBase).length} آية آية
+              </span>
               <input
                 className="sheet-search"
                 value={pickerQuery}
@@ -461,36 +497,46 @@ export default function Mushaf({
                 placeholder="دوّر باسم القارئ أو الرواية"
                 onChange={(event) => setPickerQuery(event.target.value)}
               />
-              <button type="button" className="link" onClick={() => setPickerOpen(false)}>
-                إغلاق
+              <button type="button" className="ghost-button small sheet-close" onClick={() => setPickerOpen(false)}>
+                × إغلاق
               </button>
             </div>
-            <ul className="reciter-list">
-              {visible.map((entry) => (
-                <li key={entry.id} className={entry.id === reciter ? 'active' : ''}>
-                  <button type="button" className="star" onClick={() => toggleFavourite(entry.id)} aria-label="مفضّل">
-                    {favourites.includes(entry.id) ? '★' : '☆'}
-                  </button>
-                  <button
-                    type="button"
-                    className="reciter-pick"
-                    onClick={() => {
-                      setReciter(entry.id)
-                      stopRecite()
-                      setReciteNote(null)
-                      setPickerOpen(false)
-                    }}
-                  >
-                    <span className="reciter-name">{entry.name}</span>
-                    <span className="muted small">{[entry.rewaya, entry.style].filter(Boolean).join(' · ')}</span>
-                  </button>
-                  <span className={`badge ${entry.ayahBase ? 'ok' : 'soft'}`}>
-                    {entry.ayahBase ? 'آية آية' : 'سورة كاملة'}
-                  </span>
-                </li>
+            <div className="reciter-scroll">
+              {groups.map((group) => (
+                <section key={group.title} className="reciter-group">
+                  <h3 className="reciter-group-head">
+                    <span>{group.title}</span>
+                    <span className="muted small">{group.items.length}</span>
+                  </h3>
+                  <ul className="reciter-list">
+                    {group.items.map((entry) => (
+                      <li key={entry.id} className={entry.id === reciter ? 'active' : ''}>
+                        <button type="button" className="star" onClick={() => toggleFavourite(entry.id)} aria-label="مفضّل">
+                          {favourites.includes(entry.id) ? '★' : '☆'}
+                        </button>
+                        <button
+                          type="button"
+                          className="reciter-pick"
+                          onClick={() => {
+                            setReciter(entry.id)
+                            stopRecite()
+                            setReciteNote(null)
+                            setPickerOpen(false)
+                          }}
+                        >
+                          <span className="reciter-name">{entry.name}</span>
+                          <span className="muted small">{[entry.rewaya, entry.style].filter(Boolean).join(' · ')}</span>
+                        </button>
+                        <span className={`badge ${entry.ayahBase ? 'ok' : 'soft'}`}>
+                          {entry.ayahBase ? 'آية آية' : 'سورة كاملة'}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               ))}
-              {visible.length === 0 ? <li className="muted small">مفيش قارئ بالاسم ده.</li> : null}
-            </ul>
+              {groups.length === 0 ? <p className="muted small">مفيش قارئ بالاسم ده.</p> : null}
+            </div>
           </div>
         </div>
       ) : null}
