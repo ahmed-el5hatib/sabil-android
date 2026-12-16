@@ -1309,3 +1309,56 @@ body,
   gap: 8px;
   margin-top: 8px;
 }
+
+/* ------------------------------------------- v0.12.0 mobile responsive additions */
+
+.names-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.name-calligraphy {
+  font-size: 26px;
+}
+
+.ibadah-nudges {
+  grid-template-columns: 1fr;
+}
+
+.insights-kpis {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.m-note-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(244, 237, 225, 0.08);
+  border: 1px solid rgba(232, 199, 101, 0.25);
+}
+
+.m-note-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--gold-on-navy);
+}
+
+.m-note-compose {
+  display: flex;
+  gap: 6px;
+}
+
+.m-note-input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(244, 237, 225, 0.25);
+  background: #14213d;
+  color: var(--on-navy);
+  font-size: 13px;
+}

@@ -409,6 +409,11 @@ export default function App(): React.JSX.Element {
         onSettings={(patch) => void patchSettings(patch)}
         onOpenWird={() => setTab('wird')}
         onOpenAdhkari={() => setTab('adhkar')}
+        onOpenMushafPage={(page) => {
+          setStartPage(page)
+          setTab('mushaf')
+        }}
+        onOpenDuas={() => setTab('duas')}
         onPlay={playDesktopTrack}
         onPlayQueue={playDesktopQueue}
       />

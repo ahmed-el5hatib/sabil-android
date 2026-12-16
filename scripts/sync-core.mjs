@@ -34,9 +34,11 @@ const CORE_FILES = [
   'src/shared/companion.ts',
   'src/shared/directory.ts',
   'src/shared/ebooks.ts',
+  'src/shared/hijri.ts',
   'src/shared/i18n-error.ts',
   'src/shared/ipc.ts',
   'src/shared/khatma.ts',
+  'src/shared/lesson-notes.ts',
   'src/shared/library-core.ts',
   'src/shared/mushaf.ts',
   'src/shared/numerals.ts',
@@ -44,11 +46,13 @@ const CORE_FILES = [
   'src/shared/prayer.ts',
   'src/shared/rss.ts',
   'src/shared/settings.ts',
+  'src/shared/stats.ts',
   'src/shared/types.ts',
   'src/shared/wird.ts',
   'src/shared/content/adhkar.json',
   'src/shared/content/channels.json',
   'src/shared/content/duas.json',
+  'src/shared/content/names99.json',
   'src/shared/content/quran.json',
   'src/shared/content/reciters.json',
   'src/shared/content/series.json',
@@ -74,6 +78,7 @@ const CORE_FILES = [
   'src/renderer/src/components/Num.tsx',
   'src/renderer/src/components/Player.tsx',
   'src/renderer/src/components/Search.tsx',
+  'src/renderer/src/components/ShareCard.tsx',
   'src/renderer/src/components/Thumb.tsx'
 ]
 

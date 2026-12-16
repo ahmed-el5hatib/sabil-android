@@ -162,11 +162,17 @@ function saveReflectionsList(list: Reflection[]): Reflection[] {
 export function exportBackupJson(): string {
   let tasbih: unknown = undefined
   let adhkar: unknown = undefined
+  let activity: unknown = undefined
+  let lessonNotes: unknown[] | undefined = undefined
   try {
     const tRaw = window.localStorage.getItem('sabil.tasbih.v1')
     if (tRaw) tasbih = JSON.parse(tRaw)
     const aRaw = window.localStorage.getItem('sabil.adhkar.log.v1')
     if (aRaw) adhkar = JSON.parse(aRaw)
+    const actRaw = window.localStorage.getItem('sabil.activity.v1')
+    if (actRaw) activity = JSON.parse(actRaw)
+    const lnRaw = window.localStorage.getItem('sabil.lesson-notes.v1')
+    if (lnRaw) lessonNotes = JSON.parse(lnRaw)
   } catch {
     // ignore
   }
@@ -180,7 +186,9 @@ export function exportBackupJson(): string {
     reflections: loadReflections(),
     positions: readJson<PlaybackPosition[]>(POSITIONS_KEY, []),
     tasbih,
-    adhkar
+    adhkar,
+    activity,
+    lessonNotes
   })
   return JSON.stringify(payload, null, 2)
 }
@@ -202,6 +210,8 @@ export function importBackupJson(rawText: string): { ok: true } | { ok: false; e
   try {
     if (d.tasbih) window.localStorage.setItem('sabil.tasbih.v1', JSON.stringify(d.tasbih))
     if (d.adhkar) window.localStorage.setItem('sabil.adhkar.log.v1', JSON.stringify(d.adhkar))
+    if (d.activity) window.localStorage.setItem('sabil.activity.v1', JSON.stringify(d.activity))
+    if (Array.isArray(d.lessonNotes)) window.localStorage.setItem('sabil.lesson-notes.v1', JSON.stringify(d.lessonNotes))
   } catch {
     // ignore
   }

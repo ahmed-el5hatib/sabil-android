@@ -1,4 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import {
+  deleteLessonNote,
+  formatNotesForCopy,
+  loadLessonNotes,
+  searchLessonNotes,
+  type LessonNote
+} from '@core/src/shared/lesson-notes'
 import { clockTime, count, pageNumber } from '@core/src/shared/numerals'
 import type { Playlist, PlaylistItem } from '@core/src/shared/playlists'
 import type { PlaybackPosition } from '@core/src/shared/types'
@@ -77,6 +84,9 @@ export default function Playlists({
   const [code, setCode] = useState<string | null>(null)
   const [paste, setPaste] = useState('')
   const [note, setNote] = useState<string | null>(null)
+  const [lessonNotes, setLessonNotes] = useState<LessonNote[]>(() => loadLessonNotes())
+  const [notesQuery, setNotesQuery] = useState('')
+  const filteredNotes = useMemo(() => searchLessonNotes(lessonNotes, notesQuery), [lessonNotes, notesQuery])
 
   const refresh = async (): Promise<void> => {
     const next = (await window.sabil.playlists()) as Playlist[]
@@ -206,6 +216,91 @@ export default function Playlists({
                     const res = (await window.sabil.favoriteToggle(item)) as { favorites: PlaylistItem[] }
                     onFavoritesChange(res.favorites ?? [])
                   }}
+                >
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </article>
+
+      <article className="card">
+        <div className="m-card-head-row">
+          <h2 className="card-title" style={{ margin: 0 }}>
+            ✎ فوائدي (<Num>{count(lessonNotes.length)}</Num>)
+          </h2>
+          {filteredNotes.length > 0 ? (
+            <button
+              type="button"
+              className="ghost-button small"
+              onClick={async () => {
+                const ok = await copyToClipboard(formatNotesForCopy(filteredNotes))
+                if (ok) setNote('اتنسخت كل الفوائد.')
+              }}
+            >
+              نسخ الكل
+            </button>
+          ) : null}
+        </div>
+        {lessonNotes.length > 0 ? (
+          <input
+            className="playlist-input"
+            style={{ width: '100%', marginTop: 8, marginBottom: 8 }}
+            value={notesQuery}
+            placeholder="دوّر في فوائد الدروس…"
+            onChange={(e) => setNotesQuery(e.target.value)}
+          />
+        ) : null}
+        {filteredNotes.length === 0 ? (
+          <p className="card-note">
+            {lessonNotes.length === 0
+              ? 'وأنت بتسمع أي درس اضغط «+ فائدة» في المشغّل عشان تحفظ الفائدة بالتوقيت وترجع لها بضغطة واحدة.'
+              : 'مفيش فائدة مطابقة للبحث ده.'}
+          </p>
+        ) : (
+          <ul className="playlist-tracks">
+            {filteredNotes.map((entry) => (
+              <li key={entry.id} className="playlist-track" style={{ alignItems: 'flex-start' }}>
+                <button
+                  type="button"
+                  className="playlist-track-name"
+                  onClick={() =>
+                    onPlay(
+                      [
+                        entry.audioUrl
+                          ? {
+                              kind: 'audio',
+                              id: entry.videoId,
+                              title: entry.title,
+                              subtitle: entry.channel ?? 'درس',
+                              url: entry.audioUrl,
+                              startSeconds: entry.seconds
+                            }
+                          : {
+                              kind: 'video',
+                              id: entry.videoId,
+                              videoId: entry.videoId.startsWith('pl:') ? undefined : entry.videoId,
+                              playlistId: entry.playlistId ?? undefined,
+                              title: entry.title,
+                              subtitle: entry.channel ?? 'درس',
+                              startSeconds: entry.seconds
+                            }
+                      ],
+                      0
+                    )
+                  }
+                >
+                  <span>{entry.text}</span>
+                  <span className="playlist-track-sub">
+                    {entry.title} · عند <Num>{clockTime(entry.seconds)}</Num>
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  className="playlist-track-drop"
+                  aria-label="احذف الفائدة"
+                  onClick={() => setLessonNotes(deleteLessonNote(entry.id))}
                 >
                   ✕
                 </button>

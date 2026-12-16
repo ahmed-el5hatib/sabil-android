@@ -1,8 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import {
+  addLessonNote,
+  deleteLessonNote,
+  loadLessonNotes,
+  type LessonNote
+} from '@core/src/shared/lesson-notes'
 import { clockTime, count, pageNumber, percentLabel, speedLabel, toArabicDigits } from '@core/src/shared/numerals'
 import { Num } from '@core/src/renderer/src/components/Num'
 import Thumb from '@core/src/renderer/src/components/Thumb'
 import type { PlaylistItem } from '@core/src/shared/playlists'
+import { recordListenSeconds } from '@core/src/shared/stats'
 import { clearPlaybackPosition, savePlaybackPosition } from '../api'
 import { downloadTrack, isDownloaded, localPath } from '../downloads'
 import { trackKey, type Track } from './types'
@@ -111,6 +118,10 @@ export default function Player({
   const [added, setAdded] = useState('')
   const [downloadedNow, setDownloadedNow] = useState(false)
   const [showQueue, setShowQueue] = useState(false)
+  const [notesOpen, setNotesOpen] = useState(false)
+  const [noteDraft, setNoteDraft] = useState('')
+  const [noteStampSec, setNoteStampSec] = useState(0)
+  const [trackNotes, setTrackNotes] = useState<LessonNote[]>([])
 
   const [ytPlaying, setYtPlaying] = useState(false)
   const [ytStarted, setYtStarted] = useState(false)
@@ -155,6 +166,9 @@ export default function Player({
     setYtDurSec(track.durationSeconds ?? 0)
     setDownloadedNow(Boolean(track.url && isDownloaded({ ...track, kind: 'audio' })))
     setPreferAudio(hasDirectAudio ? true : defaultAudioOnly)
+    setTrackNotes(loadLessonNotes().filter((n) => n.videoId === trackKey(track)))
+    setNotesOpen(false)
+    setNoteDraft('')
     userPausedRef.current = false
     ytStartedRef.current = false
     ytNudgeCountRef.current = 0
@@ -372,6 +386,12 @@ export default function Player({
   }, [engine, embedUrl, track, index, queue.length, onIndex, postYt])
 
   const playing = engine === 'embed' ? ytPlaying : (state?.playing ?? false)
+  // Record active listening time for the local 28-day Worship & Learning Insights dashboard.
+  useEffect(() => {
+    if (!playing) return
+    const timer = window.setInterval(() => recordListenSeconds(15), 15_000)
+    return () => window.clearInterval(timer)
+  }, [playing])
   const positionSec = engine === 'embed' ? ytPosSec : (state?.position ?? 0) / 1000
   const durationSec =
     engine === 'embed'
@@ -702,6 +722,17 @@ export default function Player({
               </button>
             ) : null}
 
+            <button
+              type="button"
+              className="m-download"
+              onClick={() => {
+                if (!notesOpen) setNoteStampSec(Math.floor(positionSec))
+                setNotesOpen((v) => !v)
+              }}
+            >
+              + فائدة{trackNotes.length > 0 ? ` (${toArabicDigits(trackNotes.length)})` : ''}
+            </button>
+
             {queue.length > 1 ? (
               <button type="button" className="m-download" onClick={() => setShowQueue((v) => !v)}>
                 القائمة (<Num>{pageNumber(queue.length)}</Num>)
@@ -711,6 +742,74 @@ export default function Player({
         ) : null}
 
         {added ? <p className="m-player-note">{added}</p> : null}
+        {notesOpen && track ? (
+          <div className="m-note-box">
+            <div className="m-note-head">
+              <span>
+                فائدة عند <Num>{clockTime(noteStampSec)}</Num>
+              </span>
+              <button type="button" className="m-download" onClick={() => setNotesOpen(false)}>
+                إخفاء
+              </button>
+            </div>
+            <div className="m-note-compose">
+              <input
+                className="m-note-input"
+                value={noteDraft}
+                placeholder="اكتب فائدة سمعتها هنا…"
+                onChange={(e) => setNoteDraft(e.target.value)}
+              />
+              <button
+                type="button"
+                className="m-download"
+                disabled={!noteDraft.trim()}
+                onClick={() => {
+                  const key = trackKey(track)
+                  const all = addLessonNote({
+                    videoId: key,
+                    playlistId: track.playlistId ?? null,
+                    audioUrl: track.url ?? null,
+                    title: track.title,
+                    channel: track.subtitle,
+                    seconds: noteStampSec,
+                    text: noteDraft
+                  })
+                  setTrackNotes(all.filter((n) => n.videoId === key))
+                  setNoteDraft('')
+                  setAdded('اتحفظت الفائدة في «قوائمي ← فوائدي»')
+                }}
+              >
+                احفظ
+              </button>
+            </div>
+            {trackNotes.length > 0 ? (
+              <ul className="m-queue-list">
+                {trackNotes.map((entry) => (
+                  <li key={entry.id}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <button type="button" style={{ flex: 1 }} onClick={() => seekSeconds(entry.seconds)}>
+                        <span className="m-pill-gold">
+                          <Num>{clockTime(entry.seconds)}</Num>
+                        </span>
+                        <span className="m-queue-title">{entry.text}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="m-download"
+                        onClick={() => {
+                          const key = trackKey(track)
+                          setTrackNotes(deleteLessonNote(entry.id).filter((n) => n.videoId === key))
+                        }}
+                      >
+                        ✕
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        ) : null}
         {errorMessage ? <p className="m-player-note m-warn">{errorMessage}</p> : null}
 
         {embedStalled && engine === 'embed' ? (
