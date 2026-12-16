@@ -6,11 +6,6 @@ on:
   push:
     branches: [main, 'mobile/**']
     tags: ['v*']
-    paths:
-      - 'core-lock.json'
-      - 'scripts/sync-core.mjs'
-      - 'mobile/**'
-      - '.github/workflows/mobile.yml'
 
 permissions:
   contents: write

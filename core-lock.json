@@ -1,6 +1,6 @@
 {
   "repo": "https://github.com/ahmed-el5hatib/sabil-app.git",
-  "commit": "13f7335304903daba0fb4763db1c0c0e31557495",
+  "commit": "d0cd08a25d1bd4d81314c6e4a0f0bf82f2556ebc",
   "files": {
     "docs/arabic-numbers.md": "33c1ca3d863732a209fbb667e5f3633a7a0ddf9e1be760ca1e331ff0d2fa3437",
     "src/shared/arabic.ts": "7836a514ce0e59ab2624e414bf1cefd6c4decd16b265c5a0b8d784c5035a02f3",
@@ -26,7 +26,7 @@
     "src/renderer/src/assets/fonts/Cairo.ttf": "667c987182391c91f4e57a2f455b1794fb5e3ee6ca4ef3383e86bb690fa9c964",
     "src/renderer/src/lib/arabic.ts": "5488d3e2f97585a397359a705387e4401c2ada9e202ef0a008770832ad9fe008",
     "src/renderer/src/lib/format.ts": "4d71e3512270f86fd09b6eaa0195f719b46b7b7b40651026cbf44d5c73400db6",
-    "src/renderer/src/styles.css": "5e96b319c68a10399909359df895bdca033a39e3e6711446829d424bb9629c08",
+    "src/renderer/src/styles.css": "731c56afcc7db06265a6a321e8fb3f9ba9d7da896ef7bd71c39b0170f6aae621",
     "src/renderer/src/components/DownloadDialog.tsx": "de32f7eeb3ab4ea93ce93543970a2080ce1d65ca3efbabfb04ade81222988ad4",
     "src/renderer/src/components/Duas.tsx": "647ca53eca0ddcc3d1d25526326e53df5f844f7779e330cf6495d1876b2497f9",
     "src/renderer/src/components/ErrorBoundary.tsx": "08643f6de7e60baabb3c5d82f8c752e097ef58587f9f66d4ab901d0195f7ade4",

@@ -96,7 +96,58 @@ export default function App(): React.JSX.Element {
   const [playing, setPlaying] = useState(0)
   const [drawer, setDrawer] = useState(() => new URLSearchParams(window.location.search).get('drawer') === '1')
   const [toast, setToast] = useState<string | null>(null)
+  const [updateInfo, setUpdateInfo] = useState<{
+    status: 'idle' | 'checking' | 'available' | 'latest' | 'error'
+    version?: string
+    message?: string
+  }>({ status: 'idle' })
   const touch = useRef<{ x: number; y: number } | null>(null)
+
+  useEffect(() => {
+    window.__sabilUpdateStatus = (raw: string) => {
+      try {
+        const parsed = JSON.parse(raw) as { status?: string; version?: string; message?: string }
+        if (parsed.status === 'available' || parsed.status === 'latest' || parsed.status === 'error') {
+          setUpdateInfo({ status: parsed.status, version: parsed.version, message: parsed.message })
+        }
+      } catch {
+        setUpdateInfo({ status: 'error', message: 'تعذر قراءة حالة التحديث.' })
+      }
+    }
+    try {
+      window.SabilNative?.checkUpdateQuiet?.()
+    } catch {
+      // silent background check
+    }
+    return () => {
+      window.__sabilUpdateStatus = null
+    }
+  }, [])
+
+  const checkUpdatesFromDrawer = (): void => {
+    if (!window.SabilNative?.checkUpdate) {
+      setUpdateInfo({ status: 'latest' })
+      return
+    }
+    setUpdateInfo({ status: 'checking' })
+    try {
+      window.SabilNative.checkUpdate()
+    } catch {
+      setUpdateInfo({ status: 'error', message: 'تعذر التحقق من التحديث.' })
+    }
+  }
+
+  const installUpdateFromDrawer = (): void => {
+    try {
+      if (window.SabilNative?.installUpdate) {
+        window.SabilNative.installUpdate()
+      } else {
+        window.SabilNative?.checkUpdate?.()
+      }
+    } catch {
+      setUpdateInfo({ status: 'error', message: 'تعذر بدء تنزيل التحديث.' })
+    }
+  }
 
   const refreshRecent = useCallback(() => {
     setRecent(loadPositions())
@@ -389,9 +440,9 @@ export default function App(): React.JSX.Element {
       <header className="m-head">
         <button
           type="button"
-          className="m-menu"
+          className={`m-menu${updateInfo.status === 'available' ? ' has-update' : ''}`}
           onClick={() => setDrawer((open) => !open)}
-          aria-label="الأقسام"
+          aria-label={updateInfo.status === 'available' ? 'الأقسام — فيه تحديث جديد' : 'الأقسام'}
           aria-expanded={drawer}
         >
           <span />
@@ -453,7 +504,31 @@ export default function App(): React.JSX.Element {
         </ul>
 
         <div className="m-drawer-foot">
-          نسخة <Ltr>{state.version}</Ltr>
+          {updateInfo.status === 'available' ? (
+            <button type="button" className="m-drawer-update available" onClick={installUpdateFromDrawer}>
+              <span>تحديث متاح</span>
+              {updateInfo.version ? <Ltr>{updateInfo.version}</Ltr> : null}
+              <span>· نزّل الآن</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="m-drawer-update"
+              disabled={updateInfo.status === 'checking'}
+              onClick={checkUpdatesFromDrawer}
+            >
+              {updateInfo.status === 'checking'
+                ? 'بيتحقق من التحديث…'
+                : updateInfo.status === 'latest'
+                  ? 'على آخر نسخة ✓'
+                  : updateInfo.status === 'error'
+                    ? 'إعادة التحقق من التحديث'
+                    : 'تحقق من التحديث'}
+            </button>
+          )}
+          <div className="m-drawer-ver">
+            نسخة <Ltr>{state.version}</Ltr>
+          </div>
         </div>
       </nav>
 

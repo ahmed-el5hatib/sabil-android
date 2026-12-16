@@ -41,6 +41,7 @@ public class Updater {
   private final Object lock = new Object();
   private boolean checking = false;
   private final List<Callback> pendingCallbacks = new ArrayList<>();
+  private volatile UpdateChecker.Release latestRelease = null;
 
   Updater(Activity activity) {
     this.activity = activity;
@@ -63,14 +64,32 @@ public class Updater {
   }
 
   void checkQuietly() {
-    run(false, null);
+    run(false, true, null);
+  }
+
+  void checkQuietlyForWeb(Callback callback) {
+    run(false, false, callback);
   }
 
   void checkForWeb(Callback callback) {
-    run(true, callback);
+    run(true, true, callback);
   }
 
-  private void run(final boolean interactive, final Callback callback) {
+  void installLatest() {
+    final UpdateChecker.Release cached = latestRelease;
+    if (cached != null) {
+      ui.post(new Runnable() {
+        @Override
+        public void run() {
+          download(cached);
+        }
+      });
+      return;
+    }
+    checkForWeb(null);
+  }
+
+  private void run(final boolean interactive, final boolean showDialog, final Callback callback) {
     synchronized (lock) {
       if (callback != null) pendingCallbacks.add(callback);
       if (checking) return;
@@ -86,6 +105,7 @@ public class Updater {
         } catch (Exception error) {
           failure = error.getClass().getSimpleName();
         }
+        latestRelease = found;
         final UpdateChecker.Release release = found;
         final String why = failure;
         final List<Callback> deliver;
@@ -102,7 +122,7 @@ public class Updater {
             for (Callback cb : deliver) {
               try { cb.onResult(payload); } catch (Exception ignored) {}
             }
-            if (release != null) offer(release);
+            if (release != null && showDialog) offer(release);
             else if (interactive && deliver.isEmpty()) {
               Toast.makeText(activity, "إنت على آخر نسخة.", Toast.LENGTH_SHORT).show();
             }

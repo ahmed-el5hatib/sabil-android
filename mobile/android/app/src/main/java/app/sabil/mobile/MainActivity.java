@@ -655,19 +655,43 @@ public class MainActivity extends Activity {
       dispatchService(intent, false);
     }
 
+    private void emitUpdateResult(final String json) {
+      runOnUiThread(new Runnable() {
+        @Override
+        public void run() {
+          String quoted = JSONObject.quote(json);
+          web.evaluateJavascript(
+              "if(window.__sabilUpdate)window.__sabilUpdate(" + quoted + ");"
+              + "if(window.__sabilUpdateStatus)window.__sabilUpdateStatus(" + quoted + ");",
+              null
+          );
+        }
+      });
+    }
+
     @JavascriptInterface
     public void checkUpdate() {
       updater.checkForWeb(new Updater.Callback() {
         @Override
         public void onResult(final String json) {
-          runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-              web.evaluateJavascript("window.__sabilUpdate && window.__sabilUpdate(" + JSONObject.quote(json) + ")", null);
-            }
-          });
+          emitUpdateResult(json);
         }
       });
+    }
+
+    @JavascriptInterface
+    public void checkUpdateQuiet() {
+      updater.checkQuietlyForWeb(new Updater.Callback() {
+        @Override
+        public void onResult(final String json) {
+          emitUpdateResult(json);
+        }
+      });
+    }
+
+    @JavascriptInterface
+    public void installUpdate() {
+      updater.installLatest();
     }
   }
 }

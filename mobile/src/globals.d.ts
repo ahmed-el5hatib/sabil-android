@@ -11,6 +11,8 @@ declare global {
     playbackFromServer?(): boolean
     appVersion?(): string
     checkUpdate?(): void
+    checkUpdateQuiet?(): void
+    installUpdate?(): void
     thumbCacheBytes?(): number
     clearThumbCache?(): void
     downloadStart?(url: string, name: string): void
@@ -51,6 +53,7 @@ declare global {
       [key: string]: any
     }
     __sabilUpdate?: ((json: string) => void) | null
+    __sabilUpdateStatus?: ((json: string) => void) | null
     __sabilCloseDrawer?: (() => void) | null
   }
 }
