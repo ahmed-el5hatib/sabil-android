@@ -28,6 +28,7 @@ const CORE_FILES = [
   'docs/arabic-numbers.md',
   'src/shared/arabic.ts',
   'src/shared/channels.ts',
+  'src/shared/companion.ts',
   'src/shared/directory.ts',
   'src/shared/i18n-error.ts',
   'src/shared/ipc.ts',
@@ -62,6 +63,7 @@ const CORE_FILES = [
   'src/renderer/src/components/Mushaf.tsx',
   'src/renderer/src/components/Num.tsx',
   'src/renderer/src/components/Player.tsx',
+  'src/renderer/src/components/Search.tsx',
   'src/renderer/src/components/Thumb.tsx'
 ]
 

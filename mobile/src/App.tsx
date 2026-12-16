@@ -11,6 +11,7 @@ import Logo from '@core/src/renderer/src/components/Logo'
 import Mushaf from '@core/src/renderer/src/components/Mushaf'
 import { Ltr } from '@core/src/renderer/src/components/Num'
 import type { Track as DesktopTrack } from '@core/src/renderer/src/components/Player'
+import Search from '@core/src/renderer/src/components/Search'
 import { loadPositions } from './api'
 import Player from './player/Player'
 import { RECITERS, suraQueue } from './player/queue'
@@ -56,6 +57,7 @@ const SECTIONS: Section[] = [
 const VALID_TABS = new Set<string>(SECTIONS.map((s) => s.id))
 
 function desktopTrackToMobile(t: DesktopTrack): Track {
+  const startSeconds = typeof t.startSeconds === 'number' && t.startSeconds > 0 ? t.startSeconds : undefined
   if (t.audioUrl) {
     return {
       kind: 'audio',
@@ -63,7 +65,8 @@ function desktopTrackToMobile(t: DesktopTrack): Track {
       title: t.title,
       subtitle: t.channel ?? 'تلاوة',
       url: t.audioUrl,
-      durationSeconds: t.durationSeconds
+      durationSeconds: t.durationSeconds,
+      startSeconds
     }
   }
   const isPlaylistOnly = t.videoId.startsWith('pl:')
@@ -74,7 +77,8 @@ function desktopTrackToMobile(t: DesktopTrack): Track {
     playlistId: t.playlistId ?? (isPlaylistOnly ? t.videoId.slice(3) : undefined),
     title: t.title,
     subtitle: t.channel ?? 'درس',
-    durationSeconds: t.durationSeconds
+    durationSeconds: t.durationSeconds,
+    startSeconds
   }
 }
 
@@ -95,6 +99,8 @@ export default function App(): React.JSX.Element {
   const [queue, setQueue] = useState<Track[]>([])
   const [playing, setPlaying] = useState(0)
   const [playerMinimized, setPlayerMinimized] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
+  const [focusDuaCat, setFocusDuaCat] = useState<string | null>(null)
   const [drawer, setDrawer] = useState(() => new URLSearchParams(window.location.search).get('drawer') === '1')
   const [toast, setToast] = useState<string | null>(null)
   const [updateInfo, setUpdateInfo] = useState<{
@@ -306,6 +312,7 @@ export default function App(): React.JSX.Element {
           settings={state.settings}
           onSettings={(patch) => void patchSettings(patch)}
           startPage={startPage}
+          onPlay={playDesktopTrack}
         />
       )
     }
@@ -360,7 +367,7 @@ export default function App(): React.JSX.Element {
         />
       )
     }
-    if (tab === 'duas') return <Duas categories={duas} />
+    if (tab === 'duas') return <Duas categories={duas} initialCategory={focusDuaCat} />
     if (tab === 'downloads') return <Downloads onPlay={play} />
     if (tab === 'settings') {
       return (
@@ -374,6 +381,7 @@ export default function App(): React.JSX.Element {
     return (
       <Landing
         wird={wird}
+        recent={recent}
         settings={state.settings}
         favIds={favIds}
         onToggleFavorite={(item) => void toggleFavorite(item)}
@@ -386,6 +394,7 @@ export default function App(): React.JSX.Element {
     state,
     tab,
     startPage,
+    focusDuaCat,
     favIds,
     favorites,
     recent,
@@ -461,9 +470,14 @@ export default function App(): React.JSX.Element {
           <span className="m-name">{current.label}</span>
           <span className="m-sub">سبيل · ورد ودروس</span>
         </div>
-        <span className="m-ver">
-          نسخة <Ltr>{state.version}</Ltr>
-        </span>
+        <button
+          type="button"
+          className="m-search-btn"
+          onClick={() => setSearchOpen(true)}
+          aria-label="بحث في التطبيق"
+        >
+          بحث
+        </button>
       </header>
 
       <main className={`m-main${queue.length > 0 && playerMinimized ? ' has-mini' : ''}`}>
@@ -556,6 +570,26 @@ export default function App(): React.JSX.Element {
             setQueue([])
             setPlayerMinimized(false)
             refreshRecent()
+          }}
+        />
+      ) : null}
+
+      {searchOpen ? (
+        <Search
+          channels={state.channels}
+          duas={duas}
+          audioOnly={state.settings.audioOnly}
+          onClose={() => setSearchOpen(false)}
+          onPlay={playDesktopTrack}
+          onPlayQueue={playDesktopQueue}
+          onOpenChannel={() => setTab('lessons')}
+          onOpenPage={(page) => {
+            setStartPage(page)
+            setTab('mushaf')
+          }}
+          onOpenDuas={(catId) => {
+            setFocusDuaCat(catId ?? null)
+            setTab('duas')
           }}
         />
       ) : null}

@@ -52,6 +52,11 @@ declare global {
       mushafPage: (n: number) => Promise<unknown>
       mushafBookmark: (page: number) => Promise<unknown>
       positions: () => Promise<Array<{ videoId: string; seconds: number }>>
+      rssLessons?: (
+        rssUrl: string,
+        limit?: number,
+        force?: boolean
+      ) => Promise<Array<{ videoId: string; title: string; durationSeconds: number | null; url: string; audioUrl?: string | null }>>
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       [key: string]: any
     }
