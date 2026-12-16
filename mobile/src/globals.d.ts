@@ -16,6 +16,8 @@ declare global {
     webMediaStop?(): void
     setTheme?(theme: string): void
     copyText?(text: string): boolean
+    saveImage?(dataUrl: string, suggestedName: string): string
+    shareImage?(dataUrl: string, suggestedName: string): string
     deflateBase64?(input: string): string
     inflateBase64?(b64: string): string
     diagnostics?(): string

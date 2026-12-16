@@ -1,6 +1,6 @@
 {
   "repo": "https://github.com/ahmed-el5hatib/sabil-app.git",
-  "commit": "792318c1a364394132763fdedf0751b8d2d6a4b1",
+  "commit": "ecda21613548cc0eb2b73459c0581c9228a35a66",
   "files": {
     "docs/arabic-numbers.md": "33c1ca3d863732a209fbb667e5f3633a7a0ddf9e1be760ca1e331ff0d2fa3437",
     "scripts/build-library.mjs": "ff62ee5b3fddb7e10e94408a8b2ae484c0618f2a5fd4b7ea01e048b06f85bd11",
@@ -13,7 +13,7 @@
     "src/shared/ebooks.ts": "23111f9f8db07df7a000a6dd9a691cee248620c46da2f8a52e62f8fbe17d72d5",
     "src/shared/hijri.ts": "5832658a4578875b77c6fff9202c419307c144efc84bde85c11ed86b1e80e38e",
     "src/shared/i18n-error.ts": "c7f2c1b0c5b611396829cf468db0c58f0183140eb8ef4ec84e0e081dff99b4b1",
-    "src/shared/ipc.ts": "4e97b1f022fcad18d9f8cf87bd8d408081947964b4961951960e482950b700ac",
+    "src/shared/ipc.ts": "a946fb5ebe3a49e37b92299e3f0a9e9a1653470c00c113a1f54d44d1f320cef4",
     "src/shared/khatma.ts": "fbd08cbb83fbf609ac51334fec0cf7ac9a0bf707c2a452a9ac8ab8d871e61ac1",
     "src/shared/lesson-notes.ts": "e2360a253255994d9a4dd0ffb76a87937a5451c2b7362115ec4744e900964a75",
     "src/shared/library-core.ts": "fea7c13448367bd5add6b6515fb746b90c4ecb556ffb1d377ca50d13b60f578c",
@@ -40,7 +40,7 @@
     "src/renderer/src/assets/fonts/Cairo.ttf": "667c987182391c91f4e57a2f455b1794fb5e3ee6ca4ef3383e86bb690fa9c964",
     "src/renderer/src/lib/arabic.ts": "5488d3e2f97585a397359a705387e4401c2ada9e202ef0a008770832ad9fe008",
     "src/renderer/src/lib/format.ts": "4d71e3512270f86fd09b6eaa0195f719b46b7b7b40651026cbf44d5c73400db6",
-    "src/renderer/src/styles.css": "6e06e4faef5f00d3a5584453015e25503bd4ff51c61938019b42e36a557351dd",
+    "src/renderer/src/styles.css": "6d642ae38a63c445f9c7be8162bb9acb5ebff0f32c6c938d97efc30c59f368cf",
     "src/renderer/src/components/Adhkari.tsx": "93be6e55ccfef59a41583488ae205a70455729c5753af7f514358b73df065b68",
     "src/renderer/src/components/DownloadDialog.tsx": "de32f7eeb3ab4ea93ce93543970a2080ce1d65ca3efbabfb04ade81222988ad4",
     "src/renderer/src/components/Duas.tsx": "c775e97e7ff069659d5cbc1d3d633d410eb759742ce2178342be950f1fe9e5f2",
@@ -55,7 +55,7 @@
     "src/renderer/src/components/Num.tsx": "07c14dd0676c4d33d7585654af665a10372964fd3ddca6a1b8474e6e108f017c",
     "src/renderer/src/components/Player.tsx": "c0ce51e0386d301b0b4eaff50cd4b4265d43c517b618ecf7a89706992a90c796",
     "src/renderer/src/components/Search.tsx": "47c51f025c2bd290c6c0c7f56e8eb0bcb34f4ad2376765bb87e4bcf2406138c9",
-    "src/renderer/src/components/ShareCard.tsx": "0d65a154657ef6c35b200e61fa01c27940b4f65da5722858afa919efd0dd59eb",
+    "src/renderer/src/components/ShareCard.tsx": "bfcee77612db3dade57192de94e4d62624c679f7a8a9bb8cc9d815d60c2a6792",
     "src/renderer/src/components/Thumb.tsx": "c29e641c58ce583f49719c1a7a91921d4db8074de5815bbbaa3c4b48037439d2"
   }
 }

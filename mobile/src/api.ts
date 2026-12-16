@@ -621,6 +621,26 @@ const api = {
   // Settings
   updateSettings: async (patch: Partial<Settings>): Promise<Settings> => saveSettings(patch),
 
+  // Native Gallery Save & System Share Sheet for Calligraphy Cards
+  saveImage: async (dataUrl: string, suggestedName: string) => {
+    const raw = window.SabilNative?.saveImage?.(dataUrl, suggestedName)
+    if (!raw) return { ok: false, error: 'الحفظ في المعرض متاح على جهاز أندرويد.' }
+    try {
+      return JSON.parse(raw) as { ok: boolean; path?: string; error?: string }
+    } catch {
+      return { ok: false, error: 'مقدرتش أحفظ البطاقة.' }
+    }
+  },
+  shareImage: async (dataUrl: string, suggestedName: string) => {
+    const raw = window.SabilNative?.shareImage?.(dataUrl, suggestedName)
+    if (!raw) return { ok: false, error: 'مشاركة البطاقة متاحة على جهاز أندرويد.' }
+    try {
+      return JSON.parse(raw) as { ok: boolean; error?: string }
+    } catch {
+      return { ok: false, error: 'مقدرتش أفتح نافذة المشاركة.' }
+    }
+  },
+
   // Non-desktop stubs (clean Arabic messages, no silent throw)
   jobs: async () => [],
   lessonsIndex: async () => [],

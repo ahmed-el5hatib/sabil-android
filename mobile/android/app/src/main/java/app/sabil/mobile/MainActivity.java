@@ -4,17 +4,22 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
+import android.content.ContentResolver;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.media.MediaScannerConnection;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.provider.MediaStore;
 import android.util.Base64;
 import android.util.Log;
 import android.view.Gravity;
@@ -42,7 +47,9 @@ import org.json.JSONObject;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.HashMap;
@@ -606,6 +613,113 @@ public class MainActivity extends Activity {
       } catch (Exception ignored) {
         return false;
       }
+    }
+
+    /** Decode a PNG dataUrl and save it natively to Android's Pictures/Sabil gallery (zero permissions on API 29+). */
+    @JavascriptInterface
+    public String saveImage(final String dataUrl, final String suggestedName) {
+      try {
+        byte[] bytes = decodePngDataUrl(dataUrl);
+        if (bytes == null || bytes.length == 0) {
+          return "{\"ok\":false,\"error\":\"بيانات الصورة غير صالحة.\"}";
+        }
+        String safeName = (suggestedName == null || suggestedName.trim().isEmpty())
+            ? ("sabil-card-" + System.currentTimeMillis() + ".png")
+            : suggestedName.replaceAll("[^A-Za-z0-9._-]", "_");
+        if (!safeName.endsWith(".png")) safeName = safeName + ".png";
+
+        if (Build.VERSION.SDK_INT >= 29) {
+          ContentResolver resolver = getContentResolver();
+          ContentValues values = new ContentValues();
+          values.put(MediaStore.Images.Media.DISPLAY_NAME, safeName);
+          values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+          values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Sabil");
+          values.put(MediaStore.Images.Media.IS_PENDING, 1);
+          Uri uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+          if (uri == null) {
+            return "{\"ok\":false,\"error\":\"تعذر إنشاء ملف الصورة في المعرض.\"}";
+          }
+          OutputStream os = resolver.openOutputStream(uri);
+          if (os == null) {
+            return "{\"ok\":false,\"error\":\"تعذر فتح ملف الصورة للكتابة.\"}";
+          }
+          try {
+            os.write(bytes);
+            os.flush();
+          } finally {
+            os.close();
+          }
+          ContentValues done = new ContentValues();
+          done.put(MediaStore.Images.Media.IS_PENDING, 0);
+          resolver.update(uri, done, null, null);
+          return "{\"ok\":true,\"path\":\"المعرض (Pictures/Sabil)\"}";
+        } else {
+          File dir = getExternalFilesDir(Environment.DIRECTORY_PICTURES);
+          if (dir == null) dir = getCacheDir();
+          if (!dir.exists()) dir.mkdirs();
+          File out = new File(dir, safeName);
+          FileOutputStream fos = new FileOutputStream(out);
+          try {
+            fos.write(bytes);
+            fos.flush();
+          } finally {
+            fos.close();
+          }
+          MediaScannerConnection.scanFile(MainActivity.this, new String[] { out.getAbsolutePath() }, new String[] { "image/png" }, null);
+          return "{\"ok\":true,\"path\":" + JSONObject.quote(out.getName()) + "}";
+        }
+      } catch (Exception failed) {
+        note("saveImage failed: " + failed);
+        return "{\"ok\":false,\"error\":\"مقدرتش أحفظ البطاقة في المعرض.\"}";
+      }
+    }
+
+    /** Decode a PNG dataUrl into cache and open Android's native Share Sheet (WhatsApp, Telegram, etc.). */
+    @JavascriptInterface
+    public String shareImage(final String dataUrl, final String suggestedName) {
+      try {
+        byte[] bytes = decodePngDataUrl(dataUrl);
+        if (bytes == null || bytes.length == 0) {
+          return "{\"ok\":false,\"error\":\"بيانات الصورة غير صالحة.\"}";
+        }
+        File out = ApkProvider.cardFileFor(MainActivity.this);
+        FileOutputStream fos = new FileOutputStream(out);
+        try {
+          fos.write(bytes);
+          fos.flush();
+        } finally {
+          fos.close();
+        }
+        final Uri uri = ApkProvider.cardUriFor(MainActivity.this);
+        runOnUiThread(new Runnable() {
+          @Override
+          public void run() {
+            try {
+              Intent intent = new Intent(Intent.ACTION_SEND);
+              intent.setType("image/png");
+              intent.putExtra(Intent.EXTRA_STREAM, uri);
+              intent.setClipData(ClipData.newRawUri("بطاقة من سبيل", uri));
+              intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+              Intent chooser = Intent.createChooser(intent, "مشاركة البطاقة");
+              chooser.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+              startActivity(chooser);
+            } catch (Exception err) {
+              note("share chooser failed: " + err);
+            }
+          }
+        });
+        return "{\"ok\":true}";
+      } catch (Exception failed) {
+        note("shareImage failed: " + failed);
+        return "{\"ok\":false,\"error\":\"مقدرتش أفتح نافذة المشاركة.\"}";
+      }
+    }
+
+    private byte[] decodePngDataUrl(String dataUrl) {
+      if (dataUrl == null || dataUrl.isEmpty()) return null;
+      int comma = dataUrl.indexOf(',');
+      String b64 = comma >= 0 ? dataUrl.substring(comma + 1) : dataUrl;
+      return Base64.decode(b64, Base64.DEFAULT);
     }
 
     /** Raw deflate + base64url for interoperable سبيل: / سبيل-ختمة: codes with Desktop. */
