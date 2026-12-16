@@ -25,6 +25,7 @@ import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -64,11 +65,13 @@ public class MainActivity extends Activity {
   private static final String ASSET_ROOT = "www";
   private static final String APP_URL = "https://" + ASSET_HOST + "/index.html";
   private static final int REQ_NOTIFICATIONS = 101;
+  private static final int REQ_FILE_CHOOSER = 102;
 
   private FrameLayout rootLayout;
   private WebView web;
   private View customView;
   private WebChromeClient.CustomViewCallback customViewCallback;
+  private ValueCallback<Uri[]> fileChooserCallback;
   private Updater updater;
   private volatile boolean drawerOpen = false;
   private volatile boolean playerExpanded = false;
@@ -151,6 +154,26 @@ public class MainActivity extends Activity {
           customViewCallback = null;
         }
         web.setVisibility(View.VISIBLE);
+      }
+
+      @Override
+      public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback, FileChooserParams params) {
+        if (fileChooserCallback != null) {
+          fileChooserCallback.onReceiveValue(null);
+          fileChooserCallback = null;
+        }
+        fileChooserCallback = filePathCallback;
+        try {
+          Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+          intent.addCategory(Intent.CATEGORY_OPENABLE);
+          intent.setType("*/*");
+          startActivityForResult(intent, REQ_FILE_CHOOSER);
+          return true;
+        } catch (Exception failed) {
+          fileChooserCallback = null;
+          note("file chooser failed: " + failed);
+          return false;
+        }
       }
     });
 
@@ -393,6 +416,24 @@ public class MainActivity extends Activity {
       return;
     }
     super.onBackPressed();
+  }
+
+  @Override
+  protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+    if (requestCode == REQ_FILE_CHOOSER) {
+      ValueCallback<Uri[]> cb = fileChooserCallback;
+      fileChooserCallback = null;
+      if (cb != null) {
+        Uri[] uris = null;
+        if (resultCode == RESULT_OK && data != null) {
+          Uri single = data.getData();
+          if (single != null) uris = new Uri[] { single };
+        }
+        cb.onReceiveValue(uris);
+      }
+      return;
+    }
+    super.onActivityResult(requestCode, resultCode, data);
   }
 
   @Override

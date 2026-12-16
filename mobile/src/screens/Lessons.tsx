@@ -28,7 +28,7 @@ interface Props {
 type ViewMode = 'people' | 'shelves' | 'mine'
 
 const ALL_SERIES = ((seriesContent as { series?: SeriesEntry[] }).series ?? []).filter((s) =>
-  Boolean(s.playlistId || s.rssUrl)
+  Boolean(s.playlistId || s.rssUrl || s.archiveId)
 )
 
 function sourceCountLabel(n: number): React.JSX.Element {
@@ -163,7 +163,7 @@ export default function Lessons({
   }
 
   const renderPersonRow = (person: DirectoryPerson): React.JSX.Element => {
-    const hasAudio = person.sources.some((s) => s.type === 'series' && Boolean(s.series.rssUrl))
+    const hasAudio = person.sources.some((s) => s.type === 'series' && Boolean(s.series.rssUrl || s.series.archiveId))
     const cover = person.sources.find((s) => s.type === 'series' && (s.series.firstVideoId || s.series.playlistId))
     const firstVideoId = cover?.type === 'series' ? cover.series.firstVideoId : null
     const firstPlaylistId = cover?.type === 'series' ? cover.series.playlistId : null

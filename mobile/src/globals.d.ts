@@ -72,6 +72,11 @@ declare global {
         limit?: number,
         force?: boolean
       ) => Promise<Array<{ videoId: string; title: string; durationSeconds: number | null; url: string; audioUrl?: string | null }>>
+      archiveLessons?: (
+        archiveId: string,
+        limit?: number,
+        force?: boolean
+      ) => Promise<Array<{ videoId: string; title: string; durationSeconds: number | null; url: string; audioUrl?: string | null }>>
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       [key: string]: any
     }

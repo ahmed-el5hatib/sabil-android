@@ -4,6 +4,7 @@
  * Parses YouTube's public HTML (ytInitialData) and Atom feeds so channel & series
  * listings load directly on the phone without yt-dlp and stay cached offline.
  */
+import { extractArchiveId, parseArchiveAudioMetadata } from '@core/src/shared/archive'
 import { parseChannelInput } from '@core/src/shared/channels'
 import { isYouTubeUrl } from '@core/src/shared/directory'
 import { extractRssFeedTitle, parsePodcastRss } from '@core/src/shared/rss'
@@ -228,11 +229,61 @@ export async function fetchRssLessonsMobile(rssUrl: string, limit = 120, force =
   )
 }
 
+export async function fetchArchiveLessonsMobile(archiveId: string, limit = 200, force = false): Promise<Lesson[]> {
+  const cleanId = String(archiveId ?? '').trim()
+  const key = `archive:${cleanId}`
+  const cached = loadCache()[key]
+  if (!force && cached && cached.lessons.length > 0 && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
+    return cached.lessons
+  }
+
+  const metaUrl = `https://archive.org/metadata/${encodeURIComponent(cleanId)}`
+  let rawText = nativeGet(metaUrl)
+  if (!rawText) {
+    try {
+      const res = await fetch(metaUrl)
+      if (res.ok) rawText = await res.text()
+    } catch {
+      // ignore
+    }
+  }
+  if (rawText) {
+    try {
+      const parsed = parseArchiveAudioMetadata(cleanId, JSON.parse(rawText), limit)
+      if (parsed.length > 0) {
+        saveCache(key, parsed)
+        return parsed
+      }
+    } catch {
+      // fall through
+    }
+  }
+
+  if (cached && cached.lessons.length > 0) return cached.lessons
+  throw new Error('مش قادرين نجيب حلقات الدورة الصوتية من Archive.org دلوقتي. اتأكد من النت وجرّب تاني.')
+}
+
 export async function fetchChannelLessonsMobile(
   channel: Channel,
   limit = 40,
   force = false
 ): Promise<{ channelId: string; lessons: Lesson[]; fetchedAt: number | null; error: string | null }> {
+  // Archive.org direct licensed audio course (screen-off playback & offline download!)
+  const archiveId = extractArchiveId(channel.url)
+  if (archiveId) {
+    try {
+      const lessons = await fetchArchiveLessonsMobile(archiveId, Math.max(limit, 200), force)
+      return { channelId: channel.id, lessons, fetchedAt: Date.now(), error: null }
+    } catch (err) {
+      return {
+        channelId: channel.id,
+        lessons: [],
+        fetchedAt: null,
+        error: err instanceof Error ? err.message : 'مش قادرين نجيب حلقات الدورة الصوتية دلوقتي.'
+      }
+    }
+  }
+
   // Official Podcast RSS feed (direct audio — screen-off playback & offline downloads!)
   if (channel.url && !isYouTubeUrl(channel.url)) {
     try {

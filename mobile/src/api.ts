@@ -82,7 +82,13 @@ import pkg from '../package.json'
 import { downloadDirect, isDownloaded, localPath } from './downloads'
 import { decodeShareCode, encodeShareCode, readJson, writeJson } from './storage'
 import { seriesThumbUrl, videoThumbUrl } from './thumbs'
-import { buildUserChannel, fetchChannelLessonsMobile, fetchPlaylistLessons, fetchRssLessonsMobile } from './youtube'
+import {
+  buildUserChannel,
+  fetchArchiveLessonsMobile,
+  fetchChannelLessonsMobile,
+  fetchPlaylistLessons,
+  fetchRssLessonsMobile
+} from './youtube'
 
 export const APP_VERSION: string = pkg.version
 
@@ -358,12 +364,14 @@ const api = {
   libraryHadith: async (n: number, bookId: HadithBookId = 'bukhari'): Promise<LibraryHadith | null> => {
     const book = await loadHadithBook(bookId)
     const found = book?.entries.find((e) => e.n === n)
-    return found ? { n: found.n, book: found.book, text: found.text } : null
+    return found ? { n: found.n, book: found.book, text: found.text, chapterTitle: found.chapterTitle } : null
   },
   libraryBook: async (bookNum: number, bookId: HadithBookId = 'bukhari'): Promise<LibraryHadith[]> => {
     const book = await loadHadithBook(bookId)
     if (!book) return []
-    return book.entries.filter((e) => e.book === bookNum).map((e) => ({ n: e.n, book: e.book, text: e.text }))
+    return book.entries
+      .filter((e) => e.book === bookNum)
+      .map((e) => ({ n: e.n, book: e.book, text: e.text, chapterTitle: e.chapterTitle }))
   },
   tafsirAyah: async (bookId: TafsirBookId, sura: number, aya: number): Promise<TafsirAyahResult> => {
     const meta = TAFSIR_BOOKS.find((b) => b.id === bookId) ?? TAFSIR_BOOKS[0]
@@ -422,6 +430,9 @@ const api = {
 
   rssLessons: async (rssUrl: string, limit = 120, force = false) =>
     fetchRssLessonsMobile(rssUrl, limit, force),
+
+  archiveLessons: async (archiveId: string, limit = 200, force = false) =>
+    fetchArchiveLessonsMobile(archiveId, limit, force),
 
   newLessons: async () => [],
   newLessonsSeen: async () => ({ ok: true }),

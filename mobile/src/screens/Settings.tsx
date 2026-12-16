@@ -411,11 +411,13 @@ export default function SettingsScreen({ settings, version, onSettings, onRestor
           </li>
           <li>الأذكار والأدعية من «حصن المسلم» (<Ltr>rn0x/Adhkar-json</Ltr>) بمرجع كل نص.</li>
           <li>
-            صحيح البخاري وصحيح مسلم في المكتبة من <Ltr>fawazahmed0/hadith-api</Ltr>، والتفسير الميسّر والسعدي وابن كثير
-            من <Ltr>spa5k/tafsir_api</Ltr> — مدمجة أوفلاين بالكامل.
+            صحيح البخاري وصحيح مسلم في المكتبة من <Ltr>fawazahmed0/hadith-api</Ltr>، ورياض الصالحين وبلوغ المرام
+            والأدب المفرد والأربعون النووية من <Ltr>AhmedBaset/hadith-json</Ltr>، والتفسير الميسّر والسعدي وابن كثير
+            من <Ltr>spa5k/tafsir_api</Ltr> — كلها مدمجة أوفلاين بالكامل.
           </li>
           <li>
-            التلاوات من <Ltr>mp3quran.net</Ltr>، والدروس من قنوات المشايخ الرسمية.
+            التلاوات من <Ltr>mp3quran.net</Ltr>، والدورات الصوتية المباشرة من <Ltr>archive.org</Ltr>، والدروس من قنوات
+            المشايخ الرسمية.
           </li>
           <li>
             النواة المشتركة من مستودع <Ltr>sabil-app</Ltr>، وكود التطبيق تحت رخصة <Ltr>MIT</Ltr>.
