@@ -3,11 +3,13 @@ export interface Track {
   id?: string
   title: string
   subtitle: string
-  /** Audio stream or local file:// URL for kind 'audio'. */
+  /** Audio stream or local file:// URL for kind 'audio' (or direct RSS episode). */
   url?: string
+  /** Optional HTTP User-Agent header required by resolved CDN audio streams. */
+  ua?: string
   /** YouTube playlist id for kind 'video'. */
   playlistId?: string
-  /** YouTube video id for kind 'video'. */
+  /** YouTube video id for kind 'video' (also supports audio-only background mode!). */
   videoId?: string
   durationSeconds?: number | null
   /** Resume position in seconds when launched from «كمّل اللي بدأته». */

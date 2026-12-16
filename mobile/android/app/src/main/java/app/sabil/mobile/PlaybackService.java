@@ -17,6 +17,7 @@ import android.media.MediaMetadata;
 import android.media.MediaPlayer;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -27,7 +28,9 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Background audio playback owned by a foreground Service.
@@ -98,6 +101,7 @@ public class PlaybackService extends Service {
   private final List<String> urls = new ArrayList<>();
   private final List<String> titles = new ArrayList<>();
   private final List<String> subtitles = new ArrayList<>();
+  private final List<String> userAgents = new ArrayList<>();
   private String rawQueueJson = "[]";
   private long pendingStartMs = 0;
   private long lastPersistedAt = 0;
@@ -225,11 +229,13 @@ public class PlaybackService extends Service {
       urls.clear();
       titles.clear();
       subtitles.clear();
+      userAgents.clear();
       for (int i = 0; i < items.length(); i++) {
         JSONObject item = items.getJSONObject(i);
         urls.add(item.optString("url", ""));
         titles.add(item.optString("title", ""));
         subtitles.add(item.optString("subtitle", ""));
+        userAgents.add(item.optString("ua", ""));
       }
       rawQueueJson = queueJson;
       Snapshot.queueToken = token;
@@ -272,7 +278,14 @@ public class PlaybackService extends Service {
           .setUsage(AudioAttributes.USAGE_MEDIA)
           .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
           .build());
-      player.setDataSource(source);
+      String ua = (index < userAgents.size()) ? userAgents.get(index) : "";
+      if (ua != null && !ua.isEmpty() && (source.startsWith("https://") || source.startsWith("http://"))) {
+        Map<String, String> headers = new HashMap<>();
+        headers.put("User-Agent", ua);
+        player.setDataSource(this, Uri.parse(source), headers);
+      } else {
+        player.setDataSource(source);
+      }
       player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
         @Override
         public void onPrepared(MediaPlayer mp) {

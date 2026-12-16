@@ -43,7 +43,7 @@ interface Section {
 const SECTIONS: Section[] = [
   { id: 'home', label: 'الرئيسية' },
   { id: 'mushaf', label: 'المصحف' },
-  { id: 'lessons', label: 'دروس' },
+  { id: 'lessons', label: 'بودكاست' },
   { id: 'recitations', label: 'تلاوات' },
   { id: 'wird', label: 'وردي' },
   { id: 'playlists', label: 'قوائمي' },
@@ -94,6 +94,7 @@ export default function App(): React.JSX.Element {
   })
   const [queue, setQueue] = useState<Track[]>([])
   const [playing, setPlaying] = useState(0)
+  const [playerMinimized, setPlayerMinimized] = useState(false)
   const [drawer, setDrawer] = useState(() => new URLSearchParams(window.location.search).get('drawer') === '1')
   const [toast, setToast] = useState<string | null>(null)
   const [updateInfo, setUpdateInfo] = useState<{
@@ -181,9 +182,15 @@ export default function App(): React.JSX.Element {
   }, [drawer])
 
   useEffect(() => {
+    window.SabilNative?.setPlayerExpanded?.(queue.length > 0 && !playerMinimized)
+  }, [queue.length, playerMinimized])
+
+  useEffect(() => {
     window.__sabilCloseDrawer = () => setDrawer(false)
+    window.__sabilMinimizePlayer = () => setPlayerMinimized(true)
     return () => {
       window.__sabilCloseDrawer = null
+      window.__sabilMinimizePlayer = null
     }
   }, [])
 
@@ -241,6 +248,7 @@ export default function App(): React.JSX.Element {
       if (tracks.length === 0) return
       setQueue(tracks)
       setPlaying(Math.max(0, Math.min(at, tracks.length - 1)))
+      setPlayerMinimized(false)
       window.setTimeout(refreshRecent, 1200)
     },
     [refreshRecent]
@@ -458,7 +466,7 @@ export default function App(): React.JSX.Element {
         </span>
       </header>
 
-      <main className="m-main">
+      <main className={`m-main${queue.length > 0 && playerMinimized ? ' has-mini' : ''}`}>
         <ErrorBoundary key={tab}>{screen}</ErrorBoundary>
       </main>
 
@@ -536,12 +544,17 @@ export default function App(): React.JSX.Element {
         <Player
           queue={queue}
           index={playing}
+          defaultAudioOnly={state.settings.audioOnly}
+          minimized={playerMinimized}
           favIds={favIds}
           onToggleFavorite={(item) => void toggleFavorite(item)}
           onIndex={setPlaying}
+          onMinimize={() => setPlayerMinimized(true)}
+          onExpand={() => setPlayerMinimized(false)}
           onClose={() => {
             window.SabilNative?.playerStop?.()
             setQueue([])
+            setPlayerMinimized(false)
             refreshRecent()
           }}
         />

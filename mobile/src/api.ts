@@ -14,6 +14,7 @@ import type {
   WirdDay
 } from '@core/src/shared/types'
 import { mergeChannels, type SeedChannel } from '@core/src/shared/channels'
+import { findSeriesSource } from '@core/src/shared/directory'
 import {
   applyPartProgressData,
   createKhatmaData,
@@ -57,7 +58,7 @@ import pkg from '../package.json'
 import { downloadDirect, isDownloaded, localPath } from './downloads'
 import { decodeShareCode, encodeShareCode, readJson, writeJson } from './storage'
 import { seriesThumbUrl, videoThumbUrl } from './thumbs'
-import { buildUserChannel, fetchChannelLessonsMobile, fetchPlaylistLessons } from './youtube'
+import { buildUserChannel, fetchChannelLessonsMobile, fetchPlaylistLessons, fetchRssLessonsMobile } from './youtube'
 
 export const APP_VERSION: string = pkg.version
 
@@ -227,13 +228,18 @@ const api = {
   },
 
   lessons: async (channelId: string, force = false) => {
-    const channel = loadChannels().find((c) => c.id === channelId)
+    const channel =
+      loadChannels().find((c) => c.id === channelId) ??
+      findSeriesSource(seriesContent.series as unknown as import('@core/src/shared/types').SeriesEntry[], channelId)
     if (!channel) return { channelId, lessons: [], fetchedAt: null, error: 'القناة دي مش موجودة.' }
-    return fetchChannelLessonsMobile(channel, 25, force)
+    return fetchChannelLessonsMobile(channel, 40, force)
   },
 
   seriesLessons: async (playlistId: string, limit = 80, force = false) =>
     fetchPlaylistLessons(playlistId, limit, force),
+
+  rssLessons: async (rssUrl: string, limit = 120, force = false) =>
+    fetchRssLessonsMobile(rssUrl, limit, force),
 
   newLessons: async () => [],
   newLessonsSeen: async () => ({ ok: true }),
@@ -445,6 +451,55 @@ export function onUpdateResult(handler: (status: UpdateStatus) => void): () => v
 export const canCheckUpdate = (): boolean => typeof window.SabilNative?.checkUpdate === 'function'
 export function checkForUpdate(): void {
   window.SabilNative?.checkUpdate?.()
+}
+
+export interface ResolvedAudioStream {
+  ok: boolean
+  url?: string
+  ua?: string
+  mime?: string
+  durationSeconds?: number
+  reason?: string
+}
+
+let audioReqSeq = 1
+const pendingAudioResolves = new Map<number, (result: ResolvedAudioStream) => void>()
+
+export function resolveYouTubeAudio(videoId: string): Promise<ResolvedAudioStream> {
+  if (!videoId || !window.SabilNative?.resolveAudioStream) {
+    return Promise.resolve({ ok: false, reason: 'المعاينة بتشغّل الصوت من التضمين.' })
+  }
+  return new Promise((resolve) => {
+    const reqId = audioReqSeq++
+    const timer = window.setTimeout(() => {
+      pendingAudioResolves.delete(reqId)
+      resolve({ ok: false, reason: 'انتهى وقت استخراج الصوت — هيشتغل عبر التضمين.' })
+    }, 8500)
+
+    pendingAudioResolves.set(reqId, (res) => {
+      window.clearTimeout(timer)
+      resolve(res)
+    })
+
+    window.__sabilAudioResolved = (id: number, rawJson: string) => {
+      const cb = pendingAudioResolves.get(id)
+      if (!cb) return
+      pendingAudioResolves.delete(id)
+      try {
+        cb(JSON.parse(rawJson) as ResolvedAudioStream)
+      } catch {
+        cb({ ok: false, reason: 'رد غير مفهوم من مستخرج الصوت.' })
+      }
+    }
+
+    try {
+      window.SabilNative?.resolveAudioStream?.(videoId, reqId)
+    } catch {
+      window.clearTimeout(timer)
+      pendingAudioResolves.delete(reqId)
+      resolve({ ok: false, reason: 'تعذر استدعاء مستخرج الصوت.' })
+    }
+  })
 }
 
 export function installSabilApi(): void {

@@ -3,6 +3,9 @@ declare global {
     get(key: string): string | null
     set(key: string, value: string): void
     setDrawerOpen?(open: boolean): void
+    setPlayerExpanded?(expanded: boolean): void
+    resolveAudioStream?(videoId: string, reqId: number): void
+    invalidateAudioStream?(videoId: string): void
     setTheme?(theme: string): void
     copyText?(text: string): boolean
     deflateBase64?(input: string): string
@@ -55,6 +58,8 @@ declare global {
     __sabilUpdate?: ((json: string) => void) | null
     __sabilUpdateStatus?: ((json: string) => void) | null
     __sabilCloseDrawer?: (() => void) | null
+    __sabilMinimizePlayer?: (() => void) | null
+    __sabilAudioResolved?: ((reqId: number, json: string) => void) | null
   }
 }
 

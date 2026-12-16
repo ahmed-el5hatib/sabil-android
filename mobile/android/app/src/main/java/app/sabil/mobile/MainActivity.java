@@ -69,6 +69,7 @@ public class MainActivity extends Activity {
   private WebChromeClient.CustomViewCallback customViewCallback;
   private Updater updater;
   private volatile boolean drawerOpen = false;
+  private volatile boolean playerExpanded = false;
 
   private final StringBuilder log = new StringBuilder();
   private boolean usingVirtualOrigin = false;
@@ -368,6 +369,11 @@ public class MainActivity extends Activity {
       web.evaluateJavascript("window.__sabilCloseDrawer && window.__sabilCloseDrawer()", null);
       return;
     }
+    if (playerExpanded) {
+      playerExpanded = false;
+      web.evaluateJavascript("window.__sabilMinimizePlayer && window.__sabilMinimizePlayer()", null);
+      return;
+    }
     super.onBackPressed();
   }
 
@@ -397,6 +403,37 @@ public class MainActivity extends Activity {
     @JavascriptInterface
     public void setDrawerOpen(boolean open) {
       drawerOpen = open;
+    }
+
+    @JavascriptInterface
+    public void setPlayerExpanded(boolean expanded) {
+      playerExpanded = expanded;
+    }
+
+    /** Isolated background audio-only resolver for YouTube lessons (non-blocking). */
+    @JavascriptInterface
+    public void resolveAudioStream(final String videoId, final int reqId) {
+      new Thread(new Runnable() {
+        @Override
+        public void run() {
+          final String json = YouTubeAudioResolver.resolveJson(videoId);
+          runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+              String quoted = JSONObject.quote(json);
+              web.evaluateJavascript(
+                  "if(window.__sabilAudioResolved)window.__sabilAudioResolved(" + reqId + "," + quoted + ");",
+                  null
+              );
+            }
+          });
+        }
+      }, "sabil-audio-resolve").start();
+    }
+
+    @JavascriptInterface
+    public void invalidateAudioStream(final String videoId) {
+      YouTubeAudioResolver.invalidate(videoId);
     }
 
     @JavascriptInterface
@@ -573,7 +610,7 @@ public class MainActivity extends Activity {
         while ((read = stream.read(buffer)) > 0) {
           out.write(buffer, 0, read);
           total += read;
-          if (total > 2 * 1024 * 1024) break;
+          if (total > 4 * 1024 * 1024) break;
         }
         stream.close();
         return out.toString("UTF-8");

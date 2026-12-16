@@ -4,6 +4,9 @@
  * Parses YouTube's public HTML (ytInitialData) and Atom feeds so channel & series
  * listings load directly on the phone without yt-dlp and stay cached offline.
  */
+import { parseChannelInput } from '@core/src/shared/channels'
+import { isYouTubeUrl } from '@core/src/shared/directory'
+import { extractRssFeedTitle, parsePodcastRss } from '@core/src/shared/rss'
 import type { Channel, Lesson } from '@core/src/shared/types'
 import { readJson, writeJson } from './storage'
 
@@ -199,11 +202,52 @@ export async function fetchPlaylistLessons(playlistId: string, limit = 80, force
   throw new Error('مش قادرين نجيب الحلقات دلوقتي. اتأكد من النت أو شغّل السلسلة على طول.')
 }
 
+export async function fetchRssLessonsMobile(rssUrl: string, limit = 120, force = false): Promise<Lesson[]> {
+  let hash = 2166136261
+  for (let i = 0; i < rssUrl.length; i++) hash = Math.imul(hash ^ rssUrl.charCodeAt(i), 16777619) >>> 0
+  const key = `rss:${hash.toString(36)}`
+  const cached = loadCache()[key]
+  if (!force && cached && cached.lessons.length > 0 && Date.now() - cached.fetchedAt < CACHE_TTL_MS) {
+    return cached.lessons
+  }
+
+  const xml = nativeGet(rssUrl)
+  if (xml) {
+    const parsed = parsePodcastRss(xml, Math.max(1, Math.min(200, limit)))
+    if (parsed.length > 0) {
+      saveCache(key, parsed)
+      return parsed
+    }
+  }
+
+  if (cached && cached.lessons.length > 0) return cached.lessons
+  throw new Error(
+    window.SabilNative
+      ? 'مش قادرين نجيب حلقات البودكاست الصوتي دلوقتي. اتأكد من النت وجرّب تاني.'
+      : 'معاينة المتصفح مش بتسحب روابط RSS الخارجية؛ بتشتغل على تطبيق أندرويد.'
+  )
+}
+
 export async function fetchChannelLessonsMobile(
   channel: Channel,
-  limit = 25,
+  limit = 40,
   force = false
 ): Promise<{ channelId: string; lessons: Lesson[]; fetchedAt: number | null; error: string | null }> {
+  // Official Podcast RSS feed (direct audio — screen-off playback & offline downloads!)
+  if (channel.url && !isYouTubeUrl(channel.url)) {
+    try {
+      const lessons = await fetchRssLessonsMobile(channel.url, Math.max(limit, 100), force)
+      return { channelId: channel.id, lessons, fetchedAt: Date.now(), error: null }
+    } catch (err) {
+      return {
+        channelId: channel.id,
+        lessons: [],
+        fetchedAt: null,
+        error: err instanceof Error ? err.message : 'مش قادرين نجيب حلقات البودكاست دلوقتي.'
+      }
+    }
+  }
+
   const plMatch = /[?&]list=([\w-]{10,})/.exec(channel.url)
   if (plMatch) {
     try {
@@ -272,33 +316,54 @@ export async function fetchChannelLessonsMobile(
 }
 
 export function buildUserChannel(rawInput: string): Channel {
-  const trimmed = rawInput.trim()
-  if (!trimmed) throw new Error('اكتب رابط القناة أو القائمة الأول.')
-  let url = trimmed
-  if (trimmed.startsWith('@')) {
-    url = `https://www.youtube.com/${trimmed}/videos`
-  } else if (/^UC[\w-]{20,}$/.test(trimmed)) {
-    url = `https://www.youtube.com/channel/${trimmed}/videos`
-  } else if (/^PL[\w-]{10,}$/.test(trimmed)) {
-    url = `https://www.youtube.com/playlist?list=${trimmed}`
+  const parsed = parseChannelInput(rawInput)
+  let name = parsed.fallbackName
+  let channelId = parsed.channelId
+
+  // Fetch the real Arabic title when running inside Android's native bridge.
+  if (parsed.kind === 'rss') {
+    const xml = nativeGet(parsed.url)
+    const feedTitle = xml ? extractRssFeedTitle(xml) : null
+    if (feedTitle) name = feedTitle
+    return {
+      id: parsed.id,
+      name,
+      url: parsed.url,
+      channelId: null,
+      verified: false,
+      userAdded: true,
+      note: 'بودكاست صوتي أضفته بنفسك',
+      kind: 'lesson',
+      category: 'بودكاست',
+      person: name,
+      addedAt: Date.now()
+    }
   }
-  if (!/^https?:\/\/(www\.|m\.)?youtube\.com\//i.test(url)) {
-    throw new Error('الرابط ده مش رابط قناة أو قائمة يوتيوب سليم.')
+
+  const html = nativeGet(`${parsed.url}${parsed.url.includes('?') ? '&' : '?'}hl=ar`)
+  if (html) {
+    if (parsed.kind === 'channel' && !channelId) {
+      const cid = /"externalId":"(UC[\w-]{20,})"/.exec(html) ?? /"channelId":"(UC[\w-]{20,})"/.exec(html)
+      if (cid) channelId = cid[1]
+    }
+    const titleMatch = /<meta property="og:title" content="([^"]+)"/.exec(html) ?? /<title>([^<]+)<\/title>/.exec(html)
+    if (titleMatch) {
+      const clean = decodeXml(titleMatch[1]).replace(/\s*-\s*YouTube\s*$/i, '').trim()
+      if (clean && clean !== 'YouTube') name = clean
+    }
   }
-  const chMatch = /\/channel\/(UC[\w-]+)/i.exec(url)
-  const handleMatch = /\/(@[\w.-]+)/i.exec(url)
-  const plMatch = /[?&]list=([\w-]{10,})/.exec(url)
-  const name = handleMatch?.[1] || (plMatch ? `قائمة ${plMatch[1].slice(0, 8)}` : chMatch?.[1] || 'قناة مضافة')
+
   return {
-    id: `user-${Date.now().toString(36)}`,
+    id: parsed.kind === 'playlist' ? parsed.id : (channelId ?? parsed.id),
     name,
-    url,
-    channelId: chMatch?.[1] ?? null,
+    url: parsed.url,
+    channelId,
     verified: false,
     userAdded: true,
-    note: 'قناة إنت ضفتها بنفسك',
+    note: parsed.kind === 'playlist' ? 'قائمة تشغيل أضفتها بنفسك' : 'قناة أضفتها بنفسك',
     kind: 'lesson',
     category: 'قنواتك',
+    person: name,
     addedAt: Date.now()
   }
 }
