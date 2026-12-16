@@ -67,8 +67,10 @@ public class MainActivity extends Activity {
   private static final int REQ_NOTIFICATIONS = 101;
   private static final int REQ_FILE_CHOOSER = 102;
 
+  private static volatile MainActivity activeActivity = null;
+
   private FrameLayout rootLayout;
-  private WebView web;
+  private SabilWebView web;
   private View customView;
   private WebChromeClient.CustomViewCallback customViewCallback;
   private ValueCallback<Uri[]> fileChooserCallback;
@@ -83,6 +85,7 @@ public class MainActivity extends Activity {
   @Override
   protected void onCreate(Bundle saved) {
     super.onCreate(saved);
+    activeActivity = this;
 
     note("سبيل " + versionName() + " (" + versionCode() + ")");
     note("android " + Build.VERSION.RELEASE + " · api " + Build.VERSION.SDK_INT);
@@ -97,7 +100,7 @@ public class MainActivity extends Activity {
     rootLayout.setLayoutParams(new ViewGroup.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-    web = new WebView(this);
+    web = new SabilWebView(this);
     web.setLayoutParams(new FrameLayout.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     web.setBackgroundColor(Color.parseColor("#F4EDE1"));
@@ -386,10 +389,62 @@ public class MainActivity extends Activity {
   }
 
   private void dispatchService(Intent intent, boolean foreground) {
-    if (foreground && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      startForegroundService(intent);
-    } else {
-      startService(intent);
+    try {
+      if (foreground && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        startForegroundService(intent);
+      } else {
+        startService(intent);
+      }
+    } catch (Exception failed) {
+      note("service dispatch failed: " + failed);
+    }
+  }
+
+  static void dispatchWebMediaCommand(final String cmd, final long arg) {
+    final MainActivity act = activeActivity;
+    if (act == null || act.web == null) return;
+    act.runOnUiThread(new Runnable() {
+      @Override
+      public void run() {
+        if (act.web == null) return;
+        String quoted = JSONObject.quote(cmd == null ? "" : cmd);
+        act.web.evaluateJavascript(
+            "if(window.__sabilWebMediaCmd)window.__sabilWebMediaCmd(" + quoted + "," + arg + ");",
+            null
+        );
+      }
+    });
+  }
+
+  /**
+   * Keeps the official YouTube embed playing audio when the user turns off the
+   * screen or switches apps — ONLY while audio playback is active, returning to
+   * normal power-saving visibility immediately on pause/stop.
+   */
+  private static final class SabilWebView extends WebView {
+    private volatile boolean keepPlayingInBackground = false;
+    private int realVisibility = View.VISIBLE;
+
+    SabilWebView(Context context) {
+      super(context);
+    }
+
+    void setKeepPlayingInBackground(boolean keep) {
+      if (keepPlayingInBackground == keep) return;
+      keepPlayingInBackground = keep;
+      if (!keep && realVisibility != View.VISIBLE) {
+        super.onWindowVisibilityChanged(realVisibility);
+      }
+    }
+
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+      realVisibility = visibility;
+      if (keepPlayingInBackground && visibility != View.VISIBLE) {
+        super.onWindowVisibilityChanged(View.VISIBLE);
+        return;
+      }
+      super.onWindowVisibilityChanged(visibility);
     }
   }
 
@@ -442,6 +497,15 @@ public class MainActivity extends Activity {
     web.saveState(out);
   }
 
+  @Override
+  protected void onDestroy() {
+    if (web != null) {
+      web.setKeepPlayingInBackground(false);
+    }
+    if (activeActivity == this) activeActivity = null;
+    super.onDestroy();
+  }
+
   public class Bridge {
     private final SharedPreferences prefs;
 
@@ -482,30 +546,36 @@ public class MainActivity extends Activity {
       });
     }
 
-    /** Isolated background audio-only resolver for YouTube lessons (non-blocking). */
+    /** Sync official in-app embed audio playback with lock-screen MediaSession & background keep-alive. */
     @JavascriptInterface
-    public void resolveAudioStream(final String videoId, final int reqId) {
-      new Thread(new Runnable() {
+    public void webMediaState(final String title, final String subtitle, final boolean playing,
+        final long positionMs, final long durationMs, final float speed) {
+      runOnUiThread(new Runnable() {
         @Override
         public void run() {
-          final String json = YouTubeAudioResolver.resolveJson(videoId);
-          runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-              String quoted = JSONObject.quote(json);
-              web.evaluateJavascript(
-                  "if(window.__sabilAudioResolved)window.__sabilAudioResolved(" + reqId + "," + quoted + ");",
-                  null
-              );
-            }
-          });
+          if (web != null) web.setKeepPlayingInBackground(playing);
         }
-      }, "sabil-audio-resolve").start();
+      });
+      Intent intent = new Intent(MainActivity.this, PlaybackService.class);
+      intent.setAction(PlaybackService.ACTION_WEB_STATE);
+      intent.putExtra("title", title == null ? "" : title);
+      intent.putExtra("subtitle", subtitle == null ? "" : subtitle);
+      intent.putExtra("playing", playing);
+      intent.putExtra("positionMs", Math.max(0L, positionMs));
+      intent.putExtra("durationMs", Math.max(0L, durationMs));
+      intent.putExtra("speed", speed > 0f ? speed : 1f);
+      dispatchService(intent, playing);
     }
 
     @JavascriptInterface
-    public void invalidateAudioStream(final String videoId) {
-      YouTubeAudioResolver.invalidate(videoId);
+    public void webMediaStop() {
+      runOnUiThread(new Runnable() {
+        @Override
+        public void run() {
+          if (web != null) web.setKeepPlayingInBackground(false);
+        }
+      });
+      command(PlaybackService.ACTION_WEB_STOP);
     }
 
     @JavascriptInterface
@@ -753,6 +823,12 @@ public class MainActivity extends Activity {
 
     @JavascriptInterface
     public void playerStop() {
+      runOnUiThread(new Runnable() {
+        @Override
+        public void run() {
+          if (web != null) web.setKeepPlayingInBackground(false);
+        }
+      });
       command(PlaybackService.ACTION_STOP);
     }
 

@@ -593,6 +593,7 @@ export default function App(): React.JSX.Element {
           onMinimize={() => setPlayerMinimized(true)}
           onExpand={() => setPlayerMinimized(false)}
           onClose={() => {
+            window.SabilNative?.webMediaStop?.()
             window.SabilNative?.playerStop?.()
             setQueue([])
             setPlayerMinimized(false)

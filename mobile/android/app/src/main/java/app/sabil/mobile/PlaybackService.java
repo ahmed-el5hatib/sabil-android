@@ -53,9 +53,12 @@ public class PlaybackService extends Service {
   static final String ACTION_SPEED = "app.sabil.mobile.SPEED";
   static final String ACTION_VOLUME = "app.sabil.mobile.VOLUME";
   static final String ACTION_STOP = "app.sabil.mobile.STOP";
+  static final String ACTION_WEB_STATE = "app.sabil.mobile.WEB_STATE";
+  static final String ACTION_WEB_STOP = "app.sabil.mobile.WEB_STOP";
 
   private static final String CHANNEL = "sabil-playback";
   private static final int NOTIFICATION_ID = 41;
+  private static final long PREPARE_TIMEOUT_MS = 10000L;
   private static volatile PlaybackService activeInstance = null;
 
   static final class Snapshot {
@@ -96,6 +99,7 @@ public class PlaybackService extends Service {
 
   private MediaPlayer player;
   private volatile boolean prepared = false;
+  private volatile boolean webBridgeActive = false;
   private MediaSession session;
   private PowerManager.WakeLock wakeLock;
   private AudioManager audioManager;
@@ -109,6 +113,19 @@ public class PlaybackService extends Service {
   private long pendingStartMs = 0;
   private long lastPersistedAt = 0;
   private boolean noisyRegistered = false;
+
+  private final Runnable prepareWatchdog = new Runnable() {
+    @Override
+    public void run() {
+      if (!prepared && player != null) {
+        releasePlayer();
+        Snapshot.playing = false;
+        Snapshot.error = "تعذر تشغيل الصوت المباشر سريعاً — جاري التبديل.";
+        keepAwake(false);
+        updateNotification();
+      }
+    }
+  };
 
   private final Runnable positionTicker = new Runnable() {
     @Override
@@ -221,6 +238,19 @@ public class PlaybackService extends Service {
         setSpeed(intent.getFloatExtra("speed", 1f));
       } else if (ACTION_VOLUME.equals(action)) {
         setVolume(intent.getFloatExtra("volume", 1f));
+      } else if (ACTION_WEB_STATE.equals(action)) {
+        handleWebState(intent);
+      } else if (ACTION_WEB_STOP.equals(action)) {
+        if (webBridgeActive) {
+          webBridgeActive = false;
+          Snapshot.playing = false;
+          abandonFocus();
+          keepAwake(false);
+          if (session != null) session.setActive(false);
+          stopForeground(true);
+          stopSelf();
+          return START_NOT_STICKY;
+        }
       } else if (ACTION_STOP.equals(action)) {
         stopEverything();
         return START_NOT_STICKY;
@@ -229,8 +259,35 @@ public class PlaybackService extends Service {
     return START_STICKY;
   }
 
+  private void handleWebState(Intent intent) {
+    if (!webBridgeActive) {
+      handler.removeCallbacks(positionTicker);
+      releasePlayer();
+    }
+    webBridgeActive = true;
+    boolean playing = intent.getBooleanExtra("playing", false);
+    String t = intent.getStringExtra("title");
+    String s = intent.getStringExtra("subtitle");
+    Snapshot.title = t != null ? t : "";
+    Snapshot.subtitle = s != null ? s : "";
+    Snapshot.playing = playing;
+    Snapshot.positionMs = Math.max(0L, intent.getLongExtra("positionMs", 0L));
+    Snapshot.durationMs = Math.max(0L, intent.getLongExtra("durationMs", 0L));
+    Snapshot.speed = intent.getFloatExtra("speed", 1f);
+    Snapshot.error = "";
+    if (session != null) session.setActive(true);
+    if (playing) {
+      requestFocus();
+      keepAwake(true);
+    } else {
+      keepAwake(false);
+    }
+    updateNotification();
+  }
+
   private void loadQueue(String queueJson, int at, long token, long startPositionMs) {
     if (queueJson == null) return;
+    webBridgeActive = false;
     try {
       JSONArray items = new JSONArray(queueJson);
       urls.clear();
@@ -286,7 +343,8 @@ public class PlaybackService extends Service {
           .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
           .build());
       String ua = (index < userAgents.size()) ? userAgents.get(index) : "";
-      if (ua != null && !ua.isEmpty() && (source.startsWith("https://") || source.startsWith("http://"))) {
+      boolean isHttp = source.startsWith("https://") || source.startsWith("http://");
+      if (ua != null && !ua.isEmpty() && isHttp) {
         Map<String, String> headers = new HashMap<>();
         headers.put("User-Agent", ua);
         player.setDataSource(this, Uri.parse(source), headers);
@@ -296,6 +354,7 @@ public class PlaybackService extends Service {
       player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
         @Override
         public void onPrepared(MediaPlayer mp) {
+          handler.removeCallbacks(prepareWatchdog);
           prepared = true;
           Snapshot.durationMs = Math.max(0, mp.getDuration());
           Snapshot.error = "";
@@ -339,6 +398,7 @@ public class PlaybackService extends Service {
       player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
         @Override
         public boolean onError(MediaPlayer mp, int what, int extra) {
+          handler.removeCallbacks(prepareWatchdog);
           prepared = false;
           Snapshot.playing = false;
           Snapshot.error = "التلاوة مش راضية تشتغل دلوقتي. اتأكد من النت أو نزّلها عشان تشتغل أوفلاين.";
@@ -349,7 +409,10 @@ public class PlaybackService extends Service {
         }
       });
       player.prepareAsync();
+      handler.removeCallbacks(prepareWatchdog);
+      handler.postDelayed(prepareWatchdog, PREPARE_TIMEOUT_MS);
     } catch (Exception failed) {
+      handler.removeCallbacks(prepareWatchdog);
       prepared = false;
       Snapshot.playing = false;
       Snapshot.error = "مش عارف يشغّل الملف الصوتي ده. جرّب تاني.";
@@ -388,6 +451,18 @@ public class PlaybackService extends Service {
   }
 
   private void toggle(boolean play) {
+    if (webBridgeActive) {
+      Snapshot.playing = play;
+      if (play) {
+        requestFocus();
+        keepAwake(true);
+      } else {
+        keepAwake(false);
+      }
+      MainActivity.dispatchWebMediaCommand(play ? "play" : "pause", 0L);
+      updateNotification();
+      return;
+    }
     if (player == null || !prepared) return;
     try {
       if (play && !player.isPlaying()) {
@@ -410,6 +485,10 @@ public class PlaybackService extends Service {
   }
 
   private void step(int by) {
+    if (webBridgeActive) {
+      MainActivity.dispatchWebMediaCommand(by > 0 ? "next" : "prev", 0L);
+      return;
+    }
     int next = Snapshot.index + by;
     if (next >= 0 && next < urls.size()) {
       pendingStartMs = 0;
@@ -418,6 +497,13 @@ public class PlaybackService extends Service {
   }
 
   private void seekTo(long positionMs) {
+    if (webBridgeActive) {
+      long clamped = Math.max(0, Snapshot.durationMs > 0 ? Math.min(positionMs, Snapshot.durationMs) : positionMs);
+      Snapshot.positionMs = clamped;
+      MainActivity.dispatchWebMediaCommand("seek", clamped);
+      updateNotification();
+      return;
+    }
     if (player == null || !prepared) return;
     try {
       long clamped = Math.max(0, Snapshot.durationMs > 0 ? Math.min(positionMs, Snapshot.durationMs) : positionMs);
@@ -489,7 +575,12 @@ public class PlaybackService extends Service {
 
   private void stopEverything() {
     handler.removeCallbacks(positionTicker);
-    persistPosition();
+    if (webBridgeActive) {
+      webBridgeActive = false;
+      MainActivity.dispatchWebMediaCommand("stop", 0L);
+    } else {
+      persistPosition();
+    }
     releasePlayer();
     abandonFocus();
     Snapshot.playing = false;
@@ -500,6 +591,7 @@ public class PlaybackService extends Service {
   }
 
   private void releasePlayer() {
+    handler.removeCallbacks(prepareWatchdog);
     prepared = false;
     if (player != null) {
       try {

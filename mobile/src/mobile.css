@@ -1074,13 +1074,13 @@ body,
 
 .m-player.m-player-minimized {
   inset: auto;
-  bottom: 0;
+  bottom: -420px;
   left: 0;
-  width: 1px;
-  height: 1px;
+  width: 320px;
+  height: 220px;
   padding: 0;
   overflow: hidden;
-  opacity: 0;
+  opacity: 0.01;
   pointer-events: none;
   z-index: -1;
 }
@@ -1144,12 +1144,12 @@ body,
 
 .m-video-hidden {
   position: fixed;
-  width: 1px;
-  height: 1px;
+  width: 320px;
+  height: 180px;
   opacity: 0.01;
   pointer-events: none;
   overflow: hidden;
-  bottom: 0;
+  bottom: -260px;
   left: 0;
 }
 

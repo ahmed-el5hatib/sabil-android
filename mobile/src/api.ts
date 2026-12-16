@@ -646,55 +646,6 @@ export function checkForUpdate(): void {
   window.SabilNative?.checkUpdate?.()
 }
 
-export interface ResolvedAudioStream {
-  ok: boolean
-  url?: string
-  ua?: string
-  mime?: string
-  durationSeconds?: number
-  reason?: string
-}
-
-let audioReqSeq = 1
-const pendingAudioResolves = new Map<number, (result: ResolvedAudioStream) => void>()
-
-export function resolveYouTubeAudio(videoId: string): Promise<ResolvedAudioStream> {
-  if (!videoId || !window.SabilNative?.resolveAudioStream) {
-    return Promise.resolve({ ok: false, reason: 'المعاينة بتشغّل الصوت من التضمين.' })
-  }
-  return new Promise((resolve) => {
-    const reqId = audioReqSeq++
-    const timer = window.setTimeout(() => {
-      pendingAudioResolves.delete(reqId)
-      resolve({ ok: false, reason: 'انتهى وقت استخراج الصوت — هيشتغل عبر التضمين.' })
-    }, 8500)
-
-    pendingAudioResolves.set(reqId, (res) => {
-      window.clearTimeout(timer)
-      resolve(res)
-    })
-
-    window.__sabilAudioResolved = (id: number, rawJson: string) => {
-      const cb = pendingAudioResolves.get(id)
-      if (!cb) return
-      pendingAudioResolves.delete(id)
-      try {
-        cb(JSON.parse(rawJson) as ResolvedAudioStream)
-      } catch {
-        cb({ ok: false, reason: 'رد غير مفهوم من مستخرج الصوت.' })
-      }
-    }
-
-    try {
-      window.SabilNative?.resolveAudioStream?.(videoId, reqId)
-    } catch {
-      window.clearTimeout(timer)
-      pendingAudioResolves.delete(reqId)
-      resolve({ ok: false, reason: 'تعذر استدعاء مستخرج الصوت.' })
-    }
-  })
-}
-
 export function installSabilApi(): void {
   window.sabil = api
   const params = new URLSearchParams(window.location.search)

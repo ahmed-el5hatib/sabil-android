@@ -3,7 +3,7 @@ import { clockTime, count, pageNumber, percentLabel, speedLabel, toArabicDigits 
 import { Num } from '@core/src/renderer/src/components/Num'
 import Thumb from '@core/src/renderer/src/components/Thumb'
 import type { PlaylistItem } from '@core/src/shared/playlists'
-import { clearPlaybackPosition, resolveYouTubeAudio, savePlaybackPosition } from '../api'
+import { clearPlaybackPosition, savePlaybackPosition } from '../api'
 import { downloadTrack, isDownloaded, localPath } from '../downloads'
 import { trackKey, type Track } from './types'
 
@@ -53,19 +53,17 @@ function toPlaylistItem(track: Track): PlaylistItem {
  * Unified mobile player shared across podcasts, lessons, series, recitations,
  * playlists, favorites, and offline downloads.
  *
- * - Direct audio tracks (Quran recitations, official Podcast RSS episodes, offline
- *   downloads) always play in Android's foreground PlaybackService (screen off,
- *   lock-screen controls, MediaSession, exact resume).
- * - YouTube lessons/podcasts offer an instant «صوت / فيديو» switch honoring
- *   `settings.audioOnly`:
- *     • In «صوت» mode: calls the isolated YouTubeAudioResolver to stream pure M4A
- *       audio through PlaybackService (screen off + lock screen + ~85% less data!),
- *       falling back seamlessly to the official YouTube embed behind an audio cover
- *       card if YouTube rejects or changes.
- *     • In «فيديو» mode: hands off the exact current second to the in-app YouTube
- *       embed with live seekbar + ↺١٥ / ١٥↻ via YouTube's postMessage API.
- * - Supports minimizing (`⌄`) into a sleek bottom mini-player bar so playback
- *   continues seamlessly while browsing Mushaf, Duas, or Podcasts.
+ * - Direct audio tracks (Quran recitations, Archive.org courses, official Podcast RSS
+ *   episodes, offline downloads) play directly in Android's foreground PlaybackService
+ *   (MediaPlayer, lock-screen controls, exact resume, offline support).
+ * - YouTube lessons/podcasts mount the official YouTube IFrame Player IMMEDIATELY
+ *   (zero pre-extraction delay, zero 60s CDN cutoffs) with an instant 0ms «صوت بس / فيديو»
+ *   toggle that keeps the same iframe alive without reloading or re-buffering:
+ *     • In «صوت بس» mode: shows a clean audio cover card while keeping the embed at
+ *       320x180 offscreen (never 1x1, so WebView/YouTube never throttles playback),
+ *       requests low-bandwidth quality, and syncs lock-screen controls + screen-off
+ *       background playback through SabilWebView & PlaybackService.
+ *     • In «فيديو» mode: reveals the live video frame instantaneously at the exact second.
  */
 export default function Player({
   queue,
@@ -86,18 +84,7 @@ export default function Player({
   const hasDirectAudio = Boolean(track && (track.kind === 'audio' || track.url))
   const canToggleVideo = Boolean(track && (track.videoId || track.playlistId) && !track.videoId?.startsWith('rss:'))
 
-  // User-chosen view mode for YouTube items: 'audio' (default if settings.audioOnly) or 'video'
   const [preferAudio, setPreferAudio] = useState<boolean>(() => defaultAudioOnly)
-  const [resolvedAudio, setResolvedAudio] = useState<{
-    videoId: string
-    url: string
-    ua?: string
-    durationSeconds?: number
-  } | null>(null)
-  const [resolvingAudio, setResolvingAudio] = useState(false)
-  const [audioFallbackNote, setAudioFallbackNote] = useState<string | null>(null)
-  const [handoffSec, setHandoffSec] = useState<number>(0)
-
   const [state, setState] = useState<NativeState | null>(null)
   const [speed, setSpeed] = useState(1)
   const [vol, setVol] = useState<number>(() => {
@@ -116,6 +103,7 @@ export default function Player({
   const lastNonZeroVolRef = useRef(1)
   const volSaveTimerRef = useRef<number | null>(null)
   if (vol > 0.05) lastNonZeroVolRef.current = vol
+
   const [sleepMinutes, setSleepMinutes] = useState<number | null>(null)
   const [sleepAt, setSleepAt] = useState<number | null>(null)
   const [unavailable, setUnavailable] = useState(false)
@@ -123,41 +111,53 @@ export default function Player({
   const [added, setAdded] = useState('')
   const [downloadedNow, setDownloadedNow] = useState(false)
   const [showQueue, setShowQueue] = useState(false)
-  const [ytPlaying, setYtPlaying] = useState(true)
+
+  const [ytPlaying, setYtPlaying] = useState(false)
+  const [ytStarted, setYtStarted] = useState(false)
   const [ytPosSec, setYtPosSec] = useState(0)
   const [ytDurSec, setYtDurSec] = useState(0)
   const [ytNativeControls, setYtNativeControls] = useState(false)
+  const [embedStalled, setEmbedStalled] = useState(false)
+  const [embedRetryNonce, setEmbedRetryNonce] = useState(0)
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null)
   const sentKeyRef = useRef('')
   const sentTokenRef = useRef(0)
   const lastSavedRef = useRef(0)
-  const ytFailFallbackRef = useRef<string>('')
+  const lastWebSyncRef = useRef(0)
+  const userPausedRef = useRef(false)
+  const ytStartedRef = useRef(false)
+  const ytNudgeCountRef = useRef(0)
+  const ytKickTimersRef = useRef<number[]>([])
 
   const id = track ? trackKey(track) : ''
   const isFav = Boolean(id && favIds.has(id))
 
-  // Determine active playback engine:
-  // - 'native': Android foreground PlaybackService (direct audio OR resolved YouTube M4A!)
-  // - 'embed':  YouTube official iframe embed (video mode OR audio-cover fallback)
   const wantAudio = hasDirectAudio || preferAudio
-  const usingResolvedBgAudio = Boolean(
-    !hasDirectAudio && wantAudio && track?.videoId && resolvedAudio && resolvedAudio.videoId === track.videoId
-  )
-  const engine: 'native' | 'embed' = hasDirectAudio || usingResolvedBgAudio ? 'native' : 'embed'
+  const engine: 'native' | 'embed' = hasDirectAudio ? 'native' : 'embed'
   const showVideoFrame = engine === 'embed' && !wantAudio
+
+  const clearKickTimers = useCallback(() => {
+    for (const t of ytKickTimersRef.current) window.clearTimeout(t)
+    ytKickTimersRef.current = []
+  }, [])
 
   // Reset per-track transient state when track changes
   useEffect(() => {
     if (!track) return
+    clearKickTimers()
     setAdded('')
-    setAudioFallbackNote(null)
+    setYtPlaying(false)
+    setYtStarted(false)
+    setEmbedStalled(false)
+    setEmbedRetryNonce(0)
     setYtPosSec(track.startSeconds ?? 0)
     setYtDurSec(track.durationSeconds ?? 0)
-    setHandoffSec(track.startSeconds ?? 0)
     setDownloadedNow(Boolean(track.url && isDownloaded({ ...track, kind: 'audio' })))
     setPreferAudio(hasDirectAudio ? true : defaultAudioOnly)
-    ytFailFallbackRef.current = ''
+    userPausedRef.current = false
+    ytStartedRef.current = false
+    ytNudgeCountRef.current = 0
     void window.sabil
       .playlists()
       .then((pl: Array<{ id: string; name: string }>) => setLists(pl ?? []))
@@ -172,87 +172,21 @@ export default function Player({
       playlistId: track.playlistId ?? null,
       audioUrl: track.url ?? null
     })
-  }, [track, hasDirectAudio, defaultAudioOnly])
+  }, [track, hasDirectAudio, defaultAudioOnly, clearKickTimers])
 
-  // Isolated YouTube audio-only resolver when user wants Audio mode for a YouTube videoId.
-  useEffect(() => {
-    if (!track || hasDirectAudio || !wantAudio || !track.videoId || track.videoId.startsWith('pl:')) {
-      setResolvingAudio(false)
-      return
-    }
-    if (resolvedAudio && resolvedAudio.videoId === track.videoId) {
-      setResolvingAudio(false)
-      return
-    }
-    if (ytFailFallbackRef.current === track.videoId) {
-      setResolvingAudio(false)
-      return
-    }
-    let alive = true
-    setResolvingAudio(true)
-    setAudioFallbackNote(null)
-    void resolveYouTubeAudio(track.videoId).then((res) => {
-      if (!alive) return
-      setResolvingAudio(false)
-      if (res.ok && res.url) {
-        setResolvedAudio({
-          videoId: track.videoId!,
-          url: res.url,
-          ua: res.ua,
-          durationSeconds: res.durationSeconds
-        })
-      } else {
-        setResolvedAudio(null)
-        setAudioFallbackNote(res.reason || 'شغّال بصوت التضمين — خلّي التطبيق مفتوح.')
-      }
-    })
-    return () => {
-      alive = false
-    }
-  }, [track, hasDirectAudio, wantAudio, resolvedAudio])
-
-  // Start / stop native PlaybackService cleanly based on active engine.
+  // Start / stop native PlaybackService for direct licensed audio queues.
   useEffect(() => {
     if (!track) return
     if (engine === 'embed') {
-      native?.playerStop?.()
       sentKeyRef.current = ''
-      setYtPlaying(true)
       return
     }
     if (!native?.playQueue && !native?.playQueueAt) {
       setUnavailable(true)
       return
     }
-
-    const startMs = Math.max(0, Math.floor((handoffSec || track.startSeconds || 0) * 1000))
-
-    // Case 1: Resolved background YouTube M4A audio stream for current lesson!
-    if (usingResolvedBgAudio && resolvedAudio) {
-      const key = `yt:${track.videoId}:${resolvedAudio.url.slice(-24)}:${Math.floor(startMs / 1000)}`
-      if (sentKeyRef.current === key) return
-      sentKeyRef.current = key
-      const token = Date.now() + Math.floor(Math.random() * 1000)
-      sentTokenRef.current = token
-      const singleQueue = [
-        {
-          kind: 'audio',
-          id: track.videoId,
-          title: track.title,
-          subtitle: track.subtitle,
-          url: resolvedAudio.url,
-          ua: resolvedAudio.ua ?? ''
-        }
-      ]
-      if (native.playQueueAt) {
-        native.playQueueAt(JSON.stringify(singleQueue), 0, token, startMs)
-      } else {
-        native.playQueue?.(JSON.stringify(singleQueue), 0)
-      }
-      return
-    }
-
-    // Case 2: Direct licensed audio queue (Quran recitations, Podcast RSS, offline files).
+    native.webMediaStop?.()
+    const startMs = Math.max(0, Math.floor((track.startSeconds ?? 0) * 1000))
     const key = `direct:${index}:${queue.length}:${queue[0]?.url ?? ''}:${queue[index]?.url ?? ''}`
     if (sentKeyRef.current === key) return
     sentKeyRef.current = key
@@ -267,9 +201,17 @@ export default function Player({
     } else {
       native.playQueue?.(JSON.stringify(prepared), index)
     }
-  }, [native, queue, index, track, engine, usingResolvedBgAudio, resolvedAudio, handoffSec])
+  }, [native, queue, index, track, engine])
 
-  // Poll native PlaybackService snapshot with queueToken guard + auto-fallback if a resolved YT stream fails.
+  // Clear background web-media notification cleanly when Player unmounts.
+  useEffect(() => {
+    return () => {
+      clearKickTimers()
+      native?.webMediaStop?.()
+    }
+  }, [native, clearKickTimers])
+
+  // Poll native PlaybackService snapshot for direct audio queues.
   useEffect(() => {
     if (engine !== 'native' || !native?.playerState) return
     const tick = (): void => {
@@ -278,23 +220,9 @@ export default function Player({
       try {
         const next = JSON.parse(raw) as NativeState
         if (sentTokenRef.current > 0 && next.token && next.token !== sentTokenRef.current) return
-        // If a resolved YouTube audio URL errors out, invalidate cache and fall back cleanly to embed!
-        if (usingResolvedBgAudio && next.error && track?.videoId) {
-          ytFailFallbackRef.current = track.videoId
-          native.invalidateAudioStream?.(track.videoId)
-          setResolvedAudio(null)
-          setAudioFallbackNote('اتحوّل تلقائيًا لصوت التضمين عشان يكمل التشغيل.')
-          return
-        }
         setState(next)
         if (next.speed) setSpeed(next.speed)
-        if (
-          !usingResolvedBgAudio &&
-          typeof next.index === 'number' &&
-          next.index !== index &&
-          next.index >= 0 &&
-          next.index < queue.length
-        ) {
+        if (typeof next.index === 'number' && next.index !== index && next.index >= 0 && next.index < queue.length) {
           onIndex(next.index)
         }
         if (track && next.position > 3000) {
@@ -315,9 +243,6 @@ export default function Player({
         }
         if (track && next.duration > 0 && next.position >= next.duration - 2000 && !next.playing) {
           clearPlaybackPosition(trackKey(track))
-          if (usingResolvedBgAudio && index + 1 < queue.length) {
-            onIndex(index + 1)
-          }
         }
       } catch {
         // ignore transient half-read
@@ -326,18 +251,22 @@ export default function Player({
     tick()
     const timer = window.setInterval(tick, 550)
     return () => window.clearInterval(timer)
-  }, [native, index, onIndex, engine, usingResolvedBgAudio, queue.length, track])
+  }, [native, index, onIndex, engine, queue.length, track])
 
-  // YouTube IFrame postMessage telemetry: live position, duration, state, and exact resume!
-  const embedStart = Math.max(0, Math.floor(handoffSec || track?.startSeconds || 0))
+  // Official YouTube IFrame URL — NEVER depends on `preferAudio` so toggling صوت بس ↔ فيديو is 0ms instant!
+  const embedStart = Math.max(0, Math.floor(track?.startSeconds ?? 0))
+  const originParam =
+    typeof window !== 'undefined' && window.location.protocol === 'https:'
+      ? `&origin=${encodeURIComponent(window.location.origin)}`
+      : ''
   const embedUrl =
-    engine === 'embed' && !resolvingAudio
+    engine === 'embed'
       ? track?.videoId && !track.videoId.startsWith('pl:')
-        ? `https://www.youtube.com/embed/${encodeURIComponent(track.videoId)}?controls=${ytNativeControls ? 1 : 0}&enablejsapi=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&autoplay=1${
+        ? `https://www.youtube.com/embed/${encodeURIComponent(track.videoId)}?controls=${ytNativeControls ? 1 : 0}&enablejsapi=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&autoplay=1${originParam}${
             track.playlistId ? `&list=${encodeURIComponent(track.playlistId)}` : ''
           }${embedStart > 3 ? `&start=${embedStart}` : ''}`
         : track?.playlistId
-          ? `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(track.playlistId)}&controls=${ytNativeControls ? 1 : 0}&enablejsapi=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&autoplay=1`
+          ? `https://www.youtube.com/embed/videoseries?list=${encodeURIComponent(track.playlistId)}&controls=${ytNativeControls ? 1 : 0}&enablejsapi=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&autoplay=1${originParam}`
           : null
       : null
 
@@ -349,6 +278,28 @@ export default function Player({
     }
   }, [])
 
+  // Adjust YouTube bandwidth quality hint immediately when switching صوت بس ↔ فيديو (zero reload!).
+  useEffect(() => {
+    if (engine !== 'embed' || !embedUrl) return
+    postYt('setPlaybackQualityRange', wantAudio ? ['tiny', 'small'] : ['small', 'hd720'])
+    postYt('setPlaybackQuality', [wantAudio ? 'small' : 'default'])
+  }, [engine, embedUrl, wantAudio, postYt])
+
+  // 12-second startup watchdog for YouTube embed — never leave the user staring at a silent spinner!
+  useEffect(() => {
+    if (engine !== 'embed' || !embedUrl || ytStarted) {
+      setEmbedStalled(false)
+      return
+    }
+    const watchdog = window.setTimeout(() => {
+      if (!ytStartedRef.current && !userPausedRef.current) {
+        setEmbedStalled(true)
+      }
+    }, 12_000)
+    return () => window.clearTimeout(watchdog)
+  }, [engine, embedUrl, ytStarted, embedRetryNonce])
+
+  // YouTube IFrame postMessage telemetry: live position, duration, state, and exact resume!
   useEffect(() => {
     if (engine !== 'embed' || !embedUrl) return
     const onMessage = (event: MessageEvent): void => {
@@ -361,6 +312,11 @@ export default function Player({
         if (msg.event === 'infoDelivery' && msg.info) {
           if (typeof msg.info.currentTime === 'number' && Number.isFinite(msg.info.currentTime)) {
             setYtPosSec(msg.info.currentTime)
+            if (msg.info.currentTime > 0.3 && !ytStartedRef.current) {
+              ytStartedRef.current = true
+              setYtStarted(true)
+              setEmbedStalled(false)
+            }
             if (track && msg.info.currentTime > 3 && Date.now() - lastSavedRef.current > 4500) {
               lastSavedRef.current = Date.now()
               savePlaybackPosition({
@@ -382,9 +338,22 @@ export default function Player({
             setYtDurSec(msg.info.duration)
           }
           if (typeof msg.info.playerState === 'number') {
-            if (msg.info.playerState === 1) setYtPlaying(true)
-            else if (msg.info.playerState === 2) setYtPlaying(false)
-            else if (msg.info.playerState === 0) {
+            if (msg.info.playerState === 1) {
+              ytStartedRef.current = true
+              ytNudgeCountRef.current = 3
+              setYtStarted(true)
+              setYtPlaying(true)
+              setEmbedStalled(false)
+            } else if (msg.info.playerState === 2) {
+              setYtPlaying(false)
+            } else if (
+              (msg.info.playerState === -1 || msg.info.playerState === 5) &&
+              !userPausedRef.current &&
+              ytNudgeCountRef.current < 3
+            ) {
+              ytNudgeCountRef.current += 1
+              postYt('playVideo')
+            } else if (msg.info.playerState === 0) {
               setYtPlaying(false)
               if (track) clearPlaybackPosition(trackKey(track))
               if (index + 1 < queue.length) onIndex(index + 1)
@@ -396,58 +365,60 @@ export default function Player({
       }
     }
     window.addEventListener('message', onMessage)
-    // Ask YouTube iframe to send infoDelivery ticks
     const ping = window.setInterval(() => {
       try {
         iframeRef.current?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*')
       } catch {
         // ignore
       }
-    }, 1200)
+    }, 1000)
     return () => {
       window.removeEventListener('message', onMessage)
       window.clearInterval(ping)
     }
-  }, [engine, embedUrl, track, index, queue.length, onIndex])
-
-  // Sleep timer for both engines.
-  useEffect(() => {
-    if (!sleepAt) return
-    const idTimer = window.setInterval(() => {
-      if (Date.now() >= sleepAt) {
-        setSleepAt(null)
-        setSleepMinutes(null)
-        if (engine === 'embed') {
-          postYt('pauseVideo')
-          setYtPlaying(false)
-        } else {
-          native?.playerToggle?.()
-        }
-      }
-    }, 1000)
-    return () => window.clearInterval(idTimer)
-  }, [sleepAt, engine, native, postYt])
+  }, [engine, embedUrl, track, index, queue.length, onIndex, postYt])
 
   const playing = engine === 'embed' ? ytPlaying : (state?.playing ?? false)
   const positionSec = engine === 'embed' ? ytPosSec : (state?.position ?? 0) / 1000
   const durationSec =
     engine === 'embed'
       ? ytDurSec || track?.durationSeconds || 0
-      : (state?.duration ?? 0) / 1000 || resolvedAudio?.durationSeconds || track?.durationSeconds || 0
+      : (state?.duration ?? 0) / 1000 || track?.durationSeconds || 0
 
+  const title = (engine === 'embed' ? track?.title : state?.title) || track?.title || ''
+  const subtitle = (engine === 'embed' ? track?.subtitle : state?.subtitle) || track?.subtitle || ''
+
+  // Sync YouTube embed playback state into Android PlaybackService (lock-screen controls + screen-off audio!).
+  useEffect(() => {
+    if (engine !== 'embed' || !track || !native?.webMediaState) return
+    native.webMediaState(title, subtitle, ytPlaying, Math.floor(ytPosSec * 1000), Math.floor(durationSec * 1000), speed)
+    lastWebSyncRef.current = Date.now()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [engine, track, native, title, subtitle, ytPlaying, durationSec, speed])
+
+  // Periodic position sync for lock-screen scrubber while YouTube audio plays.
+  useEffect(() => {
+    if (engine !== 'embed' || !ytPlaying || !native?.webMediaState) return
+    const now = Date.now()
+    if (now - lastWebSyncRef.current < 5000) return
+    lastWebSyncRef.current = now
+    native.webMediaState(title, subtitle, true, Math.floor(ytPosSec * 1000), Math.floor(durationSec * 1000), speed)
+  }, [engine, ytPlaying, ytPosSec, durationSec, title, subtitle, speed, native])
+
+  // Instant 0ms switch between صوت بس and فيديو (zero reload!).
   const switchAudioVideo = (nextAudio: boolean): void => {
     if (nextAudio === preferAudio || hasDirectAudio) return
-    const currentSec = Math.floor(positionSec)
-    setHandoffSec(currentSec)
     setPreferAudio(nextAudio)
   }
 
   const toggle = useCallback(() => {
     if (engine === 'embed') {
       if (ytPlaying) {
+        userPausedRef.current = true
         postYt('pauseVideo')
         setYtPlaying(false)
       } else {
+        userPausedRef.current = false
         postYt('playVideo')
         setYtPlaying(true)
       }
@@ -521,35 +492,84 @@ export default function Player({
     }
   }, [engine, native, muted, vol])
 
-  const stepQueue = (delta: number): void => {
-    if (engine === 'native' && !usingResolvedBgAudio && native) {
-      if (delta > 0) native.playerNext?.()
-      else native.playerPrevious?.()
+  const stepQueue = useCallback(
+    (delta: number): void => {
+      if (engine === 'native' && native) {
+        if (delta > 0) native.playerNext?.()
+        else native.playerPrevious?.()
+        return
+      }
+      const next = index + delta
+      if (next >= 0 && next < queue.length) {
+        onIndex(next)
+      }
+    },
+    [engine, native, index, queue.length, onIndex]
+  )
+
+  // Handle lock-screen notification, Bluetooth, phone-call & headphone-unplug commands for YouTube audio!
+  useEffect(() => {
+    if (engine !== 'embed') {
+      window.__sabilWebMediaCmd = null
       return
     }
-    const next = index + delta
-    if (next >= 0 && next < queue.length) {
-      setHandoffSec(0)
-      onIndex(next)
+    window.__sabilWebMediaCmd = (cmd: string, arg?: number) => {
+      if (cmd === 'play') {
+        userPausedRef.current = false
+        postYt('playVideo')
+        setYtPlaying(true)
+      } else if (cmd === 'pause') {
+        userPausedRef.current = true
+        postYt('pauseVideo')
+        setYtPlaying(false)
+      } else if (cmd === 'toggle') {
+        toggle()
+      } else if (cmd === 'next') {
+        stepQueue(1)
+      } else if (cmd === 'prev') {
+        stepQueue(-1)
+      } else if (cmd === 'seek' && typeof arg === 'number' && Number.isFinite(arg)) {
+        seekSeconds(arg / 1000)
+      } else if (cmd === 'stop') {
+        onClose()
+      }
     }
-  }
+    return () => {
+      window.__sabilWebMediaCmd = null
+    }
+  }, [engine, postYt, toggle, stepQueue, seekSeconds, onClose])
 
-  const title = (engine === 'embed' ? track?.title : state?.title) || track?.title || ''
-  const subtitle = (engine === 'embed' ? track?.subtitle : state?.subtitle) || track?.subtitle || ''
-  const errorMessage = engine === 'native' && !usingResolvedBgAudio && state?.error ? state.error : null
+  // Sleep timer for both engines.
+  useEffect(() => {
+    if (!sleepAt) return
+    const idTimer = window.setInterval(() => {
+      if (Date.now() >= sleepAt) {
+        setSleepAt(null)
+        setSleepMinutes(null)
+        if (engine === 'embed') {
+          userPausedRef.current = true
+          postYt('pauseVideo')
+          setYtPlaying(false)
+        } else {
+          native?.playerToggle?.()
+        }
+      }
+    }, 1000)
+    return () => window.clearInterval(idTimer)
+  }, [sleepAt, engine, native, postYt])
+
+  const errorMessage = engine === 'native' && state?.error ? state.error : null
   const isOffline = Boolean(track && track.url && (downloadedNow || track.url.startsWith('file://')))
 
   const modeBadge = isOffline
     ? 'أوفلاين'
     : hasDirectAudio
       ? 'صوت في الخلفية'
-      : usingResolvedBgAudio
-        ? 'صوت في الخلفية · شغّال والشاشة مقفولة'
-        : resolvingAudio
-          ? 'بيجهّز الصوت في الخلفية…'
-          : wantAudio
-            ? 'صوت التضمين'
-            : 'فيديو'
+      : wantAudio
+        ? ytStarted
+          ? 'صوت بس · شغّال في الخلفية'
+          : 'بيشغّل الصوت…'
+        : 'فيديو'
 
   return (
     <>
@@ -699,8 +719,36 @@ export default function Player({
 
         {added ? <p className="m-player-note">{added}</p> : null}
         {errorMessage ? <p className="m-player-note m-warn">{errorMessage}</p> : null}
-        {audioFallbackNote && wantAudio && engine === 'embed' ? (
-          <p className="m-player-note">{audioFallbackNote}</p>
+
+        {embedStalled && engine === 'embed' ? (
+          <div className="m-player-note m-warn">
+            <div>المشغّل متأخر شوية في التحميل — اتأكد من النت أو جرّب:</div>
+            <div className="m-addrow" style={{ justifyContent: 'center', marginTop: 8 }}>
+              <button
+                type="button"
+                className="m-download"
+                onClick={() => {
+                  setEmbedStalled(false)
+                  ytStartedRef.current = false
+                  ytNudgeCountRef.current = 0
+                  setEmbedRetryNonce((n) => n + 1)
+                }}
+              >
+                إعادة المحاولة
+              </button>
+              <button
+                type="button"
+                className="m-download"
+                onClick={() => {
+                  setEmbedStalled(false)
+                  setPreferAudio(false)
+                  setYtNativeControls(true)
+                }}
+              >
+                إظهار مشغّل يوتيوب
+              </button>
+            </div>
+          </div>
         ) : null}
 
         {wantAudio ? (
@@ -723,6 +771,7 @@ export default function Player({
         {engine === 'embed' && embedUrl ? (
           <div className={showVideoFrame ? 'm-video-box' : 'm-video-hidden'}>
             <iframe
+              key={`${embedUrl}#${embedRetryNonce}`}
               ref={iframeRef}
               className="m-video"
               src={embedUrl}
@@ -734,13 +783,28 @@ export default function Player({
                   iframeRef.current?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*')
                   postYt(muted || vol === 0 ? 'mute' : 'unMute')
                   postYt('setVolume', [Math.round((muted ? 0 : vol) * 100)])
+                  if (speed !== 1) postYt('setPlaybackRate', [speed])
+                  postYt('setPlaybackQualityRange', wantAudio ? ['tiny', 'small'] : ['small', 'hd720'])
+                  postYt('setPlaybackQuality', [wantAudio ? 'small' : 'default'])
+                  if (!userPausedRef.current) {
+                    postYt('playVideo')
+                    clearKickTimers()
+                    ytKickTimersRef.current = [
+                      window.setTimeout(() => {
+                        if (!ytStartedRef.current && !userPausedRef.current) postYt('playVideo')
+                      }, 700),
+                      window.setTimeout(() => {
+                        if (!ytStartedRef.current && !userPausedRef.current) postYt('playVideo')
+                      }, 1800)
+                    ]
+                  }
                 } catch {
                   // ignore
                 }
               }}
             />
           </div>
-        ) : engine === 'embed' && !resolvingAudio ? (
+        ) : engine === 'embed' ? (
           <p className="m-player-note m-warn">الدرس ده مش متاح للتشغيل دلوقتي.</p>
         ) : null}
 
@@ -757,9 +821,7 @@ export default function Player({
           <span>
             <Num>{clockTime(positionSec)}</Num>
           </span>
-          <span>
-            {durationSec > 0 ? <Num>{clockTime(durationSec)}</Num> : resolvingAudio ? 'بيجهّز…' : <Num>٠:٠٠</Num>}
-          </span>
+          <span>{durationSec > 0 ? <Num>{clockTime(durationSec)}</Num> : <Num>٠:٠٠</Num>}</span>
         </div>
 
         <div className="m-transport">
@@ -872,7 +934,6 @@ export default function Player({
                 <button
                   type="button"
                   onClick={() => {
-                    setHandoffSec(0)
                     onIndex(idx)
                     setShowQueue(false)
                   }}
@@ -893,8 +954,8 @@ export default function Player({
 
         {queue.length > 1 ? (
           <p className="m-player-note">
-            <Num>{pageNumber((engine === 'native' && !usingResolvedBgAudio ? (state?.index ?? index) : index) + 1)}</Num>{' '}
-            من <Num>{pageNumber(queue.length)}</Num>
+            <Num>{pageNumber((engine === 'native' ? (state?.index ?? index) : index) + 1)}</Num> من{' '}
+            <Num>{pageNumber(queue.length)}</Num>
           </p>
         ) : null}
       </div>
