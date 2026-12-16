@@ -278,13 +278,6 @@ export default function Player({
     }
   }, [])
 
-  // Adjust YouTube bandwidth quality hint immediately when switching صوت بس ↔ فيديو (zero reload!).
-  useEffect(() => {
-    if (engine !== 'embed' || !embedUrl) return
-    postYt('setPlaybackQualityRange', wantAudio ? ['tiny', 'small'] : ['small', 'hd720'])
-    postYt('setPlaybackQuality', [wantAudio ? 'small' : 'default'])
-  }, [engine, embedUrl, wantAudio, postYt])
-
   // 12-second startup watchdog for YouTube embed — never leave the user staring at a silent spinner!
   useEffect(() => {
     if (engine !== 'embed' || !embedUrl || ytStarted) {
@@ -390,11 +383,11 @@ export default function Player({
 
   // Sync YouTube embed playback state into Android PlaybackService (lock-screen controls + screen-off audio!).
   useEffect(() => {
-    if (engine !== 'embed' || !track || !native?.webMediaState) return
+    if (engine !== 'embed' || !track || !ytStarted || !native?.webMediaState) return
     native.webMediaState(title, subtitle, ytPlaying, Math.floor(ytPosSec * 1000), Math.floor(durationSec * 1000), speed)
     lastWebSyncRef.current = Date.now()
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [engine, track, native, title, subtitle, ytPlaying, durationSec, speed])
+  }, [engine, track, ytStarted, native, title, subtitle, ytPlaying, durationSec, speed])
 
   // Periodic position sync for lock-screen scrubber while YouTube audio plays.
   useEffect(() => {
@@ -784,8 +777,6 @@ export default function Player({
                   postYt(muted || vol === 0 ? 'mute' : 'unMute')
                   postYt('setVolume', [Math.round((muted ? 0 : vol) * 100)])
                   if (speed !== 1) postYt('setPlaybackRate', [speed])
-                  postYt('setPlaybackQualityRange', wantAudio ? ['tiny', 'small'] : ['small', 'hd720'])
-                  postYt('setPlaybackQuality', [wantAudio ? 'small' : 'default'])
                   if (!userPausedRef.current) {
                     postYt('playVideo')
                     clearKickTimers()

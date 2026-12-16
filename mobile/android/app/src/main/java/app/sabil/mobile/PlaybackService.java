@@ -160,6 +160,9 @@ public class PlaybackService extends Service {
   private final AudioManager.OnAudioFocusChangeListener focusListener = new AudioManager.OnAudioFocusChangeListener() {
     @Override
     public void onAudioFocusChange(int focusChange) {
+      // WebView manages its own Android AudioFocus for official YouTube embeds;
+      // never let PlaybackService's focus listener pause WebView in a duel!
+      if (webBridgeActive) return;
       if (focusChange == AudioManager.AUDIOFOCUS_LOSS || focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
         toggle(false);
       } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
@@ -263,6 +266,8 @@ public class PlaybackService extends Service {
     if (!webBridgeActive) {
       handler.removeCallbacks(positionTicker);
       releasePlayer();
+      // Release any previous native AudioFocus so WebView owns AudioFocus without contention!
+      abandonFocus();
     }
     webBridgeActive = true;
     boolean playing = intent.getBooleanExtra("playing", false);
@@ -276,12 +281,8 @@ public class PlaybackService extends Service {
     Snapshot.speed = intent.getFloatExtra("speed", 1f);
     Snapshot.error = "";
     if (session != null) session.setActive(true);
-    if (playing) {
-      requestFocus();
-      keepAwake(true);
-    } else {
-      keepAwake(false);
-    }
+    // Do NOT call requestFocus() here — Chromium WebView holds AudioFocus natively for the embed!
+    keepAwake(playing);
     updateNotification();
   }
 
@@ -453,12 +454,7 @@ public class PlaybackService extends Service {
   private void toggle(boolean play) {
     if (webBridgeActive) {
       Snapshot.playing = play;
-      if (play) {
-        requestFocus();
-        keepAwake(true);
-      } else {
-        keepAwake(false);
-      }
+      keepAwake(play);
       MainActivity.dispatchWebMediaCommand(play ? "play" : "pause", 0L);
       updateNotification();
       return;
