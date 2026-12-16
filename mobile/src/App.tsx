@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { PlaylistItem } from '@core/src/shared/playlists'
-import type { AppState, Channel, DuaCategory, PlaybackPosition, Settings, WirdDay } from '@core/src/shared/types'
+import type { AdhkarCategory, AppState, Channel, DuaCategory, PlaybackPosition, Settings, WirdDay } from '@core/src/shared/types'
 import seriesData from '@core/src/shared/content/series.json'
+import Adhkari from '@core/src/renderer/src/components/Adhkari'
 import Duas from '@core/src/renderer/src/components/Duas'
 import ErrorBoundary from '@core/src/renderer/src/components/ErrorBoundary'
 import Home from '@core/src/renderer/src/components/Home'
 import KhatmaScreen from '@core/src/renderer/src/components/Khatma'
 import Landing from '@core/src/renderer/src/components/Landing'
+import Library from '@core/src/renderer/src/components/Library'
 import Logo from '@core/src/renderer/src/components/Logo'
 import Mushaf from '@core/src/renderer/src/components/Mushaf'
 import { Ltr } from '@core/src/renderer/src/components/Num'
@@ -29,9 +31,11 @@ type Tab =
   | 'lessons'
   | 'recitations'
   | 'wird'
+  | 'adhkar'
   | 'playlists'
   | 'khatma'
   | 'duas'
+  | 'library'
   | 'downloads'
   | 'settings'
 
@@ -47,9 +51,11 @@ const SECTIONS: Section[] = [
   { id: 'lessons', label: 'بودكاست' },
   { id: 'recitations', label: 'تلاوات' },
   { id: 'wird', label: 'وردي' },
+  { id: 'adhkar', label: 'أذكاري' },
   { id: 'playlists', label: 'قوائمي' },
   { id: 'khatma', label: 'ختمة' },
   { id: 'duas', label: 'دعاء' },
+  { id: 'library', label: 'المكتبة' },
   { id: 'downloads', label: 'المنزّل' },
   { id: 'settings', label: 'الإعدادات' }
 ]
@@ -87,6 +93,7 @@ export default function App(): React.JSX.Element {
   const [bootError, setBootError] = useState<string | null>(null)
   const [wird, setWird] = useState<WirdDay | null>(null)
   const [duas, setDuas] = useState<DuaCategory[]>([])
+  const [adhkar, setAdhkar] = useState<AdhkarCategory[]>([])
   const [favorites, setFavorites] = useState<PlaylistItem[]>([])
   const [recent, setRecent] = useState<PlaybackPosition[]>([])
   const [startPage, setStartPage] = useState<number | null>(null)
@@ -163,15 +170,17 @@ export default function App(): React.JSX.Element {
   const loadBoot = useCallback(async () => {
     setBootError(null)
     try {
-      const [next, day, categories, favs] = await Promise.all([
+      const [next, day, categories, adhkarCats, favs] = await Promise.all([
         window.sabil.state() as Promise<AppState>,
         window.sabil.wird() as Promise<WirdDay>,
         window.sabil.duas() as Promise<DuaCategory[]>,
+        window.sabil.adhkar(),
         window.sabil.favorites() as Promise<PlaylistItem[]>
       ])
       setState(next)
       setWird(day)
       setDuas(categories)
+      setAdhkar(adhkarCats ?? [])
       setFavorites(favs ?? [])
       setRecent(loadPositions())
     } catch (err) {
@@ -190,6 +199,14 @@ export default function App(): React.JSX.Element {
   useEffect(() => {
     window.SabilNative?.setPlayerExpanded?.(queue.length > 0 && !playerMinimized)
   }, [queue.length, playerMinimized])
+
+  // Keep Android screen awake automatically while reading the Mushaf!
+  useEffect(() => {
+    window.SabilNative?.setKeepScreenOn?.(tab === 'mushaf')
+    return () => {
+      window.SabilNative?.setKeepScreenOn?.(false)
+    }
+  }, [tab])
 
   useEffect(() => {
     window.__sabilCloseDrawer = () => setDrawer(false)
@@ -313,6 +330,7 @@ export default function App(): React.JSX.Element {
           onSettings={(patch) => void patchSettings(patch)}
           startPage={startPage}
           onPlay={playDesktopTrack}
+          onPlayRecitation={playDesktopQueue}
         />
       )
     }
@@ -367,7 +385,9 @@ export default function App(): React.JSX.Element {
         />
       )
     }
+    if (tab === 'adhkar') return <Adhkari categories={adhkar} />
     if (tab === 'duas') return <Duas categories={duas} initialCategory={focusDuaCat} />
+    if (tab === 'library') return <Library />
     if (tab === 'downloads') return <Downloads onPlay={play} />
     if (tab === 'settings') {
       return (
@@ -375,6 +395,7 @@ export default function App(): React.JSX.Element {
           settings={state.settings}
           version={state.version}
           onSettings={patchSettings}
+          onRestored={() => void loadBoot()}
         />
       )
     }
@@ -385,7 +406,9 @@ export default function App(): React.JSX.Element {
         settings={state.settings}
         favIds={favIds}
         onToggleFavorite={(item) => void toggleFavorite(item)}
+        onSettings={(patch) => void patchSettings(patch)}
         onOpenWird={() => setTab('wird')}
+        onOpenAdhkari={() => setTab('adhkar')}
         onPlay={playDesktopTrack}
         onPlayQueue={playDesktopQueue}
       />
@@ -400,6 +423,8 @@ export default function App(): React.JSX.Element {
     recent,
     wird,
     duas,
+    adhkar,
+    loadBoot,
     patchSettings,
     setChannels,
     toggleFavorite,
@@ -559,10 +584,12 @@ export default function App(): React.JSX.Element {
           queue={queue}
           index={playing}
           defaultAudioOnly={state.settings.audioOnly}
+          volume={state.settings.volume}
           minimized={playerMinimized}
           favIds={favIds}
           onToggleFavorite={(item) => void toggleFavorite(item)}
           onIndex={setPlaying}
+          onVolumeChange={(volume) => void patchSettings({ volume })}
           onMinimize={() => setPlayerMinimized(true)}
           onExpand={() => setPlayerMinimized(false)}
           onClose={() => {

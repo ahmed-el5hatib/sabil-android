@@ -1,8 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { TAFSIR_BOOKS } from '@core/src/shared/library-core'
 import { humanBytes } from '@core/src/shared/numerals'
+import { computePrayerTimes, findPrayerCity, formatPrayerClock, PRAYER_CITIES } from '@core/src/shared/prayer'
 import type { Settings } from '@core/src/shared/types'
 import { Ltr, Num } from '@core/src/renderer/src/components/Num'
-import { canCheckUpdate, checkForUpdate, onUpdateResult, type UpdateStatus } from '../api'
+import {
+  canCheckUpdate,
+  checkForUpdate,
+  exportBackupJson,
+  importBackupJson,
+  onUpdateResult,
+  type UpdateStatus
+} from '../api'
 import { downloadsTotalBytes } from '../downloads'
 import { copyToClipboard } from '../storage'
 import { clearThumbCache, thumbCacheBytes } from '../thumbs'
@@ -11,15 +20,69 @@ interface Props {
   settings: Settings
   version: string
   onSettings: (patch: Partial<Settings>) => Promise<void>
+  onRestored?: () => void
 }
 
-export default function SettingsScreen({ settings, version, onSettings }: Props): React.JSX.Element {
+export default function SettingsScreen({ settings, version, onSettings, onRestored }: Props): React.JSX.Element {
   const [checking, setChecking] = useState(false)
   const [updateResult, setUpdateResult] = useState<UpdateStatus | null>(null)
   const [diagCopied, setDiagCopied] = useState(false)
   const [thumbBytes, setThumbBytes] = useState(() => thumbCacheBytes())
   const [dlBytes] = useState(() => downloadsTotalBytes())
   const [cacheNote, setCacheNote] = useState<string | null>(null)
+  const [backupPasteOpen, setBackupPasteOpen] = useState(false)
+  const [backupText, setBackupText] = useState('')
+  const [backupNote, setBackupNote] = useState<string | null>(null)
+  const [backupErr, setBackupErr] = useState<string | null>(null)
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
+
+  const prayerCity = useMemo(() => findPrayerCity(settings.prayerCityId), [settings.prayerCityId])
+  const prayerPreview = useMemo(
+    () =>
+      computePrayerTimes(new Date(), prayerCity, {
+        method: settings.prayerMethod ?? 'auto',
+        madhhab: settings.prayerMadhhab ?? 'shafi'
+      }),
+    [prayerCity, settings.prayerMethod, settings.prayerMadhhab]
+  )
+
+  const exportBackup = async (asCopy: boolean): Promise<void> => {
+    setBackupNote(null)
+    setBackupErr(null)
+    try {
+      const raw = exportBackupJson()
+      if (asCopy) {
+        const ok = await copyToClipboard(raw)
+        if (ok) setBackupNote('✓ اتنسخت النسخة الاحتياطية في الحافظة. احفظها في ملاحظة أو ملف آمن.')
+        else setBackupErr('مقدرناش ننسخ النسخة الاحتياطية تلقائيًا.')
+        return
+      }
+      const blob = new Blob([raw], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `sabil-backup-${new Date().toISOString().slice(0, 10)}.json`
+      a.click()
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500)
+      setBackupNote('✓ اتجهّز ملف النسخة الاحتياطية.')
+    } catch {
+      setBackupErr('تعذر إنشاء النسخة الاحتياطية.')
+    }
+  }
+
+  const restoreFromRaw = (raw: string): void => {
+    setBackupNote(null)
+    setBackupErr(null)
+    const res = importBackupJson(raw)
+    if (res.ok) {
+      setBackupNote('✓ تم استعادة بياناتك بنجاح.')
+      setBackupPasteOpen(false)
+      setBackupText('')
+      onRestored?.()
+    } else {
+      setBackupErr(res.error)
+    }
+  }
 
   const diagnostics = window.SabilNative?.diagnostics?.() ?? null
   const playbackOk = window.SabilNative?.playbackFromServer?.() ?? true
@@ -79,6 +142,174 @@ export default function SettingsScreen({ settings, version, onSettings }: Props)
             ))}
           </div>
         </div>
+      </article>
+
+      <article className="card">
+        <h2 className="card-title">القراءة والمصحف</h2>
+        <div className="setting-row">
+          <div>
+            <div>تعليم صفحة الختمة تلقائياً</div>
+            <div className="muted small">
+              لو قرأت صفحة في المصحف ثم قلبت للصفحة اللي بعدها، تتسجّل تلقائي في ختمتك الحالية.
+            </div>
+          </div>
+          <label className="toggle">
+            <input
+              type="checkbox"
+              checked={settings.autoKhatma !== false}
+              onChange={(event) => void onSettings({ autoKhatma: event.target.checked })}
+            />
+            {settings.autoKhatma !== false ? 'مفعّل' : 'مقفول'}
+          </label>
+        </div>
+
+        <div className="setting-row">
+          <div>
+            <div>التفسير الافتراضي جوّه المصحف</div>
+            <div className="muted small">الميسّر والسعدي وابن كثير متاحين أوفلاين بدون إنترنت.</div>
+          </div>
+          <div className="chips">
+            {TAFSIR_BOOKS.map((book) => (
+              <button
+                key={book.id}
+                type="button"
+                className={`chip${(settings.tafsirBook ?? 'tafsir-muyassar') === book.id ? ' active' : ''}`}
+                onClick={() => void onSettings({ tafsirBook: book.id })}
+              >
+                {book.shortName}
+              </button>
+            ))}
+          </div>
+        </div>
+      </article>
+
+      <article className="card">
+        <h2 className="card-title">مواقيت الصلاة (أوفلاين)</h2>
+        <div className="setting-row">
+          <div>
+            <div>المدينة</div>
+            <div className="muted small">
+              الفجر <Num>{formatPrayerClock(prayerPreview.fajr)}</Num> · المغرب{' '}
+              <Num>{formatPrayerClock(prayerPreview.maghrib)}</Num>
+            </div>
+          </div>
+          <select
+            className="input"
+            value={prayerCity.id}
+            onChange={(e) => void onSettings({ prayerCityId: e.target.value })}
+            aria-label="المدينة"
+          >
+            {PRAYER_CITIES.map((city) => (
+              <option key={city.id} value={city.id}>
+                {city.name} — {city.country}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="setting-row">
+          <div>طريقة الحساب</div>
+          <div className="chips">
+            {([
+              ['auto', 'تلقائي'],
+              ['egypt', 'الهيئة المصرية'],
+              ['makkah', 'أم القرى'],
+              ['mwl', 'رابطة العالم'],
+              ['karachi', 'كراتشي']
+            ] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className={`chip${(settings.prayerMethod ?? 'auto') === id ? ' active' : ''}`}
+                onClick={() => void onSettings({ prayerMethod: id })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="setting-row">
+          <div>مذهب العصر</div>
+          <div className="chips">
+            {([
+              ['shafi', 'الجمهور'],
+              ['hanafi', 'الحنفي']
+            ] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                className={`chip${(settings.prayerMadhhab ?? 'shafi') === id ? ' active' : ''}`}
+                onClick={() => void onSettings({ prayerMadhhab: id })}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </article>
+
+      <article className="card">
+        <h2 className="card-title">النسخة الاحتياطية</h2>
+        <p className="about-note">
+          احفظ ختماتك وقوائمك والمفضلة والتدبّرات وسجل الورد والإعدادات في ملف أو نص واحد واستعدها على أي جهاز — من غير
+          حساب ولا سيرفر.
+        </p>
+        <div className="row" style={{ flexWrap: 'wrap' }}>
+          <button type="button" className="primary small" onClick={() => void exportBackup(true)}>
+            نسخ النسخة الاحتياطية
+          </button>
+          <button type="button" className="ghost-button small" onClick={() => void exportBackup(false)}>
+            تنزيل ملف
+          </button>
+          <button
+            type="button"
+            className="ghost-button small"
+            onClick={() => fileInputRef.current?.click()}
+          >
+            استعادة من ملف
+          </button>
+          <button
+            type="button"
+            className="ghost-button small"
+            onClick={() => setBackupPasteOpen((v) => !v)}
+          >
+            استعادة باللصق
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            style={{ display: 'none' }}
+            onChange={(e) => {
+              const file = e.target.files?.[0]
+              e.target.value = ''
+              if (!file) return
+              void file.text().then(restoreFromRaw)
+            }}
+          />
+        </div>
+        {backupPasteOpen ? (
+          <div className="m-backup-box">
+            <textarea
+              className="ayah-note-input"
+              rows={4}
+              value={backupText}
+              placeholder="الصق نص النسخة الاحتياطية هنا…"
+              onChange={(e) => setBackupText(e.target.value)}
+            />
+            <button
+              type="button"
+              className="primary small"
+              disabled={!backupText.trim()}
+              onClick={() => restoreFromRaw(backupText)}
+            >
+              تأكيد الاستعادة
+            </button>
+          </div>
+        ) : null}
+        {backupNote ? <p className="notice">{backupNote}</p> : null}
+        {backupErr ? <p className="notice error">{backupErr}</p> : null}
       </article>
 
       <article className="card">
@@ -178,7 +409,11 @@ export default function SettingsScreen({ settings, version, onSettings }: Props)
             الخط القرآني <Ltr>Amiri Quran</Ltr> وخطوط <Ltr>Cairo</Ltr> و<Ltr>Aref Ruqaa</Ltr> (ترخيص{' '}
             <Ltr>SIL OFL</Ltr>).
           </li>
-          <li>الأذكار والأدعية من «حصن المسلم» بمرجع كل نص.</li>
+          <li>الأذكار والأدعية من «حصن المسلم» (<Ltr>rn0x/Adhkar-json</Ltr>) بمرجع كل نص.</li>
+          <li>
+            صحيح البخاري وصحيح مسلم في المكتبة من <Ltr>fawazahmed0/hadith-api</Ltr>، والتفسير الميسّر والسعدي وابن كثير
+            من <Ltr>spa5k/tafsir_api</Ltr> — مدمجة أوفلاين بالكامل.
+          </li>
           <li>
             التلاوات من <Ltr>mp3quran.net</Ltr>، والدروس من قنوات المشايخ الرسمية.
           </li>

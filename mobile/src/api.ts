@@ -5,14 +5,25 @@
  * API contract with zero duplicated data layer or business rules.
  */
 import type {
+  AdhkarCategory,
   AppState,
   Channel,
   DuaCategory,
+  HadithBookId,
+  LibraryBook,
+  LibraryHadith,
+  LibraryInfo,
+  LibrarySearchResult,
   PlaybackPosition,
   RecitationEdition,
+  Reflection,
   Settings,
+  TafsirAyahResult,
+  TafsirBookId,
+  TafsirSearchResult,
   WirdDay
 } from '@core/src/shared/types'
+import { buildBackupPayload, parseBackupJson } from '@core/src/shared/backup'
 import { mergeChannels, type SeedChannel } from '@core/src/shared/channels'
 import { findSeriesSource } from '@core/src/shared/directory'
 import {
@@ -25,6 +36,18 @@ import {
   setPageReadData,
   type KhatmaFile
 } from '@core/src/shared/khatma'
+import {
+  hadithBooksSummary,
+  indexHadithFile,
+  searchHadithIndex,
+  searchTafsirFile,
+  TAFSIR_BOOKS,
+  tafsirAyahFromFile,
+  tafsirSuraFromFile,
+  type IndexedHadithBook,
+  type RawHadithFile,
+  type RawTafsirFile
+} from '@core/src/shared/library-core'
 import {
   buildMushafMeta,
   buildMushafPage,
@@ -48,6 +71,7 @@ import {
 } from '@core/src/shared/playlists'
 import { normalizeSettings } from '@core/src/shared/settings'
 import { dateKey, streak, toggleWirdItem, wirdFor, type WirdItemKey, type WirdLog } from '@core/src/shared/wird'
+import adhkarContent from '@core/src/shared/content/adhkar.json'
 import channelsContent from '@core/src/shared/content/channels.json'
 import duasContent from '@core/src/shared/content/duas.json'
 import quranRaw from '@core/src/shared/content/quran.json'
@@ -72,6 +96,111 @@ const MUSHAF_KEY = 'sabil.mushaf'
 const KHATMA_KEY = 'sabil.khatmas'
 const PLAYLISTS_KEY = 'sabil.playlists.v2'
 const POSITIONS_KEY = 'sabil.positions'
+const REFLECTIONS_KEY = 'sabil.reflections'
+
+const hadithCache = new Map<HadithBookId, IndexedHadithBook | null>()
+const hadithLoading = new Map<HadithBookId, Promise<IndexedHadithBook | null>>()
+const tafsirCache = new Map<TafsirBookId, RawTafsirFile | null>()
+const tafsirLoading = new Map<TafsirBookId, Promise<RawTafsirFile | null>>()
+
+async function fetchLibraryJson<T>(bookId: string): Promise<T | null> {
+  try {
+    const res = await fetch(`/library/${bookId}.json`)
+    if (!res.ok) return null
+    return (await res.json()) as T
+  } catch {
+    return null
+  }
+}
+
+async function loadHadithBook(bookId: HadithBookId): Promise<IndexedHadithBook | null> {
+  if (hadithCache.has(bookId)) return hadithCache.get(bookId) ?? null
+  let pending = hadithLoading.get(bookId)
+  if (!pending) {
+    pending = fetchLibraryJson<RawHadithFile>(bookId).then((raw) => {
+      const indexed = raw ? indexHadithFile(bookId, raw) : null
+      hadithCache.set(bookId, indexed)
+      hadithLoading.delete(bookId)
+      return indexed
+    })
+    hadithLoading.set(bookId, pending)
+  }
+  return pending
+}
+
+async function loadTafsirBook(bookId: TafsirBookId): Promise<RawTafsirFile | null> {
+  if (tafsirCache.has(bookId)) return tafsirCache.get(bookId) ?? null
+  let pending = tafsirLoading.get(bookId)
+  if (!pending) {
+    pending = fetchLibraryJson<RawTafsirFile>(bookId).then((raw) => {
+      tafsirCache.set(bookId, raw)
+      tafsirLoading.delete(bookId)
+      return raw
+    })
+    tafsirLoading.set(bookId, pending)
+  }
+  return pending
+}
+
+function loadReflections(): Reflection[] {
+  const list = readJson<Reflection[]>(REFLECTIONS_KEY, [])
+  return Array.isArray(list) ? list.filter((r) => r && typeof r.key === 'string') : []
+}
+
+function saveReflectionsList(list: Reflection[]): Reflection[] {
+  const sorted = [...list].sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0))
+  writeJson(REFLECTIONS_KEY, sorted)
+  return sorted
+}
+
+export function exportBackupJson(): string {
+  let tasbih: unknown = undefined
+  let adhkar: unknown = undefined
+  try {
+    const tRaw = window.localStorage.getItem('sabil.tasbih.v1')
+    if (tRaw) tasbih = JSON.parse(tRaw)
+    const aRaw = window.localStorage.getItem('sabil.adhkar.log.v1')
+    if (aRaw) adhkar = JSON.parse(aRaw)
+  } catch {
+    // ignore
+  }
+  const payload = buildBackupPayload({
+    settings: loadSettings() as unknown as Record<string, unknown>,
+    channels: readJson<Channel[]>(CHANNELS_KEY, []),
+    khatmas: loadKhatmaFile(),
+    playlists: loadPlaylistFile(),
+    mushaf: loadMushafState(),
+    wirdLog: loadWirdLog(),
+    reflections: loadReflections(),
+    positions: readJson<PlaybackPosition[]>(POSITIONS_KEY, []),
+    tasbih,
+    adhkar
+  })
+  return JSON.stringify(payload, null, 2)
+}
+
+export function importBackupJson(rawText: string): { ok: true } | { ok: false; error: string } {
+  const parsed = parseBackupJson(rawText)
+  if (!parsed.ok) return parsed
+  const d = parsed.backup.data
+  if (d.settings && typeof d.settings === 'object') {
+    saveSettings(d.settings as Partial<Settings>)
+  }
+  if (Array.isArray(d.channels)) writeJson(CHANNELS_KEY, d.channels)
+  if (d.khatmas) saveKhatmaFile(normalizeKhatmaFile(d.khatmas))
+  if (d.playlists) savePlaylistFile(normalizePlaylistFile(d.playlists))
+  if (d.mushaf && typeof d.mushaf === 'object') writeJson(MUSHAF_KEY, d.mushaf)
+  if (d.wirdLog && typeof d.wirdLog === 'object') writeJson(WIRD_LOG_KEY, d.wirdLog)
+  if (Array.isArray(d.reflections)) saveReflectionsList(d.reflections as Reflection[])
+  if (Array.isArray(d.positions)) writeJson(POSITIONS_KEY, d.positions)
+  try {
+    if (d.tasbih) window.localStorage.setItem('sabil.tasbih.v1', JSON.stringify(d.tasbih))
+    if (d.adhkar) window.localStorage.setItem('sabil.adhkar.log.v1', JSON.stringify(d.adhkar))
+  } catch {
+    // ignore
+  }
+  return { ok: true }
+}
 
 const NO_TOOLS = {
   ytdlp: { available: false, path: null, version: null, how: null, trust: 'missing' as const },
@@ -210,6 +339,59 @@ const api = {
 
   wird: async (): Promise<WirdDay> => wirdFor(wirdContent),
   duas: async (): Promise<DuaCategory[]> => duasContent.categories as DuaCategory[],
+  adhkar: async (): Promise<AdhkarCategory[]> => adhkarContent.categories as AdhkarCategory[],
+
+  // Offline Multi-Book Library & In-Mushaf Tafsir (bundled gzipped in APK assets/library/)
+  libraryInfo: async (bookId: HadithBookId = 'bukhari'): Promise<LibraryInfo | null> => {
+    const book = await loadHadithBook(bookId)
+    return book?.info ?? null
+  },
+  libraryBooks: async (bookId: HadithBookId = 'bukhari'): Promise<LibraryBook[]> => {
+    const book = await loadHadithBook(bookId)
+    return book ? hadithBooksSummary(book) : []
+  },
+  librarySearch: async (query: string, bookId: HadithBookId = 'bukhari'): Promise<LibrarySearchResult> => {
+    const book = await loadHadithBook(bookId)
+    if (!book) return { total: 0, hits: [], missing: true }
+    return searchHadithIndex(book, query, 40)
+  },
+  libraryHadith: async (n: number, bookId: HadithBookId = 'bukhari'): Promise<LibraryHadith | null> => {
+    const book = await loadHadithBook(bookId)
+    const found = book?.entries.find((e) => e.n === n)
+    return found ? { n: found.n, book: found.book, text: found.text } : null
+  },
+  libraryBook: async (bookNum: number, bookId: HadithBookId = 'bukhari'): Promise<LibraryHadith[]> => {
+    const book = await loadHadithBook(bookId)
+    if (!book) return []
+    return book.entries.filter((e) => e.book === bookNum).map((e) => ({ n: e.n, book: e.book, text: e.text }))
+  },
+  tafsirAyah: async (bookId: TafsirBookId, sura: number, aya: number): Promise<TafsirAyahResult> => {
+    const meta = TAFSIR_BOOKS.find((b) => b.id === bookId) ?? TAFSIR_BOOKS[0]
+    const raw = await loadTafsirBook(bookId)
+    if (!raw) return { bookId, title: meta.title, author: meta.author, text: null, missing: true }
+    return { bookId, title: meta.title, author: meta.author, text: tafsirAyahFromFile(raw, sura, aya) }
+  },
+  tafsirSura: async (bookId: TafsirBookId, sura: number): Promise<{ ayahs: string[]; missing?: boolean }> => {
+    const raw = await loadTafsirBook(bookId)
+    if (!raw) return { ayahs: [], missing: true }
+    return { ayahs: tafsirSuraFromFile(raw, sura) }
+  },
+  tafsirSearch: async (bookId: TafsirBookId, query: string): Promise<TafsirSearchResult> => {
+    const raw = await loadTafsirBook(bookId)
+    if (!raw) return { total: 0, hits: [], missing: true }
+    return searchTafsirFile(raw, query, 35)
+  },
+
+  // Personal Ayah Reflections («تدبّراتي»)
+  reflections: async (): Promise<Reflection[]> => loadReflections(),
+  reflectionSave: async (entry: Reflection): Promise<Reflection[]> => {
+    const next = loadReflections().filter((r) => r.key !== entry.key)
+    next.unshift(entry)
+    return saveReflectionsList(next)
+  },
+  reflectionDelete: async (key: string): Promise<Reflection[]> =>
+    saveReflectionsList(loadReflections().filter((r) => r.key !== key)),
+
   series: async () => seriesContent,
   reciters: async () => ({ reciters: allReciters }),
   channels: async () => loadChannels(),

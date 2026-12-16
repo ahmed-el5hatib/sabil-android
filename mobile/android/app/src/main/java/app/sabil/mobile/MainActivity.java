@@ -21,6 +21,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.CookieManager;
 import android.webkit.JavascriptInterface;
@@ -45,6 +46,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.HashMap;
 import java.util.zip.Deflater;
+import java.util.zip.GZIPInputStream;
 import java.util.zip.Inflater;
 
 /**
@@ -197,6 +199,22 @@ public class MainActivity extends Activity {
             try {
               return new WebResourceResponse("image/jpeg", null, new FileInputStream(cached));
             } catch (Exception ignored) {}
+          }
+          return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(), null);
+        }
+
+        // Bundled offline Hadith & Tafsir books (gzipped in APK assets/library/*.json.gz, decompressed lazily on demand!)
+        if (path.startsWith("/library/") && path.endsWith(".json")) {
+          String slug = path.substring("/library/".length(), path.length() - 5);
+          if (slug.matches("[a-z0-9-]+")) {
+            try {
+              InputStream gz = new GZIPInputStream(getAssets().open("library/" + slug + ".json.gz"));
+              return new WebResourceResponse("application/json", "utf-8", gz);
+            } catch (Exception ignored) {
+              try {
+                return new WebResourceResponse("application/json", "utf-8", getAssets().open("library/" + slug + ".json"));
+              } catch (Exception ignored2) {}
+            }
           }
           return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", new HashMap<String, String>(), null);
         }
@@ -408,6 +426,19 @@ public class MainActivity extends Activity {
     @JavascriptInterface
     public void setPlayerExpanded(boolean expanded) {
       playerExpanded = expanded;
+    }
+
+    @JavascriptInterface
+    public void setKeepScreenOn(final boolean on) {
+      runOnUiThread(new Runnable() {
+        @Override
+        public void run() {
+          Window w = getWindow();
+          if (w == null) return;
+          if (on) w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+          else w.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+      });
     }
 
     /** Isolated background audio-only resolver for YouTube lessons (non-blocking). */
@@ -668,6 +699,14 @@ public class MainActivity extends Activity {
       Intent intent = new Intent(MainActivity.this, PlaybackService.class);
       intent.setAction(PlaybackService.ACTION_SPEED);
       intent.putExtra("speed", speed);
+      dispatchService(intent, false);
+    }
+
+    @JavascriptInterface
+    public void playerVolume(float volume) {
+      Intent intent = new Intent(MainActivity.this, PlaybackService.class);
+      intent.setAction(PlaybackService.ACTION_VOLUME);
+      intent.putExtra("volume", volume);
       dispatchService(intent, false);
     }
 

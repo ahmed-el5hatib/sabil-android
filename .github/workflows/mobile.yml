@@ -26,6 +26,8 @@ jobs:
         run: |
           node scripts/sync-core.mjs
           node scripts/sync-core.mjs --check
+      - name: build bundled offline library (5 books, gzipped)
+        run: node core/scripts/build-library.mjs --out mobile/android/app/src/main/assets/library --cache /tmp/sabil-lib-cache --gzip
       - name: signing key
         env:
           KEYSTORE_B64: ${{ secrets.SABIL_KEYSTORE_BASE64 }}

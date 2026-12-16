@@ -51,6 +51,7 @@ public class PlaybackService extends Service {
   static final String ACTION_PREVIOUS = "app.sabil.mobile.PREVIOUS";
   static final String ACTION_SEEK = "app.sabil.mobile.SEEK";
   static final String ACTION_SPEED = "app.sabil.mobile.SPEED";
+  static final String ACTION_VOLUME = "app.sabil.mobile.VOLUME";
   static final String ACTION_STOP = "app.sabil.mobile.STOP";
 
   private static final String CHANNEL = "sabil-playback";
@@ -64,6 +65,7 @@ public class PlaybackService extends Service {
     static volatile long positionMs = 0;
     static volatile long durationMs = 0;
     static volatile float speed = 1f;
+    static volatile float volume = 1f;
     static volatile int index = 0;
     static volatile int size = 0;
     static volatile long queueToken = 0;
@@ -80,6 +82,7 @@ public class PlaybackService extends Service {
         json.put("position", livePos);
         json.put("duration", durationMs);
         json.put("speed", speed);
+        json.put("volume", volume);
         json.put("index", index);
         json.put("size", size);
         json.put("token", queueToken);
@@ -144,11 +147,13 @@ public class PlaybackService extends Service {
         toggle(false);
       } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
         if (player != null && prepared) {
-          try { player.setVolume(0.25f, 0.25f); } catch (Exception ignored) {}
+          float ducked = Snapshot.volume * 0.25f;
+          try { player.setVolume(ducked, ducked); } catch (Exception ignored) {}
         }
       } else if (focusChange == AudioManager.AUDIOFOCUS_GAIN) {
         if (player != null && prepared) {
-          try { player.setVolume(1.0f, 1.0f); } catch (Exception ignored) {}
+          float v = Snapshot.volume;
+          try { player.setVolume(v, v); } catch (Exception ignored) {}
         }
       }
     }
@@ -214,6 +219,8 @@ public class PlaybackService extends Service {
         seekTo(intent.getLongExtra("position", 0));
       } else if (ACTION_SPEED.equals(action)) {
         setSpeed(intent.getFloatExtra("speed", 1f));
+      } else if (ACTION_VOLUME.equals(action)) {
+        setVolume(intent.getFloatExtra("volume", 1f));
       } else if (ACTION_STOP.equals(action)) {
         stopEverything();
         return START_NOT_STICKY;
@@ -298,6 +305,8 @@ public class PlaybackService extends Service {
           }
           pendingStartMs = 0;
           try {
+            float v = Snapshot.volume;
+            mp.setVolume(v, v);
             if (Snapshot.speed != 1f) {
               mp.setPlaybackParams(mp.getPlaybackParams().setSpeed(Snapshot.speed));
             }
@@ -427,6 +436,15 @@ public class PlaybackService extends Service {
       player.setPlaybackParams(player.getPlaybackParams().setSpeed(speed));
       if (!wasPlaying && player.isPlaying()) player.pause();
       publishSession();
+    } catch (Exception ignored) {}
+  }
+
+  private void setVolume(float vol) {
+    float clamped = Math.max(0f, Math.min(1f, vol));
+    Snapshot.volume = clamped;
+    if (player == null || !prepared) return;
+    try {
+      player.setVolume(clamped, clamped);
     } catch (Exception ignored) {}
   }
 

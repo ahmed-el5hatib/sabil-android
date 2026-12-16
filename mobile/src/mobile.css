@@ -1248,3 +1248,59 @@ body,
   max-width: 100%;
   max-height: 82vh;
 }
+
+/* ------------------------------------------- v0.10.0 volume, prayer, backup */
+
+.landing-top-grid {
+  grid-template-columns: 1fr;
+}
+
+.prayer-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.m-volume-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(244, 237, 225, 0.08);
+  border: 1px solid rgba(244, 237, 225, 0.14);
+}
+
+.m-volume-btn {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 9px;
+  border: 1px solid rgba(244, 237, 225, 0.2);
+  background: transparent;
+  color: var(--on-navy);
+  font-size: 16px;
+}
+
+.m-volume-btn.muted {
+  background: rgba(232, 199, 101, 0.18);
+  border-color: var(--gold-on-navy);
+}
+
+.m-volume-slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--gold-on-navy);
+}
+
+.m-volume-pct {
+  min-width: 42px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--on-navy-dim);
+}
+
+.m-backup-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}

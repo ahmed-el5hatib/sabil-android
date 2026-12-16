@@ -7,6 +7,8 @@ mobile/android/build/
 mobile/android/dist/
 mobile/android/keystore/
 mobile/android/app/src/main/assets/www/
+mobile/android/app/src/main/assets/library/
+build/
 
 *.log
 .DS_Store

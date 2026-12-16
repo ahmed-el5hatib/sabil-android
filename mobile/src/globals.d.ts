@@ -4,6 +4,7 @@ declare global {
     set(key: string, value: string): void
     setDrawerOpen?(open: boolean): void
     setPlayerExpanded?(expanded: boolean): void
+    setKeepScreenOn?(on: boolean): void
     resolveAudioStream?(videoId: string, reqId: number): void
     invalidateAudioStream?(videoId: string): void
     setTheme?(theme: string): void
@@ -35,6 +36,7 @@ declare global {
     playerPrevious?(): void
     playerSeek?(positionMs: number): void
     playerSpeed?(speed: number): void
+    playerVolume?(volume: number): void
     playerStop?(): void
     playerState?(): string
     lastPlaybackState?(): string
@@ -51,7 +53,20 @@ declare global {
       seriesThumb: (playlistId: string) => Promise<string | null>
       mushafPage: (n: number) => Promise<unknown>
       mushafBookmark: (page: number) => Promise<unknown>
+      mushafMeta: () => Promise<unknown>
       positions: () => Promise<Array<{ videoId: string; seconds: number }>>
+      adhkar: () => Promise<import('@core/src/shared/types').AdhkarCategory[]>
+      libraryInfo: (bookId?: import('@core/src/shared/types').HadithBookId) => Promise<import('@core/src/shared/types').LibraryInfo | null>
+      libraryBooks: (bookId?: import('@core/src/shared/types').HadithBookId) => Promise<import('@core/src/shared/types').LibraryBook[]>
+      librarySearch: (query: string, bookId?: import('@core/src/shared/types').HadithBookId) => Promise<import('@core/src/shared/types').LibrarySearchResult>
+      libraryHadith: (n: number, bookId?: import('@core/src/shared/types').HadithBookId) => Promise<import('@core/src/shared/types').LibraryHadith | null>
+      libraryBook: (book: number, bookId?: import('@core/src/shared/types').HadithBookId) => Promise<import('@core/src/shared/types').LibraryHadith[]>
+      tafsirAyah: (bookId: import('@core/src/shared/types').TafsirBookId, sura: number, aya: number) => Promise<import('@core/src/shared/types').TafsirAyahResult>
+      tafsirSura: (bookId: import('@core/src/shared/types').TafsirBookId, sura: number) => Promise<{ ayahs: string[]; missing?: boolean }>
+      tafsirSearch: (bookId: import('@core/src/shared/types').TafsirBookId, query: string) => Promise<import('@core/src/shared/types').TafsirSearchResult>
+      reflections: () => Promise<import('@core/src/shared/types').Reflection[]>
+      reflectionSave: (entry: import('@core/src/shared/types').Reflection) => Promise<import('@core/src/shared/types').Reflection[]>
+      reflectionDelete: (key: string) => Promise<import('@core/src/shared/types').Reflection[]>
       rssLessons?: (
         rssUrl: string,
         limit?: number,

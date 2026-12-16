@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { clockTime, count, pageNumber, speedLabel, toArabicDigits } from '@core/src/shared/numerals'
+import { clockTime, count, pageNumber, percentLabel, speedLabel, toArabicDigits } from '@core/src/shared/numerals'
 import { Num } from '@core/src/renderer/src/components/Num'
 import Thumb from '@core/src/renderer/src/components/Thumb'
 import type { PlaylistItem } from '@core/src/shared/playlists'
@@ -11,10 +11,12 @@ interface Props {
   queue: Track[]
   index: number
   defaultAudioOnly: boolean
+  volume?: number
   minimized: boolean
   favIds: Set<string>
   onToggleFavorite: (item: PlaylistItem) => void
   onIndex: (index: number) => void
+  onVolumeChange?: (volume: number) => void
   onMinimize: () => void
   onExpand: () => void
   onClose: () => void
@@ -69,10 +71,12 @@ export default function Player({
   queue,
   index,
   defaultAudioOnly,
+  volume: initialVolume,
   minimized,
   favIds,
   onToggleFavorite,
   onIndex,
+  onVolumeChange,
   onMinimize,
   onExpand,
   onClose
@@ -96,6 +100,22 @@ export default function Player({
 
   const [state, setState] = useState<NativeState | null>(null)
   const [speed, setSpeed] = useState(1)
+  const [vol, setVol] = useState<number>(() => {
+    if (typeof initialVolume === 'number' && Number.isFinite(initialVolume)) {
+      return Math.max(0, Math.min(1, initialVolume))
+    }
+    try {
+      const saved = Number(window.localStorage.getItem('sabil.volume'))
+      if (Number.isFinite(saved) && saved >= 0 && saved <= 1) return saved
+    } catch {
+      // ignore
+    }
+    return 1
+  })
+  const [muted, setMuted] = useState(false)
+  const lastNonZeroVolRef = useRef(1)
+  const volSaveTimerRef = useRef<number | null>(null)
+  if (vol > 0.05) lastNonZeroVolRef.current = vol
   const [sleepMinutes, setSleepMinutes] = useState<number | null>(null)
   const [sleepAt, setSleepAt] = useState<number | null>(null)
   const [unavailable, setUnavailable] = useState(false)
@@ -461,6 +481,46 @@ export default function Player({
     [engine, native, postYt]
   )
 
+  const applyVolume = useCallback(
+    (nextVol: number, nextMuted: boolean) => {
+      const clamped = Math.max(0, Math.min(1, nextVol))
+      setVol(clamped)
+      setMuted(nextMuted)
+      const effective = nextMuted ? 0 : clamped
+      native?.playerVolume?.(effective)
+      if (engine === 'embed') {
+        postYt(nextMuted || clamped === 0 ? 'mute' : 'unMute')
+        postYt('setVolume', [Math.round(effective * 100)])
+      }
+      try {
+        window.localStorage.setItem('sabil.volume', String(clamped))
+      } catch {
+        // ignore
+      }
+      if (onVolumeChange) {
+        if (volSaveTimerRef.current) window.clearTimeout(volSaveTimerRef.current)
+        volSaveTimerRef.current = window.setTimeout(() => {
+          onVolumeChange(Number(clamped.toFixed(2)))
+        }, 350)
+      }
+    },
+    [engine, native, postYt, onVolumeChange]
+  )
+
+  const toggleMute = (): void => {
+    if (muted || vol === 0) {
+      applyVolume(vol === 0 ? lastNonZeroVolRef.current || 0.8 : vol, false)
+    } else {
+      applyVolume(vol, true)
+    }
+  }
+
+  useEffect(() => {
+    if (engine === 'native') {
+      native?.playerVolume?.(muted ? 0 : vol)
+    }
+  }, [engine, native, muted, vol])
+
   const stepQueue = (delta: number): void => {
     if (engine === 'native' && !usingResolvedBgAudio && native) {
       if (delta > 0) native.playerNext?.()
@@ -672,6 +732,8 @@ export default function Player({
               onLoad={() => {
                 try {
                   iframeRef.current?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: 1 }), '*')
+                  postYt(muted || vol === 0 ? 'mute' : 'unMute')
+                  postYt('setVolume', [Math.round((muted ? 0 : vol) * 100)])
                 } catch {
                   // ignore
                 }
@@ -738,6 +800,33 @@ export default function Player({
           >
             ⏭
           </button>
+        </div>
+
+        <div className="m-volume-row" role="group" aria-label="مستوى الصوت">
+          <button
+            type="button"
+            className={`m-volume-btn${muted || vol === 0 ? ' muted' : ''}`}
+            onClick={toggleMute}
+            aria-label={muted || vol === 0 ? 'إلغاء الكتم' : 'كتم الصوت'}
+          >
+            {muted || vol === 0 ? '🔇' : vol < 0.5 ? '🔉' : '🔊'}
+          </button>
+          <input
+            type="range"
+            className="m-volume-slider"
+            min={0}
+            max={100}
+            step={5}
+            value={muted ? 0 : Math.round(vol * 100)}
+            onChange={(e) => {
+              const pct = Number(e.target.value)
+              applyVolume(pct / 100, pct === 0)
+            }}
+            aria-label="مستوى الصوت"
+          />
+          <span className="m-volume-pct">
+            <Num>{percentLabel(muted ? 0 : Math.round(vol * 100))}</Num>
+          </span>
         </div>
 
         <div className="m-speeds">
