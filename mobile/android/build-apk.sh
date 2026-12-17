@@ -123,6 +123,10 @@ if [ ! -f "$APP/src/main/assets/www/index.html" ]; then
   echo "no web bundle at $APP/src/main/assets/www — run without --skip-web" >&2
   exit 1
 fi
+if [ ! -f "$APP/src/main/assets/www/assets/makkah.mp3" ]; then
+  echo "missing bundled adhan assets in $APP/src/main/assets/www/assets" >&2
+  exit 1
+fi
 
 # ---------------------------------------------------------------------- java
 

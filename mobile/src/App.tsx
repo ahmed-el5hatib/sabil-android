@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { PlaylistItem } from '@core/src/shared/playlists'
 import type { AdhkarCategory, AppState, Channel, DuaCategory, PlaybackPosition, Settings, WirdDay } from '@core/src/shared/types'
 import seriesData from '@core/src/shared/content/series.json'
+import { loadWorshipStore } from '@core/src/shared/worship'
+import { syncDeviceAlarms } from '@core/src/renderer/src/lib/adhan-engine'
 import Adhkari from '@core/src/renderer/src/components/Adhkari'
 import Duas from '@core/src/renderer/src/components/Duas'
 import ErrorBoundary from '@core/src/renderer/src/components/ErrorBoundary'
@@ -13,6 +15,7 @@ import Logo from '@core/src/renderer/src/components/Logo'
 import Mushaf from '@core/src/renderer/src/components/Mushaf'
 import { Ltr } from '@core/src/renderer/src/components/Num'
 import type { Track as DesktopTrack } from '@core/src/renderer/src/components/Player'
+import Salati from '@core/src/renderer/src/components/Salati'
 import Search from '@core/src/renderer/src/components/Search'
 import { loadPositions } from './api'
 import Player from './player/Player'
@@ -27,6 +30,7 @@ import { copyToClipboard } from './storage'
 
 type Tab =
   | 'home'
+  | 'salati'
   | 'mushaf'
   | 'lessons'
   | 'recitations'
@@ -39,6 +43,9 @@ type Tab =
   | 'downloads'
   | 'settings'
 
+type SalatiSub = 'tracker' | 'qibla' | 'report' | 'adhan'
+const VALID_SALATI_SUBS = new Set<string>(['tracker', 'qibla', 'report', 'adhan'])
+
 interface Section {
   id: Tab
   label: string
@@ -47,6 +54,7 @@ interface Section {
 /** Every single section is built and ready — zero placeholders. */
 const SECTIONS: Section[] = [
   { id: 'home', label: 'الرئيسية' },
+  { id: 'salati', label: 'صلاتي' },
   { id: 'mushaf', label: 'المصحف' },
   { id: 'lessons', label: 'بودكاست' },
   { id: 'recitations', label: 'تلاوات' },
@@ -102,6 +110,10 @@ export default function App(): React.JSX.Element {
     const asked = new URLSearchParams(window.location.search).get('tab')
     if (asked === 'about') return 'settings'
     return asked && VALID_TABS.has(asked) ? (asked as Tab) : 'home'
+  })
+  const [salatiSubTab, setSalatiSubTab] = useState<SalatiSub | undefined>(() => {
+    const sub = new URLSearchParams(window.location.search).get('sub')
+    return sub && VALID_SALATI_SUBS.has(sub) ? (sub as SalatiSub) : undefined
   })
   const [queue, setQueue] = useState<Track[]>([])
   const [playing, setPlaying] = useState(0)
@@ -211,11 +223,34 @@ export default function App(): React.JSX.Element {
   useEffect(() => {
     window.__sabilCloseDrawer = () => setDrawer(false)
     window.__sabilMinimizePlayer = () => setPlayerMinimized(true)
+    window.__sabilNavigate = (query: string) => {
+      try {
+        const params = new URLSearchParams(query)
+        const nextTab = params.get('tab')
+        const nextSub = params.get('sub')
+        if (nextSub && VALID_SALATI_SUBS.has(nextSub)) {
+          setSalatiSubTab(nextSub as SalatiSub)
+        }
+        if (nextTab && VALID_TABS.has(nextTab)) {
+          setDrawer(false)
+          setTab(nextTab as Tab)
+        }
+      } catch {
+        // ignore
+      }
+    }
     return () => {
       window.__sabilCloseDrawer = null
       window.__sabilMinimizePlayer = null
+      window.__sabilNavigate = null
     }
   }, [])
+
+  // Sync exact 48h offline Adhan & prayer reminders with Android AlarmManager whenever settings load or change
+  useEffect(() => {
+    if (!state?.settings) return
+    syncDeviceAlarms(state.settings, loadWorshipStore())
+  }, [state?.settings])
 
   const say = useCallback((message: string) => {
     setToast(message)
@@ -323,6 +358,18 @@ export default function App(): React.JSX.Element {
 
   const screen = useMemo(() => {
     if (!state) return null
+    if (tab === 'salati') {
+      return (
+        <Salati
+          settings={state.settings}
+          onSettings={(patch) => void patchSettings(patch)}
+          onOpenMushaf={() => setTab('mushaf')}
+          onOpenAdhkari={() => setTab('adhkar')}
+          onOpenWird={() => setTab('wird')}
+          initialSubTab={salatiSubTab}
+        />
+      )
+    }
     if (tab === 'mushaf') {
       return (
         <Mushaf
@@ -409,6 +456,10 @@ export default function App(): React.JSX.Element {
         onSettings={(patch) => void patchSettings(patch)}
         onOpenWird={() => setTab('wird')}
         onOpenAdhkari={() => setTab('adhkar')}
+        onOpenSalati={(sub) => {
+          if (sub) setSalatiSubTab(sub)
+          setTab('salati')
+        }}
         onOpenMushafPage={(page) => {
           setStartPage(page)
           setTab('mushaf')
@@ -421,6 +472,7 @@ export default function App(): React.JSX.Element {
   }, [
     state,
     tab,
+    salatiSubTab,
     startPage,
     focusDuaCat,
     favIds,

@@ -19,6 +19,8 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.util.Log;
@@ -82,6 +84,7 @@ public class MainActivity extends Activity {
   private WebChromeClient.CustomViewCallback customViewCallback;
   private ValueCallback<Uri[]> fileChooserCallback;
   private Updater updater;
+  private LocationCompassHelper locationCompass;
   private volatile boolean drawerOpen = false;
   private volatile boolean playerExpanded = false;
 
@@ -313,6 +316,7 @@ public class MainActivity extends Activity {
     setContentView(rootLayout);
 
     updater = new Updater(this);
+    locationCompass = new LocationCompassHelper(this);
 
     if (saved != null) {
       web.restoreState(saved);
@@ -505,7 +509,47 @@ public class MainActivity extends Activity {
   }
 
   @Override
+  protected void onNewIntent(Intent intent) {
+    super.onNewIntent(intent);
+    setIntent(intent);
+    String query = intent == null ? null : intent.getStringExtra("sabilQuery");
+    if (query != null && !query.isEmpty() && web != null) {
+      final String quoted = JSONObject.quote(query);
+      runOnUiThread(new Runnable() {
+        @Override
+        public void run() {
+          if (web != null) {
+            web.evaluateJavascript(
+                "if(window.__sabilNavigate)window.__sabilNavigate(" + quoted + ");",
+                null
+            );
+          }
+        }
+      });
+    }
+  }
+
+  @Override
+  public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+    super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+    if (locationCompass != null) {
+      locationCompass.onPermissionResult(requestCode, grantResults);
+    }
+  }
+
+  @Override
+  protected void onPause() {
+    if (locationCompass != null) {
+      locationCompass.stopCompass();
+    }
+    super.onPause();
+  }
+
+  @Override
   protected void onDestroy() {
+    if (locationCompass != null) {
+      locationCompass.destroy();
+    }
     if (web != null) {
       web.setKeepPlayingInBackground(false);
     }
@@ -999,6 +1043,100 @@ public class MainActivity extends Activity {
     @JavascriptInterface
     public void installUpdate() {
       updater.installLatest();
+    }
+
+    /* ---- On-device GPS, live magnetic Qibla compass & offline Adhan alarms ---- */
+
+    @JavascriptInterface
+    public void requestLocation() {
+      runOnUiThread(new Runnable() {
+        @Override
+        public void run() {
+          if (locationCompass == null) return;
+          locationCompass.requestLocation(new LocationCompassHelper.LocationCallback() {
+            @Override
+            public void onResult(final String json) {
+              runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                  if (web == null) return;
+                  web.evaluateJavascript(
+                      "if(window.__sabilLocationResult)window.__sabilLocationResult(" + JSONObject.quote(json) + ");",
+                      null
+                  );
+                }
+              });
+            }
+          });
+        }
+      });
+    }
+
+    @JavascriptInterface
+    public void startCompass() {
+      runOnUiThread(new Runnable() {
+        @Override
+        public void run() {
+          if (locationCompass == null) return;
+          locationCompass.startCompass(new LocationCompassHelper.CompassCallback() {
+            @Override
+            public void onHeading(final float trueNorthDeg, final int accuracy) {
+              runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                  if (web == null) return;
+                  web.evaluateJavascript(
+                      "if(window.__sabilCompassHeading)window.__sabilCompassHeading(" + trueNorthDeg + "," + accuracy + ");",
+                      null
+                  );
+                }
+              });
+            }
+          });
+        }
+      });
+    }
+
+    @JavascriptInterface
+    public void stopCompass() {
+      runOnUiThread(new Runnable() {
+        @Override
+        public void run() {
+          if (locationCompass != null) locationCompass.stopCompass();
+        }
+      });
+    }
+
+    @JavascriptInterface
+    public void scheduleAlarms(String alarmsJson) {
+      AdhanScheduler.scheduleFromJson(MainActivity.this, alarmsJson);
+    }
+
+    @JavascriptInterface
+    public void stopAdhan() {
+      try {
+        Intent stop = new Intent(MainActivity.this, AdhanService.class);
+        stop.setAction(AdhanService.ACTION_STOP);
+        startService(stop);
+      } catch (Exception ignored) {}
+    }
+
+    @JavascriptInterface
+    public String consumeNativeMarkedPrayers() {
+      return AdhanReceiver.consumeMarkedJson(MainActivity.this);
+    }
+
+    @JavascriptInterface
+    public void vibrateShort() {
+      try {
+        Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+        if (v == null || !v.hasVibrator()) return;
+        if (Build.VERSION.SDK_INT >= 26) {
+          v.vibrate(VibrationEffect.createOneShot(20L, VibrationEffect.DEFAULT_AMPLITUDE));
+        } else {
+          v.vibrate(20L);
+        }
+      } catch (Exception ignored) {}
     }
   }
 }

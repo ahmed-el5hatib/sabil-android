@@ -49,6 +49,13 @@ declare global {
     playerStop?(): void
     playerState?(): string
     lastPlaybackState?(): string
+    requestLocation?(): void
+    startCompass?(): void
+    stopCompass?(): void
+    scheduleAlarms?(alarmsJson: string): void
+    stopAdhan?(): void
+    consumeNativeMarkedPrayers?(): string
+    vibrateShort?(): void
   }
 
   namespace NodeJS {
@@ -94,6 +101,9 @@ declare global {
     __sabilCloseDrawer?: (() => void) | null
     __sabilMinimizePlayer?: (() => void) | null
     __sabilWebMediaCmd?: ((cmd: string, arg?: number) => void) | null
+    __sabilLocationResult?: ((json: string) => void) | null
+    __sabilCompassHeading?: ((deg: number, acc?: number) => void) | null
+    __sabilNavigate?: ((query: string) => void) | null
   }
 }
 

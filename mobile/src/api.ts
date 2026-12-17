@@ -164,6 +164,7 @@ export function exportBackupJson(): string {
   let adhkar: unknown = undefined
   let activity: unknown = undefined
   let lessonNotes: unknown[] | undefined = undefined
+  let worship: unknown = undefined
   try {
     const tRaw = window.localStorage.getItem('sabil.tasbih.v1')
     if (tRaw) tasbih = JSON.parse(tRaw)
@@ -173,6 +174,8 @@ export function exportBackupJson(): string {
     if (actRaw) activity = JSON.parse(actRaw)
     const lnRaw = window.localStorage.getItem('sabil.lesson-notes.v1')
     if (lnRaw) lessonNotes = JSON.parse(lnRaw)
+    const wRaw = window.localStorage.getItem('sabil.worship.v1')
+    if (wRaw) worship = JSON.parse(wRaw)
   } catch {
     // ignore
   }
@@ -188,7 +191,8 @@ export function exportBackupJson(): string {
     tasbih,
     adhkar,
     activity,
-    lessonNotes
+    lessonNotes,
+    worship
   })
   return JSON.stringify(payload, null, 2)
 }
@@ -212,6 +216,7 @@ export function importBackupJson(rawText: string): { ok: true } | { ok: false; e
     if (d.adhkar) window.localStorage.setItem('sabil.adhkar.log.v1', JSON.stringify(d.adhkar))
     if (d.activity) window.localStorage.setItem('sabil.activity.v1', JSON.stringify(d.activity))
     if (Array.isArray(d.lessonNotes)) window.localStorage.setItem('sabil.lesson-notes.v1', JSON.stringify(d.lessonNotes))
+    if (d.worship) window.localStorage.setItem('sabil.worship.v1', JSON.stringify(d.worship))
   } catch {
     // ignore
   }

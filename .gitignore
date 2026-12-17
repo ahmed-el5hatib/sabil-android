@@ -8,6 +8,7 @@ mobile/android/dist/
 mobile/android/keystore/
 mobile/android/app/src/main/assets/www/
 mobile/android/app/src/main/assets/library/
+mobile/android/app/src/main/assets/adhan/
 build/
 
 *.log

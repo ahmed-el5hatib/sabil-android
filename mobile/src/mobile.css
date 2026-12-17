@@ -1362,3 +1362,50 @@ body,
   color: var(--on-navy);
   font-size: 13px;
 }
+
+/* ------------------------------------------- v0.13.0 Salati mobile layout */
+
+.m-main .salati-prayer-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.m-main .salati-status-pills {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.m-main .salati-pill {
+  padding: 0 6px;
+  font-size: 12px;
+  text-align: center;
+}
+
+.m-main .salati-sunnah-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.m-main .offset-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.m-main .per-prayer-row {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.m-main .manual-coords-box {
+  grid-template-columns: 1fr;
+}
+
+.m-main .weekly-bars {
+  gap: 5px;
+}
+
+.m-main .qibla-big-svg {
+  width: min(240px, 72vw);
+  height: min(240px, 72vw);
+}
