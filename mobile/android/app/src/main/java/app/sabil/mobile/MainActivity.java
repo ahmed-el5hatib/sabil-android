@@ -19,9 +19,11 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.provider.MediaStore;
+import android.provider.Settings;
 import android.util.Base64;
 import android.util.Log;
 import android.view.Gravity;
@@ -293,6 +295,7 @@ public class MainActivity extends Activity {
         new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
           @Override
           public void run() {
+            if (isFinishing() || isDestroyed() || web == null) return;
             view.evaluateJavascript(
                 "(function(){var r=document.getElementById('root');return r?String(r.childElementCount):'-1'})()",
                 new android.webkit.ValueCallback<String>() {
@@ -449,8 +452,19 @@ public class MainActivity extends Activity {
       if (keepPlayingInBackground == keep) return;
       keepPlayingInBackground = keep;
       if (!keep && realVisibility != View.VISIBLE) {
+        super.dispatchWindowVisibilityChanged(realVisibility);
         super.onWindowVisibilityChanged(realVisibility);
       }
+    }
+
+    @Override
+    public void dispatchWindowVisibilityChanged(int visibility) {
+      realVisibility = visibility;
+      if (keepPlayingInBackground && visibility != View.VISIBLE) {
+        super.dispatchWindowVisibilityChanged(View.VISIBLE);
+        return;
+      }
+      super.dispatchWindowVisibilityChanged(visibility);
     }
 
     @Override
@@ -675,15 +689,28 @@ public class MainActivity extends Activity {
           if (web != null) web.setKeepPlayingInBackground(playing);
         }
       });
+      // If PlaybackService is already alive in web-bridge mode, update it directly in-process
+      // to avoid Android 12+ background startForegroundService() restrictions!
+      if (PlaybackService.tryUpdateWebStateDirect(
+          title == null ? "" : title,
+          subtitle == null ? "" : subtitle,
+          playing,
+          Math.max(0L, positionMs),
+          Math.max(0L, durationMs),
+          speed > 0f ? speed : 1f)) {
+        return;
+      }
+      // Never start a brand-new ForegroundService just to announce a paused state.
+      if (!playing) return;
       Intent intent = new Intent(MainActivity.this, PlaybackService.class);
       intent.setAction(PlaybackService.ACTION_WEB_STATE);
       intent.putExtra("title", title == null ? "" : title);
       intent.putExtra("subtitle", subtitle == null ? "" : subtitle);
-      intent.putExtra("playing", playing);
+      intent.putExtra("playing", true);
       intent.putExtra("positionMs", Math.max(0L, positionMs));
       intent.putExtra("durationMs", Math.max(0L, durationMs));
       intent.putExtra("speed", speed > 0f ? speed : 1f);
-      dispatchService(intent, playing);
+      dispatchService(intent, true);
     }
 
     @JavascriptInterface
@@ -1016,12 +1043,26 @@ public class MainActivity extends Activity {
 
     @JavascriptInterface
     public void playQueueAt(String queueJson, int index, long token, long startPositionMs) {
+      playQueueWithVolume(queueJson, index, token, startPositionMs, -1f);
+    }
+
+    @JavascriptInterface
+    public void playQueueWithVolume(String queueJson, int index, long token, long startPositionMs, float volume) {
+      runOnUiThread(new Runnable() {
+        @Override
+        public void run() {
+          if (web != null) web.setKeepPlayingInBackground(false);
+        }
+      });
       Intent intent = new Intent(MainActivity.this, PlaybackService.class);
       intent.setAction(PlaybackService.ACTION_PLAY);
       intent.putExtra("queue", queueJson);
       intent.putExtra("index", index);
       intent.putExtra("token", token);
       intent.putExtra("startPositionMs", startPositionMs);
+      if (volume >= 0f && volume <= 1f) {
+        intent.putExtra("volume", volume);
+      }
       dispatchService(intent, true);
     }
 
@@ -1252,6 +1293,103 @@ public class MainActivity extends Activity {
           v.vibrate(20L);
         }
       } catch (Exception ignored) {}
+    }
+
+    /** Save a JSON backup file natively into Android Downloads (zero permissions on API 29+). */
+    @JavascriptInterface
+    public String saveBackupFile(final String jsonContent, final String suggestedName) {
+      try {
+        if (jsonContent == null || jsonContent.isEmpty()) {
+          return "{\"ok\":false,\"error\":\"بيانات النسخة الاحتياطية فاضية.\"}";
+        }
+        byte[] bytes = jsonContent.getBytes("UTF-8");
+        String safeName = (suggestedName == null || suggestedName.trim().isEmpty())
+            ? ("sabil-backup-" + System.currentTimeMillis() + ".json")
+            : suggestedName.replaceAll("[^A-Za-z0-9._-]", "_");
+        if (!safeName.endsWith(".json")) safeName = safeName + ".json";
+
+        if (Build.VERSION.SDK_INT >= 29) {
+          ContentResolver resolver = getContentResolver();
+          ContentValues values = new ContentValues();
+          values.put(MediaStore.Downloads.DISPLAY_NAME, safeName);
+          values.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+          values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Sabil");
+          values.put(MediaStore.Downloads.IS_PENDING, 1);
+          Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+          if (uri == null) {
+            return "{\"ok\":false,\"error\":\"تعذر إنشاء ملف النسخة الاحتياطية في التنزيلات.\"}";
+          }
+          OutputStream os = resolver.openOutputStream(uri);
+          if (os == null) {
+            return "{\"ok\":false,\"error\":\"تعذر فتح ملف النسخة الاحتياطية للكتابة.\"}";
+          }
+          try {
+            os.write(bytes);
+            os.flush();
+          } finally {
+            os.close();
+          }
+          ContentValues done = new ContentValues();
+          done.put(MediaStore.Downloads.IS_PENDING, 0);
+          resolver.update(uri, done, null, null);
+          return "{\"ok\":true,\"path\":\"Downloads/Sabil/" + safeName + "\"}";
+        } else {
+          File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+          if (dir == null) dir = getCacheDir();
+          if (!dir.exists()) dir.mkdirs();
+          File out = new File(dir, safeName);
+          FileOutputStream fos = new FileOutputStream(out);
+          try {
+            fos.write(bytes);
+            fos.flush();
+          } finally {
+            fos.close();
+          }
+          return "{\"ok\":true,\"path\":" + JSONObject.quote(out.getName()) + "}";
+        }
+      } catch (Exception failed) {
+        note("saveBackupFile failed: " + failed);
+        return "{\"ok\":false,\"error\":\"مقدرتش أحفظ ملف النسخة الاحتياطية.\"}";
+      }
+    }
+
+    /** Check whether Android/OEM battery optimization is currently restricting Sabil in background. */
+    @JavascriptInterface
+    public boolean isIgnoringBatteryOptimizations() {
+      try {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
+        PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
+        return pm == null || pm.isIgnoringBatteryOptimizations(getPackageName());
+      } catch (Exception ignored) {
+        return true;
+      }
+    }
+
+    /** Open Android's own system Battery Optimization settings for Sabil so OEMs never kill background audio. */
+    @JavascriptInterface
+    public boolean openBatteryOptimizationSettings() {
+      try {
+        runOnUiThread(new Runnable() {
+          @Override
+          public void run() {
+            try {
+              Intent intent = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
+              intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+              startActivity(intent);
+            } catch (Exception fallback) {
+              try {
+                Intent appInfo = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                appInfo.setData(Uri.parse("package:" + getPackageName()));
+                appInfo.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(appInfo);
+              } catch (Exception ignored) {}
+            }
+          }
+        });
+        return true;
+      } catch (Exception ignored) {
+        return false;
+      }
     }
 
     @JavascriptInterface

@@ -10,6 +10,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.content.pm.ServiceInfo;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
@@ -18,6 +19,7 @@ import android.media.MediaPlayer;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.net.Uri;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -35,15 +37,19 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Background audio playback owned by a foreground Service.
+ * Broadcast-grade foreground audio playback Service.
  *
- * - Keeps playing with screen off and app backgrounded (WakeLock + Foreground Service).
- * - Uses Notification.MediaStyle linked to MediaSession so the lock screen displays
- *   sura + reciter and Play/Pause/Prev/Next actions work.
- * - Handles AudioFocus + ACTION_AUDIO_BECOMING_NOISY (pauses on calls/headphone unplug).
- * - Reports live MediaPlayer position, queueToken, and Arabic errors in Snapshot.
- * - Persists queue, index, and position periodically, on pause, on task removal, and on
- *   destroy so position survives the app being killed.
+ * - Keeps playing reliably with screen off and app backgrounded using WakeLock,
+ *   WifiLock (WIFI_MODE_FULL_LOW_LATENCY / HIGH_PERF), MediaPlayer.setWakeMode,
+ *   and strict Android 14+ FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK lifecycle.
+ * - Auto-reconnects live Quran radio streams (Radiojar / Qurango) with fresh
+ *   redirect token resolution on transient network blips, EOF, or silent buffer stalls.
+ * - Auto-resumes non-live HTTP streams (mp3quran.net, archive.org, RSS podcasts)
+ *   from the exact last position after brief network drops.
+ * - Properly resumes after AUDIOFOCUS_LOSS_TRANSIENT (notifications / short cues)
+ *   and pauses cleanly on permanent loss or headphone unplug (ACTION_AUDIO_BECOMING_NOISY).
+ * - Syncs lock-screen MediaSession for both native MediaPlayer and WebView embeds
+ *   without spamming startForegroundService() from background.
  */
 public class PlaybackService extends Service {
 
@@ -60,13 +66,22 @@ public class PlaybackService extends Service {
 
   private static final String CHANNEL = "sabil-playback";
   private static final int NOTIFICATION_ID = 41;
-  private static final long PREPARE_TIMEOUT_MS = 15000L;
+  private static final long PREPARE_TIMEOUT_MS = 25000L;
+  private static final long STALL_TIMEOUT_MS = 20000L;
+  private static final long[] LIVE_BACKOFF_MS = new long[] { 1200L, 2500L, 4000L, 6000L, 8000L, 10000L };
+  private static final long[] VOD_BACKOFF_MS = new long[] { 1500L, 3500L, 6000L };
+  private static final String STREAM_UA =
+      "Mozilla/5.0 (Linux; Android 14; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36";
+
   private static volatile PlaybackService activeInstance = null;
 
   static final class Snapshot {
     static volatile String title = "";
     static volatile String subtitle = "";
     static volatile boolean playing = false;
+    static volatile boolean buffering = false;
+    static volatile boolean reconnecting = false;
+    static volatile boolean live = false;
     static volatile long positionMs = 0;
     static volatile long durationMs = 0;
     static volatile float speed = 1f;
@@ -84,6 +99,9 @@ public class PlaybackService extends Service {
         json.put("title", title);
         json.put("subtitle", subtitle);
         json.put("playing", playing);
+        json.put("buffering", buffering);
+        json.put("reconnecting", reconnecting);
+        json.put("live", live);
         json.put("position", livePos);
         json.put("duration", durationMs);
         json.put("speed", speed);
@@ -99,30 +117,79 @@ public class PlaybackService extends Service {
     }
   }
 
+  /**
+   * Updates an already-running PlaybackService in WebView-embed mode directly in-process,
+   * completely avoiding Android 12+ background startForegroundService() restrictions.
+   * Returns true if handled in-process; false if MainActivity should start the service.
+   */
+  static boolean tryUpdateWebStateDirect(
+      final String title,
+      final String subtitle,
+      final boolean playing,
+      final long positionMs,
+      final long durationMs,
+      final float speed) {
+    final PlaybackService svc = activeInstance;
+    if (svc == null || !svc.inForeground || !svc.webBridgeActive) return false;
+    svc.handler.post(new Runnable() {
+      @Override
+      public void run() {
+        if (!svc.webBridgeActive) return;
+        svc.applyWebState(title, subtitle, playing, positionMs, durationMs, speed);
+      }
+    });
+    return true;
+  }
+
   private MediaPlayer player;
   private volatile boolean prepared = false;
   private volatile boolean webBridgeActive = false;
+  private volatile boolean inForeground = false;
+  private volatile boolean userPaused = false;
+  private volatile boolean currentIsLive = false;
+  private volatile boolean currentIsHttp = false;
+  private boolean resumeOnFocusGain = false;
+
   private MediaSession session;
+  private NotificationManager notificationManager;
   private PowerManager.WakeLock wakeLock;
+  private WifiManager.WifiLock wifiLock;
   private AudioManager audioManager;
   private AudioFocusRequest focusRequest;
   private final Handler handler = new Handler(Looper.getMainLooper());
+
   private final List<String> urls = new ArrayList<>();
   private final List<String> titles = new ArrayList<>();
   private final List<String> subtitles = new ArrayList<>();
   private final List<String> userAgents = new ArrayList<>();
+  private final List<Boolean> liveFlags = new ArrayList<>();
   private String rawQueueJson = "[]";
   private long pendingStartMs = 0;
   private long lastPersistedAt = 0;
   private boolean noisyRegistered = false;
+
+  // Auto-reconnect & stall detection state
+  private int reconnectAttempts = 0;
+  private long preparedAtWallMs = 0L;
+  private long lastProgressPosMs = -1L;
+  private long lastProgressWallMs = 0L;
+  private long bufferingSinceWallMs = 0L;
+  private Runnable pendingReconnect = null;
 
   private final Runnable prepareWatchdog = new Runnable() {
     @Override
     public void run() {
       if (!prepared && player != null) {
         releasePlayer();
+        if (!userPaused && scheduleReconnectIfAllowed("تعذر الاتصال بالبث سريعاً — جاري إعادة المحاولة…")) {
+          return;
+        }
         Snapshot.playing = false;
-        Snapshot.error = "تعذر تشغيل الصوت المباشر سريعاً — جاري التبديل.";
+        Snapshot.buffering = false;
+        Snapshot.reconnecting = false;
+        Snapshot.error = currentIsLive
+            ? "تعذر الاتصال بالبث الإذاعي دلوقتي. اتأكد من الإنترنت وجرّب تاني."
+            : "تعذر تحميل الصوت سريعاً. اتأكد من الإنترنت أو نزّل السورة لتشتغل أوفلاين.";
         keepAwake(false);
         updateNotification();
       }
@@ -132,20 +199,55 @@ public class PlaybackService extends Service {
   private final Runnable positionTicker = new Runnable() {
     @Override
     public void run() {
-      if (player != null && prepared) {
+      MediaPlayer mp = player;
+      if (mp != null && prepared) {
         try {
-          long pos = player.getCurrentPosition();
-          Snapshot.positionMs = pos;
+          long pos = mp.getCurrentPosition();
           long now = System.currentTimeMillis();
-          if (Snapshot.playing && now - lastPersistedAt >= 5000) {
+          Snapshot.positionMs = pos;
+
+          // After 8 seconds of steady playback, reset reconnect backoff counter.
+          if (Snapshot.playing && !Snapshot.buffering && reconnectAttempts > 0 && now - preparedAtWallMs > 8000L) {
+            reconnectAttempts = 0;
+          }
+
+          // Detect silent mid-stream freeze on network audio (classic Android NuPlayer socket stall).
+          if (Snapshot.playing && currentIsHttp) {
+            if (pos != lastProgressPosMs && pos > 0) {
+              lastProgressPosMs = pos;
+              lastProgressWallMs = now;
+              if (Snapshot.buffering && bufferingSinceWallMs == 0L) {
+                Snapshot.buffering = false;
+                Snapshot.reconnecting = false;
+                updateNotification();
+              }
+            } else if (lastProgressWallMs > 0 && now - lastProgressWallMs >= STALL_TIMEOUT_MS) {
+              long resumeFrom = currentIsLive ? 0L : Math.max(0L, pos);
+              releasePlayer();
+              pendingStartMs = resumeFrom;
+              if (scheduleReconnectIfAllowed("انقطع البث لحظياً — جاري إعادة الاتصال…")) {
+                return;
+              }
+              Snapshot.playing = false;
+              Snapshot.buffering = false;
+              Snapshot.reconnecting = false;
+              Snapshot.error = "انقطع الاتصال بالصوت. اتأكد من الإنترنت واضغط تشغيل للمتابعة.";
+              keepAwake(false);
+              updateNotification();
+              return;
+            }
+          }
+
+          // Persist position every 10s for non-live tracks only (never pollute Continue Listening with live radio).
+          if (Snapshot.playing && !currentIsLive && now - lastPersistedAt >= 10000L) {
             lastPersistedAt = now;
             persistPosition();
             publishSession();
           }
         } catch (Exception ignored) {}
       }
-      if (Snapshot.playing) {
-        handler.postDelayed(this, 500);
+      if (Snapshot.playing || Snapshot.buffering) {
+        handler.postDelayed(this, 600);
       }
     }
   };
@@ -154,6 +256,7 @@ public class PlaybackService extends Service {
     @Override
     public void onReceive(Context context, Intent intent) {
       if (AudioManager.ACTION_AUDIO_BECOMING_NOISY.equals(intent.getAction())) {
+        resumeOnFocusGain = false;
         toggle(false);
       }
     }
@@ -165,8 +268,16 @@ public class PlaybackService extends Service {
       // WebView manages its own Android AudioFocus for official YouTube embeds;
       // never let PlaybackService's focus listener pause WebView in a duel!
       if (webBridgeActive) return;
-      if (focusChange == AudioManager.AUDIOFOCUS_LOSS || focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+
+      if (focusChange == AudioManager.AUDIOFOCUS_LOSS) {
+        resumeOnFocusGain = false;
         toggle(false);
+      } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+        boolean wasActive = Snapshot.playing || Snapshot.buffering;
+        if (wasActive) {
+          resumeOnFocusGain = true;
+          pauseInternal(false);
+        }
       } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) {
         if (player != null && prepared) {
           float ducked = Snapshot.volume * 0.25f;
@@ -176,6 +287,10 @@ public class PlaybackService extends Service {
         if (player != null && prepared) {
           float v = Snapshot.volume;
           try { player.setVolume(v, v); } catch (Exception ignored) {}
+        }
+        if (resumeOnFocusGain) {
+          resumeOnFocusGain = false;
+          toggle(true);
         }
       }
     }
@@ -197,6 +312,7 @@ public class PlaybackService extends Service {
   public void onCreate() {
     super.onCreate();
     activeInstance = this;
+    notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
     createChannel();
     audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
 
@@ -218,18 +334,73 @@ public class PlaybackService extends Service {
     }
 
     try {
-      registerReceiver(noisyReceiver, new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY));
+      WifiManager wifi = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+      if (wifi != null) {
+        @SuppressWarnings("deprecation")
+        int mode = Build.VERSION.SDK_INT >= 29
+            ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY
+            : WifiManager.WIFI_MODE_FULL_HIGH_PERF;
+        wifiLock = wifi.createWifiLock(mode, "sabil:wifi");
+        wifiLock.setReferenceCounted(false);
+      }
+    } catch (Exception ignored) {}
+
+    try {
+      IntentFilter noisy = new IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY);
+      if (Build.VERSION.SDK_INT >= 33) {
+        registerReceiver(noisyReceiver, noisy, Context.RECEIVER_NOT_EXPORTED);
+      } else {
+        registerReceiver(noisyReceiver, noisy);
+      }
       noisyRegistered = true;
     } catch (Exception ignored) {}
   }
 
   @Override
   public int onStartCommand(Intent intent, int flags, int startId) {
-    if (intent != null && intent.getAction() != null) {
-      String action = intent.getAction();
+    String action = intent != null ? intent.getAction() : null;
+
+    if (ACTION_STOP.equals(action)) {
+      stopEverything();
+      return START_NOT_STICKY;
+    }
+
+    if (ACTION_WEB_STOP.equals(action)) {
+      if (webBridgeActive) {
+        webBridgeActive = false;
+        Snapshot.playing = false;
+        Snapshot.buffering = false;
+        Snapshot.reconnecting = false;
+        abandonFocus();
+        keepAwake(false);
+        if (session != null) session.setActive(false);
+        leaveForeground();
+        stopSelf(startId);
+        return START_NOT_STICKY;
+      }
+      // If native audio is active (or queued right behind), ignore stale web stop!
+      if (!inForeground && player == null) {
+        stopSelf(startId);
+        return START_NOT_STICKY;
+      }
+      return START_STICKY;
+    }
+
+    // Any startForegroundService()-dispatched command must enter foreground immediately
+    // on Android 8-15 to guarantee ForegroundServiceDidNotStartInTimeException can never happen.
+    if (!inForeground && (ACTION_PLAY.equals(action) || ACTION_WEB_STATE.equals(action)
+        || ACTION_TOGGLE.equals(action) || ACTION_NEXT.equals(action) || ACTION_PREVIOUS.equals(action))) {
+      promoteOrNotify(buildNotification());
+    }
+
+    if (action != null) {
       if (ACTION_PLAY.equals(action)) {
         long token = intent.getLongExtra("token", System.currentTimeMillis());
         long startPos = intent.getLongExtra("startPositionMs", 0);
+        if (intent.hasExtra("volume")) {
+          float vol = intent.getFloatExtra("volume", Snapshot.volume);
+          Snapshot.volume = Math.max(0f, Math.min(1f, vol));
+        }
         loadQueue(intent.getStringExtra("queue"), intent.getIntExtra("index", 0), token, startPos);
       } else if (ACTION_TOGGLE.equals(action)) {
         toggle(!Snapshot.playing);
@@ -245,20 +416,6 @@ public class PlaybackService extends Service {
         setVolume(intent.getFloatExtra("volume", 1f));
       } else if (ACTION_WEB_STATE.equals(action)) {
         handleWebState(intent);
-      } else if (ACTION_WEB_STOP.equals(action)) {
-        if (webBridgeActive) {
-          webBridgeActive = false;
-          Snapshot.playing = false;
-          abandonFocus();
-          keepAwake(false);
-          if (session != null) session.setActive(false);
-          stopForeground(true);
-          stopSelf();
-          return START_NOT_STICKY;
-        }
-      } else if (ACTION_STOP.equals(action)) {
-        stopEverything();
-        return START_NOT_STICKY;
       }
     }
     return START_STICKY;
@@ -266,21 +423,33 @@ public class PlaybackService extends Service {
 
   private void handleWebState(Intent intent) {
     if (!webBridgeActive) {
+      cancelReconnect();
       handler.removeCallbacks(positionTicker);
       releasePlayer();
       // Release any previous native AudioFocus so WebView owns AudioFocus without contention!
       abandonFocus();
     }
     webBridgeActive = true;
-    boolean playing = intent.getBooleanExtra("playing", false);
-    String t = intent.getStringExtra("title");
-    String s = intent.getStringExtra("subtitle");
+    applyWebState(
+        intent.getStringExtra("title"),
+        intent.getStringExtra("subtitle"),
+        intent.getBooleanExtra("playing", false),
+        intent.getLongExtra("positionMs", 0L),
+        intent.getLongExtra("durationMs", 0L),
+        intent.getFloatExtra("speed", 1f)
+    );
+  }
+
+  private void applyWebState(String t, String s, boolean playing, long posMs, long durMs, float speed) {
     Snapshot.title = t != null ? t : "";
     Snapshot.subtitle = s != null ? s : "";
     Snapshot.playing = playing;
-    Snapshot.positionMs = Math.max(0L, intent.getLongExtra("positionMs", 0L));
-    Snapshot.durationMs = Math.max(0L, intent.getLongExtra("durationMs", 0L));
-    Snapshot.speed = intent.getFloatExtra("speed", 1f);
+    Snapshot.buffering = false;
+    Snapshot.reconnecting = false;
+    Snapshot.live = false;
+    Snapshot.positionMs = Math.max(0L, posMs);
+    Snapshot.durationMs = Math.max(0L, durMs);
+    Snapshot.speed = speed > 0f ? speed : 1f;
     Snapshot.error = "";
     if (session != null) session.setActive(true);
     // Do NOT call requestFocus() here — Chromium WebView holds AudioFocus natively for the embed!
@@ -288,69 +457,115 @@ public class PlaybackService extends Service {
     updateNotification();
   }
 
+  private static boolean isLiveUrl(String url, String id, boolean flaggedLive) {
+    if (flaggedLive) return true;
+    if (id != null && id.startsWith("radio:")) return true;
+    if (url == null) return false;
+    String lower = url.toLowerCase();
+    return lower.contains("radiojar.com") || lower.contains("qurango.net/radio/");
+  }
+
   private void loadQueue(String queueJson, int at, long token, long startPositionMs) {
     if (queueJson == null) return;
     webBridgeActive = false;
+    userPaused = false;
+    resumeOnFocusGain = false;
+    reconnectAttempts = 0;
+    cancelReconnect();
     try {
       JSONArray items = new JSONArray(queueJson);
       urls.clear();
       titles.clear();
       subtitles.clear();
       userAgents.clear();
+      liveFlags.clear();
       for (int i = 0; i < items.length(); i++) {
         JSONObject item = items.getJSONObject(i);
-        urls.add(item.optString("url", ""));
+        String u = item.optString("url", "");
+        String itemId = item.optString("id", "");
+        boolean liveFlag = isLiveUrl(u, itemId, item.optBoolean("live", false));
+        urls.add(u);
         titles.add(item.optString("title", ""));
         subtitles.add(item.optString("subtitle", ""));
         userAgents.add(item.optString("ua", ""));
+        liveFlags.add(liveFlag);
       }
       rawQueueJson = queueJson;
       Snapshot.queueToken = token;
       Snapshot.size = urls.size();
       Snapshot.error = "";
       pendingStartMs = Math.max(0, startPositionMs);
-      playAt(at);
+      playAt(at, false);
     } catch (Exception failed) {
+      Snapshot.playing = false;
+      Snapshot.buffering = false;
       Snapshot.error = "مش عارف يقرا قائمة التشغيل.";
+      keepAwake(false);
       updateNotification();
     }
   }
 
-  private void playAt(int at) {
+  private void playAt(int at, boolean isReconnect) {
     if (urls.isEmpty()) return;
+    cancelReconnect();
     int index = Math.max(0, Math.min(at, urls.size() - 1));
+    final String source = urls.get(index);
+    final boolean isLive = index < liveFlags.size() && Boolean.TRUE.equals(liveFlags.get(index));
+    final boolean isHttp = source != null && (source.startsWith("https://") || source.startsWith("http://"));
+
+    currentIsLive = isLive;
+    currentIsHttp = isHttp;
+    userPaused = false;
+    if (!isReconnect) {
+      reconnectAttempts = 0;
+    }
+
     Snapshot.index = index;
     Snapshot.title = titles.get(index);
     Snapshot.subtitle = subtitles.get(index);
-    Snapshot.positionMs = pendingStartMs;
+    Snapshot.live = isLive;
+    Snapshot.positionMs = isLive ? 0L : pendingStartMs;
     Snapshot.durationMs = 0;
-    Snapshot.error = "";
+    Snapshot.buffering = true;
+    Snapshot.reconnecting = isReconnect;
+    Snapshot.playing = false;
+    if (!isReconnect) {
+      Snapshot.error = "";
+    }
+    if (isLive) {
+      Snapshot.speed = 1f;
+    }
 
     handler.removeCallbacks(positionTicker);
     releasePlayer();
+    keepAwake(true);
     updateNotification();
 
-    final String source = urls.get(index);
     if (source == null || source.isEmpty()) {
       Snapshot.playing = false;
+      Snapshot.buffering = false;
+      Snapshot.reconnecting = false;
       Snapshot.error = "مفيش رابط صوت متاح للملف ده.";
+      keepAwake(false);
       updateNotification();
       return;
     }
 
     final int targetIndex = index;
     final long targetToken = Snapshot.queueToken;
-    // Radiojar HTTPS endpoints return a 302 to an HTTP audio edge node; many Android OEM
-    // MediaPlayer builds reject cross-scheme HTTPS->HTTP redirects, so resolve it cleanly first!
+    // Radiojar HTTPS endpoints return a 302 to an HTTP audio edge node with a short-lived token;
+    // resolve fresh on every play/reconnect so OEM MediaPlayer builds never fail cross-scheme 302s.
     if (source.startsWith("https://") && source.contains("radiojar.com")) {
       new Thread(new Runnable() {
         @Override
         public void run() {
-          final String resolved = resolveRedirectOnce(source);
+          final String resolved = resolveRedirectChain(source);
           handler.post(new Runnable() {
             @Override
             public void run() {
-              if (Snapshot.queueToken != targetToken || Snapshot.index != targetIndex) return;
+              if (userPaused || webBridgeActive || Snapshot.queueToken != targetToken || Snapshot.index != targetIndex) {
+                return;
+              }
               startMediaPlayerSource(resolved, targetIndex);
             }
           });
@@ -362,80 +577,158 @@ public class PlaybackService extends Service {
     startMediaPlayerSource(source, targetIndex);
   }
 
-  private static String resolveRedirectOnce(String url) {
-    HttpURLConnection conn = null;
-    try {
-      conn = (HttpURLConnection) new URL(url).openConnection();
-      conn.setInstanceFollowRedirects(false);
-      conn.setConnectTimeout(6000);
-      conn.setReadTimeout(6000);
-      conn.setRequestProperty("User-Agent", "Mozilla/5.0");
-      int code = conn.getResponseCode();
-      if (code >= 300 && code < 400) {
-        String loc = conn.getHeaderField("Location");
-        if (loc != null && !loc.isEmpty()) return loc;
+  private static String resolveRedirectChain(String startUrl) {
+    String current = startUrl;
+    for (int hop = 0; hop < 3; hop++) {
+      HttpURLConnection conn = null;
+      try {
+        conn = (HttpURLConnection) new URL(current).openConnection();
+        conn.setInstanceFollowRedirects(false);
+        conn.setConnectTimeout(7000);
+        conn.setReadTimeout(7000);
+        conn.setRequestProperty("User-Agent", STREAM_UA);
+        int code = conn.getResponseCode();
+        if (code >= 300 && code < 400) {
+          String loc = conn.getHeaderField("Location");
+          if (loc != null && !loc.isEmpty()) {
+            current = new URL(new URL(current), loc).toString();
+            continue;
+          }
+        }
+        break;
+      } catch (Exception ignored) {
+        break;
+      } finally {
+        if (conn != null) conn.disconnect();
       }
-    } catch (Exception ignored) {
-    } finally {
-      if (conn != null) conn.disconnect();
     }
-    return url;
+    return current;
   }
 
-  private void startMediaPlayerSource(String source, int index) {
+  private void startMediaPlayerSource(String source, final int index) {
     try {
       requestFocus();
-      player = new MediaPlayer();
-      player.setAudioAttributes(new AudioAttributes.Builder()
+      final MediaPlayer mp = new MediaPlayer();
+      player = mp;
+      mp.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
+      mp.setAudioAttributes(new AudioAttributes.Builder()
           .setUsage(AudioAttributes.USAGE_MEDIA)
           .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
           .build());
+
       String ua = (index < userAgents.size()) ? userAgents.get(index) : "";
       boolean isHttp = source.startsWith("https://") || source.startsWith("http://");
-      if (ua != null && !ua.isEmpty() && isHttp) {
+      if (isHttp) {
         Map<String, String> headers = new HashMap<>();
-        headers.put("User-Agent", ua);
-        player.setDataSource(this, Uri.parse(source), headers);
+        headers.put("User-Agent", (ua != null && !ua.isEmpty()) ? ua : STREAM_UA);
+        if (currentIsLive) {
+          headers.put("Icy-MetaData", "0");
+          headers.put("Connection", "keep-alive");
+        }
+        mp.setDataSource(this, Uri.parse(source), headers);
       } else {
-        player.setDataSource(source);
+        mp.setDataSource(source);
       }
-      player.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+
+      mp.setOnInfoListener(new MediaPlayer.OnInfoListener() {
         @Override
-        public void onPrepared(MediaPlayer mp) {
+        public boolean onInfo(MediaPlayer mediaPlayer, int what, int extra) {
+          if (mediaPlayer != player) return true;
+          if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) {
+            Snapshot.buffering = true;
+            bufferingSinceWallMs = System.currentTimeMillis();
+            updateNotification();
+          } else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END) {
+            Snapshot.buffering = false;
+            Snapshot.reconnecting = false;
+            bufferingSinceWallMs = 0L;
+            lastProgressWallMs = System.currentTimeMillis();
+            updateNotification();
+          }
+          return false;
+        }
+      });
+
+      mp.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+        @Override
+        public void onPrepared(MediaPlayer mediaPlayer) {
+          if (mediaPlayer != player) return;
           handler.removeCallbacks(prepareWatchdog);
           prepared = true;
-          Snapshot.durationMs = Math.max(0, mp.getDuration());
+          preparedAtWallMs = System.currentTimeMillis();
+          lastProgressWallMs = preparedAtWallMs;
+          lastProgressPosMs = -1L;
+          bufferingSinceWallMs = 0L;
+
+          int rawDur = 0;
+          try { rawDur = mediaPlayer.getDuration(); } catch (Exception ignored) {}
+          Snapshot.durationMs = currentIsLive ? 0L : Math.max(0L, rawDur);
+          Snapshot.buffering = false;
+          Snapshot.reconnecting = false;
           Snapshot.error = "";
-          if (pendingStartMs > 2000 && (Snapshot.durationMs == 0 || pendingStartMs < Snapshot.durationMs - 3000)) {
-            try { mp.seekTo((int) pendingStartMs); } catch (Exception ignored) {}
+
+          if (!currentIsLive && pendingStartMs > 2000
+              && (Snapshot.durationMs == 0 || pendingStartMs < Snapshot.durationMs - 3000)) {
+            try { mediaPlayer.seekTo((int) pendingStartMs); } catch (Exception ignored) {}
             Snapshot.positionMs = pendingStartMs;
           }
           pendingStartMs = 0;
+
           try {
             float v = Snapshot.volume;
-            mp.setVolume(v, v);
-            if (Snapshot.speed != 1f) {
-              mp.setPlaybackParams(mp.getPlaybackParams().setSpeed(Snapshot.speed));
+            mediaPlayer.setVolume(v, v);
+            // NEVER alter playback speed on a live stream — faster speed starves the buffer in ~20s!
+            if (!currentIsLive && Snapshot.speed != 1f) {
+              mediaPlayer.setPlaybackParams(mediaPlayer.getPlaybackParams().setSpeed(Snapshot.speed));
             }
           } catch (Exception ignored) {}
-          mp.start();
+
+          if (userPaused) {
+            Snapshot.playing = false;
+            keepAwake(false);
+            updateNotification();
+            return;
+          }
+
+          mediaPlayer.start();
           Snapshot.playing = true;
           keepAwake(true);
           updateNotification();
-          persistPosition();
+          if (!currentIsLive) {
+            persistPosition();
+          }
           handler.removeCallbacks(positionTicker);
-          handler.postDelayed(positionTicker, 500);
+          handler.postDelayed(positionTicker, 600);
         }
       });
-      player.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
+
+      mp.setOnCompletionListener(new MediaPlayer.OnCompletionListener() {
         @Override
-        public void onCompletion(MediaPlayer mp) {
+        public void onCompletion(MediaPlayer mediaPlayer) {
+          if (mediaPlayer != player) return;
           handler.removeCallbacks(positionTicker);
+
+          // Live radio streams NEVER genuinely "end" — onCompletion means the socket dropped/rotated.
+          if (currentIsLive) {
+            releasePlayer();
+            if (!userPaused && scheduleReconnectIfAllowed("انقطع البث لحظياً — جاري إعادة الاتصال…")) {
+              return;
+            }
+            Snapshot.playing = false;
+            Snapshot.buffering = false;
+            Snapshot.reconnecting = false;
+            Snapshot.error = "انقطع البث الإذاعي. اتأكد من الإنترنت واضغط تشغيل للمتابعة.";
+            keepAwake(false);
+            updateNotification();
+            return;
+          }
+
           pendingStartMs = 0;
           if (Snapshot.index + 1 < urls.size()) {
-            playAt(Snapshot.index + 1);
+            playAt(Snapshot.index + 1, false);
           } else {
             Snapshot.playing = false;
+            Snapshot.buffering = false;
             Snapshot.positionMs = 0;
             keepAwake(false);
             persistPosition();
@@ -443,28 +736,92 @@ public class PlaybackService extends Service {
           }
         }
       });
-      player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+
+      mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {
         @Override
-        public boolean onError(MediaPlayer mp, int what, int extra) {
+        public boolean onError(MediaPlayer mediaPlayer, int what, int extra) {
+          if (mediaPlayer != player) return true;
           handler.removeCallbacks(prepareWatchdog);
-          prepared = false;
-          Snapshot.playing = false;
-          Snapshot.error = "التلاوة مش راضية تشتغل دلوقتي. اتأكد من النت أو نزّلها عشان تشتغل أوفلاين.";
           handler.removeCallbacks(positionTicker);
+          long resumeFrom = (!currentIsLive && prepared) ? Math.max(0L, Snapshot.positionMs) : pendingStartMs;
+          releasePlayer();
+
+          if (!userPaused && currentIsHttp) {
+            if (!currentIsLive && resumeFrom > 2000L) {
+              pendingStartMs = resumeFrom;
+            }
+            String retryMsg = currentIsLive
+                ? "ضعف الاتصال لحظياً — جاري إعادة البث تلقائياً…"
+                : "ضعف الاتصال — جاري استئناف التشغيل تلقائياً…";
+            if (scheduleReconnectIfAllowed(retryMsg)) {
+              return true;
+            }
+          }
+
+          Snapshot.playing = false;
+          Snapshot.buffering = false;
+          Snapshot.reconnecting = false;
+          Snapshot.error = currentIsLive
+              ? "تعذر تشغيل البث الإذاعي دلوقتي. اتأكد من الإنترنت وجرّب تاني."
+              : "التلاوة مش راضية تشتغل دلوقتي. اتأكد من النت أو نزّلها عشان تشتغل أوفلاين.";
           keepAwake(false);
           updateNotification();
           return true;
         }
       });
-      player.prepareAsync();
+
+      mp.prepareAsync();
       handler.removeCallbacks(prepareWatchdog);
       handler.postDelayed(prepareWatchdog, PREPARE_TIMEOUT_MS);
     } catch (Exception failed) {
       handler.removeCallbacks(prepareWatchdog);
-      prepared = false;
+      releasePlayer();
+      if (!userPaused && currentIsHttp && scheduleReconnectIfAllowed("جاري إعادة الاتصال بالصوت…")) {
+        return;
+      }
       Snapshot.playing = false;
+      Snapshot.buffering = false;
+      Snapshot.reconnecting = false;
       Snapshot.error = "مش عارف يشغّل الملف الصوتي ده. جرّب تاني.";
+      keepAwake(false);
       updateNotification();
+    }
+  }
+
+  private boolean scheduleReconnectIfAllowed(String note) {
+    long[] table = currentIsLive ? LIVE_BACKOFF_MS : VOD_BACKOFF_MS;
+    if (reconnectAttempts >= table.length) return false;
+    long delay = table[reconnectAttempts];
+    reconnectAttempts++;
+
+    Snapshot.playing = false;
+    Snapshot.buffering = true;
+    Snapshot.reconnecting = true;
+    Snapshot.error = note;
+    keepAwake(true);
+    updateNotification();
+
+    final int targetIndex = Snapshot.index;
+    final long targetToken = Snapshot.queueToken;
+    cancelReconnect();
+    pendingReconnect = new Runnable() {
+      @Override
+      public void run() {
+        pendingReconnect = null;
+        if (userPaused || webBridgeActive || Snapshot.queueToken != targetToken || Snapshot.index != targetIndex) {
+          return;
+        }
+        playAt(targetIndex, true);
+      }
+    };
+    handler.postDelayed(pendingReconnect, delay);
+    return true;
+  }
+
+  private void cancelReconnect() {
+    if (pendingReconnect != null) {
+      handler.removeCallbacks(pendingReconnect);
+      pendingReconnect = null;
     }
   }
 
@@ -479,6 +836,7 @@ public class PlaybackService extends Service {
         focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
             .setAudioAttributes(attrs)
             .setOnAudioFocusChangeListener(focusListener)
+            .setWillPauseWhenDucked(false)
             .build();
         audioManager.requestAudioFocus(focusRequest);
       } else {
@@ -506,25 +864,70 @@ public class PlaybackService extends Service {
       updateNotification();
       return;
     }
-    if (player == null || !prepared) return;
-    try {
-      if (play && !player.isPlaying()) {
-        requestFocus();
-        player.start();
-        Snapshot.playing = true;
-        keepAwake(true);
-        handler.removeCallbacks(positionTicker);
-        handler.postDelayed(positionTicker, 500);
-      } else if (!play && player.isPlaying()) {
-        player.pause();
-        Snapshot.playing = false;
-        Snapshot.positionMs = player.getCurrentPosition();
-        handler.removeCallbacks(positionTicker);
-        keepAwake(false);
-        persistPosition();
+
+    if (play) {
+      userPaused = false;
+      resumeOnFocusGain = false;
+      // For live radio or a previously errored/released player, reconnect cleanly on Play!
+      if (player == null || !prepared) {
+        if (!urls.isEmpty()) {
+          reconnectAttempts = 0;
+          if (!currentIsLive && Snapshot.positionMs > 2000L) {
+            pendingStartMs = Snapshot.positionMs;
+          }
+          playAt(Snapshot.index, false);
+        }
+        return;
       }
-      updateNotification();
-    } catch (Exception ignored) {}
+      try {
+        if (!player.isPlaying()) {
+          requestFocus();
+          player.start();
+          Snapshot.playing = true;
+          Snapshot.error = "";
+          lastProgressWallMs = System.currentTimeMillis();
+          keepAwake(true);
+          handler.removeCallbacks(positionTicker);
+          handler.postDelayed(positionTicker, 600);
+          updateNotification();
+        }
+      } catch (Exception ignored) {
+        playAt(Snapshot.index, false);
+      }
+    } else {
+      pauseInternal(true);
+    }
+  }
+
+  private void pauseInternal(boolean initiatedByUser) {
+    if (initiatedByUser) {
+      userPaused = true;
+      resumeOnFocusGain = false;
+    }
+    cancelReconnect();
+    Snapshot.buffering = false;
+    Snapshot.reconnecting = false;
+    handler.removeCallbacks(positionTicker);
+
+    if (player != null && prepared) {
+      try {
+        if (player.isPlaying()) {
+          player.pause();
+        }
+        if (!currentIsLive) {
+          Snapshot.positionMs = player.getCurrentPosition();
+          persistPosition();
+        }
+      } catch (Exception ignored) {}
+    }
+    // For live streams paused by the user, release the stale HTTP socket so pressing Play later
+    // reconnects to the live edge with a fresh token instead of playing stale buffered audio.
+    if (initiatedByUser && currentIsLive) {
+      releasePlayer();
+    }
+    Snapshot.playing = false;
+    keepAwake(false);
+    updateNotification();
   }
 
   private void step(int by) {
@@ -535,7 +938,7 @@ public class PlaybackService extends Service {
     int next = Snapshot.index + by;
     if (next >= 0 && next < urls.size()) {
       pendingStartMs = 0;
-      playAt(next);
+      playAt(next, false);
     }
   }
 
@@ -547,17 +950,23 @@ public class PlaybackService extends Service {
       updateNotification();
       return;
     }
-    if (player == null || !prepared) return;
+    if (currentIsLive || player == null || !prepared) return;
     try {
       long clamped = Math.max(0, Snapshot.durationMs > 0 ? Math.min(positionMs, Snapshot.durationMs) : positionMs);
       player.seekTo((int) clamped);
       Snapshot.positionMs = clamped;
+      lastProgressPosMs = clamped;
+      lastProgressWallMs = System.currentTimeMillis();
       persistPosition();
       updateNotification();
     } catch (Exception ignored) {}
   }
 
   private void setSpeed(float speed) {
+    if (currentIsLive) {
+      Snapshot.speed = 1f;
+      return;
+    }
     Snapshot.speed = speed;
     if (player == null || !prepared) return;
     try {
@@ -577,11 +986,13 @@ public class PlaybackService extends Service {
     } catch (Exception ignored) {}
   }
 
-  /** Persist exact position + queue so resuming after the app is killed works cleanly. */
+  /** Persist exact position + queue so resuming after the app is killed works cleanly (non-live only). */
   private void persistPosition() {
+    if (currentIsLive) return;
     try {
       long pos = livePositionMs();
       String currentUrl = (Snapshot.index >= 0 && Snapshot.index < urls.size()) ? urls.get(Snapshot.index) : "";
+      if (isLiveUrl(currentUrl, null, false)) return;
       JSONObject saved = new JSONObject();
       saved.put("positionMs", pos);
       saved.put("durationMs", Snapshot.durationMs);
@@ -611,54 +1022,88 @@ public class PlaybackService extends Service {
   }
 
   private void keepAwake(boolean on) {
-    if (wakeLock == null) return;
-    if (on && !wakeLock.isHeld()) wakeLock.acquire(60 * 60 * 1000L);
-    if (!on && wakeLock.isHeld()) wakeLock.release();
+    try {
+      if (wakeLock != null) {
+        if (on) {
+          if (!wakeLock.isHeld()) wakeLock.acquire(6 * 60 * 60 * 1000L);
+        } else if (wakeLock.isHeld()) {
+          wakeLock.release();
+        }
+      }
+    } catch (Exception ignored) {}
+
+    try {
+      if (wifiLock != null) {
+        if (on) {
+          if (!wifiLock.isHeld()) wifiLock.acquire();
+        } else if (wifiLock.isHeld()) {
+          wifiLock.release();
+        }
+      }
+    } catch (Exception ignored) {}
+  }
+
+  private void leaveForeground() {
+    if (!inForeground) return;
+    inForeground = false;
+    try {
+      if (Build.VERSION.SDK_INT >= 24) {
+        stopForeground(STOP_FOREGROUND_REMOVE);
+      } else {
+        stopForeground(true);
+      }
+    } catch (Exception ignored) {}
   }
 
   private void stopEverything() {
+    userPaused = true;
+    resumeOnFocusGain = false;
+    cancelReconnect();
     handler.removeCallbacks(positionTicker);
     if (webBridgeActive) {
       webBridgeActive = false;
       MainActivity.dispatchWebMediaCommand("stop", 0L);
-    } else {
+    } else if (!currentIsLive) {
       persistPosition();
     }
     releasePlayer();
     abandonFocus();
     Snapshot.playing = false;
+    Snapshot.buffering = false;
+    Snapshot.reconnecting = false;
     keepAwake(false);
     if (session != null) session.setActive(false);
-    stopForeground(true);
+    leaveForeground();
     stopSelf();
   }
 
   private void releasePlayer() {
     handler.removeCallbacks(prepareWatchdog);
     prepared = false;
+    bufferingSinceWallMs = 0L;
     if (player != null) {
-      try {
-        player.reset();
-        player.release();
-      } catch (Exception ignored) {}
+      MediaPlayer mp = player;
       player = null;
+      try { mp.setOnPreparedListener(null); } catch (Exception ignored) {}
+      try { mp.setOnCompletionListener(null); } catch (Exception ignored) {}
+      try { mp.setOnErrorListener(null); } catch (Exception ignored) {}
+      try { mp.setOnInfoListener(null); } catch (Exception ignored) {}
+      try {
+        mp.reset();
+        mp.release();
+      } catch (Exception ignored) {}
     }
   }
 
   private void createChannel() {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
-    NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-    if (manager == null) return;
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || notificationManager == null) return;
     NotificationChannel channel = new NotificationChannel(CHANNEL, "التشغيل", NotificationManager.IMPORTANCE_LOW);
-    channel.setDescription("التلاوة اللي بتشتغل في الخلفية");
+    channel.setDescription("التلاوة والإذاعة والدروس في الخلفية");
     channel.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
-    manager.createNotificationChannel(channel);
+    notificationManager.createNotificationChannel(channel);
   }
 
-  private void updateNotification() {
-    long pos = livePositionMs();
-    Snapshot.positionMs = pos;
-
+  private Notification buildNotification() {
     Intent open = new Intent(this, MainActivity.class);
     open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
     PendingIntent content = PendingIntent.getActivity(
@@ -668,19 +1113,24 @@ public class PlaybackService extends Service {
         ? new Notification.Builder(this, CHANNEL)
         : new Notification.Builder(this);
 
+    boolean active = Snapshot.playing || Snapshot.buffering;
+    String sub = Snapshot.reconnecting
+        ? "جاري إعادة الاتصال بالبث…"
+        : (Snapshot.buffering ? "جاري التحميل…" : Snapshot.subtitle);
+
     builder.setContentTitle(Snapshot.title.isEmpty() ? "سبيل" : Snapshot.title)
-        .setContentText(Snapshot.subtitle)
-        .setSmallIcon(Snapshot.playing ? android.R.drawable.ic_media_play : android.R.drawable.ic_media_pause)
+        .setContentText(sub)
+        .setSmallIcon(active ? android.R.drawable.ic_media_play : android.R.drawable.ic_media_pause)
         .setContentIntent(content)
-        .setOngoing(Snapshot.playing)
+        .setOngoing(active)
         .setOnlyAlertOnce(true)
         .setVisibility(Notification.VISIBILITY_PUBLIC);
 
     builder.addAction(new Notification.Action.Builder(
         android.R.drawable.ic_media_previous, "اللي قبله", command(ACTION_PREVIOUS)).build());
     builder.addAction(new Notification.Action.Builder(
-        Snapshot.playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
-        Snapshot.playing ? "إيقاف مؤقت" : "تشغيل",
+        active ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play,
+        active ? "إيقاف مؤقت" : "تشغيل",
         command(ACTION_TOGGLE)).build());
     builder.addAction(new Notification.Action.Builder(
         android.R.drawable.ic_media_next, "اللي بعده", command(ACTION_NEXT)).build());
@@ -691,16 +1141,41 @@ public class PlaybackService extends Service {
           .setShowActionsInCompactView(0, 1, 2);
       builder.setStyle(style);
     }
+    return builder.build();
+  }
 
-    startForeground(NOTIFICATION_ID, builder.build());
+  private void promoteOrNotify(Notification notif) {
+    try {
+      if (!inForeground) {
+        if (Build.VERSION.SDK_INT >= 29) {
+          startForeground(NOTIFICATION_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+        } else {
+          startForeground(NOTIFICATION_ID, notif);
+        }
+        inForeground = true;
+      } else if (notificationManager != null) {
+        notificationManager.notify(NOTIFICATION_ID, notif);
+      }
+    } catch (Exception ignored) {
+      // Best-effort notification update if OS temporarily throttles FGS
+    }
+  }
+
+  private void updateNotification() {
+    long pos = livePositionMs();
+    Snapshot.positionMs = pos;
+    promoteOrNotify(buildNotification());
     publishSession();
   }
 
   private PendingIntent command(String action) {
     Intent intent = new Intent(this, PlaybackService.class);
     intent.setAction(action);
-    return PendingIntent.getService(
-        this, action.hashCode(), intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    int flags = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      return PendingIntent.getForegroundService(this, action.hashCode(), intent, flags);
+    }
+    return PendingIntent.getService(this, action.hashCode(), intent, flags);
   }
 
   private void publishSession() {
@@ -708,23 +1183,31 @@ public class PlaybackService extends Service {
     MediaMetadata metadata = new MediaMetadata.Builder()
         .putString(MediaMetadata.METADATA_KEY_TITLE, Snapshot.title)
         .putString(MediaMetadata.METADATA_KEY_ARTIST, Snapshot.subtitle)
-        .putLong(MediaMetadata.METADATA_KEY_DURATION, Snapshot.durationMs)
+        .putLong(MediaMetadata.METADATA_KEY_DURATION, currentIsLive ? -1L : Snapshot.durationMs)
         .build();
     session.setMetadata(metadata);
+
+    long actions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
+        | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_SKIP_TO_NEXT
+        | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_STOP;
+    if (!currentIsLive) {
+      actions |= PlaybackState.ACTION_SEEK_TO;
+    }
+    int pbState = Snapshot.buffering
+        ? PlaybackState.STATE_BUFFERING
+        : (Snapshot.playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED);
+
     PlaybackState state = new PlaybackState.Builder()
-        .setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE
-            | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_SKIP_TO_NEXT
-            | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_SEEK_TO
-            | PlaybackState.ACTION_STOP)
-        .setState(Snapshot.playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED,
-            Snapshot.positionMs, Snapshot.speed)
+        .setActions(actions)
+        .setState(pbState, currentIsLive ? PlaybackState.PLAYBACK_POSITION_UNKNOWN : Snapshot.positionMs,
+            Snapshot.playing ? Snapshot.speed : 0f)
         .build();
     session.setPlaybackState(state);
   }
 
   @Override
   public void onTaskRemoved(Intent rootIntent) {
-    persistPosition();
+    if (!currentIsLive) persistPosition();
     super.onTaskRemoved(rootIntent);
   }
 
@@ -735,11 +1218,13 @@ public class PlaybackService extends Service {
 
   @Override
   public void onDestroy() {
+    cancelReconnect();
     handler.removeCallbacks(positionTicker);
-    persistPosition();
+    if (!currentIsLive) persistPosition();
     releasePlayer();
     abandonFocus();
     keepAwake(false);
+    inForeground = false;
     if (noisyRegistered) {
       try { unregisterReceiver(noisyReceiver); } catch (Exception ignored) {}
       noisyRegistered = false;

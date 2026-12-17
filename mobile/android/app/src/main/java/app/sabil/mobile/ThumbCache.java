@@ -1,6 +1,8 @@
 package app.sabil.mobile;
 
 import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 
 import org.json.JSONObject;
 
@@ -34,11 +36,24 @@ final class ThumbCache {
     return id.replaceAll("[^A-Za-z0-9_-]", "");
   }
 
+  @SuppressWarnings("deprecation")
+  private static boolean isOnline(Context context) {
+    try {
+      ConnectivityManager cm = (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
+      if (cm == null) return true;
+      NetworkInfo info = cm.getActiveNetworkInfo();
+      return info != null && info.isConnected();
+    } catch (Exception ignored) {
+      return true;
+    }
+  }
+
   static File getVideoThumb(Context context, String rawVideoId) {
     String id = cleanId(rawVideoId);
     if (id.length() < 6) return null;
     File target = new File(folder(context), "v_" + id + ".jpg");
     if (target.exists() && target.length() > 512) return target;
+    if (!isOnline(context)) return null;
     if (download("https://i.ytimg.com/vi/" + id + "/hqdefault.jpg", target)) return target;
     if (download("https://i.ytimg.com/vi/" + id + "/mqdefault.jpg", target)) return target;
     return null;
@@ -49,6 +64,7 @@ final class ThumbCache {
     if (id.length() < 10) return null;
     File target = new File(folder(context), "p_" + id + ".jpg");
     if (target.exists() && target.length() > 512) return target;
+    if (!isOnline(context)) return null;
     try {
       String endpoint = "https://www.youtube.com/oembed?format=json&url="
           + URLEncoder.encode("https://www.youtube.com/playlist?list=" + id, "UTF-8");

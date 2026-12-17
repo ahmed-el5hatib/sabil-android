@@ -70,8 +70,27 @@ public class Downloads {
       if (isYouTubeUrl(rawUrl)) return false;
       String host = u.getHost().toLowerCase();
       if (host.endsWith("mp3quran.net") || host.endsWith("archive.org")) return true;
+      // Allow direct audio files and verified podcast RSS CDN redirect endpoints
+      // (Content-Type is also validated on HTTP response so HTML pages are rejected).
       String p = u.getPath().toLowerCase();
-      return p.endsWith(".mp3") || p.endsWith(".m4a") || p.endsWith(".ogg") || p.endsWith(".opus") || p.endsWith(".wav");
+      if (p.endsWith(".mp3") || p.endsWith(".m4a") || p.endsWith(".ogg") || p.endsWith(".opus") || p.endsWith(".wav") || p.endsWith(".aac")) {
+        return true;
+      }
+      return host.contains("anchor.fm")
+          || host.contains("buzzsprout.com")
+          || host.contains("podtrac.com")
+          || host.contains("megaphone.fm")
+          || host.contains("cloudfront.net")
+          || host.contains("soundcloud.com")
+          || host.contains("simplecast.com")
+          || host.contains("transistor.fm")
+          || host.contains("podbean.com")
+          || host.contains("spreaker.com")
+          || host.contains("libsyn.com")
+          || host.contains("omnycontent.com")
+          || host.contains("acast.com")
+          || host.contains("chrt.fm")
+          || host.contains("pdst.fm");
     } catch (Exception ignored) {
       return false;
     }
@@ -227,17 +246,40 @@ public class Downloads {
       File part = new File(folder(context), file + ".part");
       long existing = part.exists() ? part.length() : 0;
 
-      URL target = new URL(url);
-      connection = (HttpURLConnection) target.openConnection();
-      connection.setConnectTimeout(15000);
-      connection.setReadTimeout(30000);
-      connection.setInstanceFollowRedirects(true);
-      connection.setRequestProperty("User-Agent", "Sabil-Android");
-      if (existing > 0) {
-        connection.setRequestProperty("Range", "bytes=" + existing + "-");
+      String currentUrl = url;
+      int code = -1;
+      for (int hop = 0; hop < 6; hop++) {
+        URL target = new URL(currentUrl);
+        if (connection != null) connection.disconnect();
+        connection = (HttpURLConnection) target.openConnection();
+        connection.setConnectTimeout(15000);
+        connection.setReadTimeout(30000);
+        connection.setInstanceFollowRedirects(false);
+        connection.setRequestProperty("User-Agent", "Sabil-Android");
+        if (existing > 0) {
+          connection.setRequestProperty("Range", "bytes=" + existing + "-");
+        }
+        code = connection.getResponseCode();
+        if (code >= 300 && code < 400) {
+          String loc = connection.getHeaderField("Location");
+          if (loc != null && !loc.isEmpty()) {
+            String nextUrl = new URL(target, loc).toString();
+            if (!nextUrl.startsWith("https://")) {
+              markFailed(context, file, "رابط التنزيل حوّل لرابط غير آمن.");
+              return;
+            }
+            currentUrl = nextUrl;
+            continue;
+          }
+        }
+        break;
       }
 
-      int code = connection.getResponseCode();
+      String contentType = connection.getContentType();
+      if (contentType != null && contentType.toLowerCase().contains("text/html")) {
+        markFailed(context, file, "الرابط ده مش ملف صوت مباشر متاح للتنزيل.");
+        return;
+      }
       boolean append = false;
       long total = -1;
       if (code == 206) {

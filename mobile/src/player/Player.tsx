@@ -33,6 +33,9 @@ interface NativeState {
   title: string
   subtitle: string
   playing: boolean
+  buffering?: boolean
+  reconnecting?: boolean
+  live?: boolean
   position: number
   duration: number
   speed: number
@@ -40,6 +43,10 @@ interface NativeState {
   size: number
   token?: number
   error?: string
+}
+
+function directQueueKey(queue: Track[], idx: number): string {
+  return `direct:${idx}:${queue.length}:${queue[0]?.url ?? ''}:${queue[idx]?.url ?? ''}`
 }
 
 const SPEEDS = [0.75, 1, 1.25, 1.5, 1.75, 2]
@@ -142,11 +149,16 @@ export default function Player({
   const ytKickTimersRef = useRef<number[]>([])
 
   const id = track ? trackKey(track) : ''
+  const isLiveRadio = id.startsWith('radio:') || Boolean(state?.live)
   const isFav = Boolean(id && favIds.has(id))
 
   const wantAudio = hasDirectAudio || preferAudio
   const engine: 'native' | 'embed' = hasDirectAudio ? 'native' : 'embed'
   const showVideoFrame = engine === 'embed' && !wantAudio
+  const engineRef = useRef(engine)
+  engineRef.current = engine
+  const volRef = useRef(muted ? 0 : vol)
+  volRef.current = muted ? 0 : vol
 
   const clearKickTimers = useCallback(() => {
     for (const t of ytKickTimersRef.current) window.clearTimeout(t)
@@ -198,22 +210,26 @@ export default function Player({
       sentKeyRef.current = ''
       return
     }
-    if (!native?.playQueue && !native?.playQueueAt) {
+    if (!native?.playQueue && !native?.playQueueAt && !native?.playQueueWithVolume) {
       setUnavailable(true)
       return
     }
-    native.webMediaStop?.()
-    const startMs = Math.max(0, Math.floor((track.startSeconds ?? 0) * 1000))
-    const key = `direct:${index}:${queue.length}:${queue[0]?.url ?? ''}:${queue[index]?.url ?? ''}`
+    const key = directQueueKey(queue, index)
     if (sentKeyRef.current === key) return
     sentKeyRef.current = key
+    const startMs = trackKey(track).startsWith('radio:') ? 0 : Math.max(0, Math.floor((track.startSeconds ?? 0) * 1000))
     const token = Date.now() + Math.floor(Math.random() * 1000)
     sentTokenRef.current = token
     const prepared = queue.map((entry) => {
       const asAudio: Track = { ...entry, kind: 'audio' }
-      return entry.url && isDownloaded(asAudio) ? { ...asAudio, url: localPath(asAudio) ?? entry.url } : asAudio
+      const entryId = trackKey(entry)
+      const isEntryLive = entryId.startsWith('radio:')
+      const resolvedUrl = !isEntryLive && entry.url && isDownloaded(asAudio) ? (localPath(asAudio) ?? entry.url) : entry.url
+      return { ...asAudio, id: entryId, url: resolvedUrl, live: isEntryLive }
     })
-    if (native.playQueueAt) {
+    if (native.playQueueWithVolume) {
+      native.playQueueWithVolume(JSON.stringify(prepared), index, token, startMs, volRef.current)
+    } else if (native.playQueueAt) {
       native.playQueueAt(JSON.stringify(prepared), index, token, startMs)
     } else {
       native.playQueue?.(JSON.stringify(prepared), index)
@@ -224,7 +240,9 @@ export default function Player({
   useEffect(() => {
     return () => {
       clearKickTimers()
-      native?.webMediaStop?.()
+      if (engineRef.current === 'embed') {
+        native?.webMediaStop?.()
+      }
     }
   }, [native, clearKickTimers])
 
@@ -238,11 +256,13 @@ export default function Player({
         const next = JSON.parse(raw) as NativeState
         if (sentTokenRef.current > 0 && next.token && next.token !== sentTokenRef.current) return
         setState(next)
-        if (next.speed) setSpeed(next.speed)
+        if (next.speed && !next.live) setSpeed(next.speed)
         if (typeof next.index === 'number' && next.index !== index && next.index >= 0 && next.index < queue.length) {
+          // Record the service's new index BEFORE updating React state so the play effect never restarts the track!
+          sentKeyRef.current = directQueueKey(queue, next.index)
           onIndex(next.index)
         }
-        if (track && next.position > 3000 && !trackKey(track).startsWith('radio:')) {
+        if (track && next.position > 3000 && !next.live && !trackKey(track).startsWith('radio:')) {
           const now = Date.now()
           if (now - lastSavedRef.current > 4000) {
             lastSavedRef.current = now
@@ -502,12 +522,6 @@ export default function Player({
     }
   }
 
-  useEffect(() => {
-    if (engine === 'native') {
-      native?.playerVolume?.(muted ? 0 : vol)
-    }
-  }, [engine, native, muted, vol])
-
   const stepQueue = useCallback(
     (delta: number): void => {
       if (engine === 'native' && native) {
@@ -575,17 +589,25 @@ export default function Player({
   }, [sleepAt, engine, native, postYt])
 
   const errorMessage = engine === 'native' && state?.error ? state.error : null
-  const isOffline = Boolean(track && track.url && (downloadedNow || track.url.startsWith('file://')))
+  const isOffline = Boolean(track && track.url && !isLiveRadio && (downloadedNow || track.url.startsWith('file://')))
 
   const modeBadge = isOffline
     ? 'أوفلاين'
-    : hasDirectAudio
-      ? 'صوت في الخلفية'
-      : wantAudio
-        ? ytStarted
-          ? 'صوت بس · شغّال في الخلفية'
-          : 'بيشغّل الصوت…'
-        : 'فيديو'
+    : engine === 'native' && state?.reconnecting
+      ? 'جاري إعادة الاتصال بالبث…'
+      : engine === 'native' && state?.buffering
+        ? isLiveRadio
+          ? 'جاري الاتصال بالبث…'
+          : 'جاري التحميل…'
+        : isLiveRadio
+          ? 'بث مباشر · شغّال في الخلفية'
+          : hasDirectAudio
+            ? 'صوت في الخلفية'
+            : wantAudio
+              ? ytStarted
+                ? 'صوت بس · شغّال في الخلفية'
+                : 'بيشغّل الصوت…'
+              : 'فيديو'
 
   return (
     <>
@@ -704,7 +726,7 @@ export default function Player({
               <option value="__new">قائمة جديدة باسم المقطع…</option>
             </select>
 
-            {hasDirectAudio ? (
+            {hasDirectAudio && !isLiveRadio ? (
               isOffline ? (
                 <span className="m-addnote">منزّل على الجهاز</span>
               ) : (
@@ -901,10 +923,16 @@ export default function Player({
           <p className="m-player-note m-warn">الدرس ده مش متاح للتشغيل دلوقتي.</p>
         ) : null}
 
-        {id.startsWith('radio:') ? (
+        {isLiveRadio ? (
           <div className="radio-live-badge" style={{ margin: '10px auto 4px' }}>
             <span className="radio-live-dot" aria-hidden="true" />
-            <span>بث إذاعي مباشر</span>
+            <span>
+              {state?.reconnecting
+                ? 'جاري إعادة الاتصال بالبث المباشر…'
+                : state?.buffering
+                  ? 'جاري الاتصال بالإذاعة…'
+                  : 'بث إذاعي مباشر'}
+            </span>
           </div>
         ) : (
           <>
@@ -936,25 +964,29 @@ export default function Player({
           >
             ⏮
           </button>
-          <button
-            type="button"
-            className="m-round"
-            onClick={() => seekSeconds(positionSec - 15)}
-            aria-label="ارجع ١٥ ثانية"
-          >
-            ↺<Num>{toArabicDigits(15)}</Num>
-          </button>
+          {!isLiveRadio ? (
+            <button
+              type="button"
+              className="m-round"
+              onClick={() => seekSeconds(positionSec - 15)}
+              aria-label="ارجع ١٥ ثانية"
+            >
+              ↺<Num>{toArabicDigits(15)}</Num>
+            </button>
+          ) : null}
           <button type="button" className="m-play" onClick={toggle} aria-label={playing ? 'إيقاف' : 'تشغيل'}>
             {playing ? '❚❚' : '▶'}
           </button>
-          <button
-            type="button"
-            className="m-round"
-            onClick={() => seekSeconds(positionSec + 15)}
-            aria-label="قدّم ١٥ ثانية"
-          >
-            <Num>{toArabicDigits(15)}</Num>↻
-          </button>
+          {!isLiveRadio ? (
+            <button
+              type="button"
+              className="m-round"
+              onClick={() => seekSeconds(positionSec + 15)}
+              aria-label="قدّم ١٥ ثانية"
+            >
+              <Num>{toArabicDigits(15)}</Num>↻
+            </button>
+          ) : null}
           <button
             type="button"
             className="m-round"
@@ -994,16 +1026,18 @@ export default function Player({
         </div>
 
         <div className="m-speeds">
-          {SPEEDS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              className={`m-speed${speed === value ? ' active' : ''}`}
-              onClick={() => changeSpeed(value)}
-            >
-              <Num>{speedLabel(value)}</Num>×
-            </button>
-          ))}
+          {!isLiveRadio
+            ? SPEEDS.map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  className={`m-speed${speed === value ? ' active' : ''}`}
+                  onClick={() => changeSpeed(value)}
+                >
+                  <Num>{speedLabel(value)}</Num>×
+                </button>
+              ))
+            : null}
           <select
             className="m-addselect"
             value={sleepMinutes ? String(sleepMinutes) : 'off'}

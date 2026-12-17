@@ -9,6 +9,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.ServiceInfo;
 import android.hardware.Sensor;
 import android.hardware.SensorEvent;
 import android.hardware.SensorEventListener;
@@ -126,7 +127,12 @@ public class AdhanService extends Service {
     boolean volumeStop = intent.getBooleanExtra("volumeButtonStop", true);
     boolean flipStop = intent.getBooleanExtra("flipToSilence", false);
 
-    startForeground(NOTIF_ID, buildNotification(title, body, dayKey, prayer));
+    Notification notif = buildNotification(title, body, dayKey, prayer);
+    if (Build.VERSION.SDK_INT >= 29) {
+      startForeground(NOTIF_ID, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+    } else {
+      startForeground(NOTIF_ID, notif);
+    }
     playAssetMp3(sound, fadeIn, volumeStop, flipStop);
     return START_NOT_STICKY;
   }
@@ -157,6 +163,7 @@ public class AdhanService extends Service {
       if (wakeLock != null && !wakeLock.isHeld()) wakeLock.acquire(5 * 60 * 1000L);
 
       player = new MediaPlayer();
+      player.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
       player.setAudioAttributes(new AudioAttributes.Builder()
           .setUsage(AudioAttributes.USAGE_ALARM)
           .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)

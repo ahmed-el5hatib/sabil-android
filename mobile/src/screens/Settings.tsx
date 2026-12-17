@@ -35,7 +35,24 @@ export default function SettingsScreen({ settings, version, onSettings, onRestor
   const [backupText, setBackupText] = useState('')
   const [backupNote, setBackupNote] = useState<string | null>(null)
   const [backupErr, setBackupErr] = useState<string | null>(null)
+  const [batteryOk, setBatteryOk] = useState<boolean>(() =>
+    window.SabilNative?.isIgnoringBatteryOptimizations?.() ?? true
+  )
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+
+  useEffect(() => {
+    const refreshBattery = (): void => {
+      if (window.SabilNative?.isIgnoringBatteryOptimizations) {
+        setBatteryOk(Boolean(window.SabilNative.isIgnoringBatteryOptimizations()))
+      }
+    }
+    window.addEventListener('focus', refreshBattery)
+    document.addEventListener('visibilitychange', refreshBattery)
+    return () => {
+      window.removeEventListener('focus', refreshBattery)
+      document.removeEventListener('visibilitychange', refreshBattery)
+    }
+  }, [])
 
   const prayerCity = useMemo(() => findPrayerCity(settings.prayerCityId), [settings.prayerCityId])
   const prayerPreview = useMemo(
@@ -58,11 +75,22 @@ export default function SettingsScreen({ settings, version, onSettings, onRestor
         else setBackupErr('مقدرناش ننسخ النسخة الاحتياطية تلقائيًا.')
         return
       }
+      const fileName = `sabil-backup-${new Date().toISOString().slice(0, 10)}.json`
+      if (window.SabilNative?.saveBackupFile) {
+        const resRaw = window.SabilNative.saveBackupFile(raw, fileName)
+        const res = JSON.parse(resRaw) as { ok?: boolean; path?: string; error?: string }
+        if (res.ok) {
+          setBackupNote('✓ اتحفظ ملف النسخة الاحتياطية في مجلد التنزيلات.')
+        } else {
+          setBackupErr(res.error ?? 'تعذر حفظ ملف النسخة الاحتياطية.')
+        }
+        return
+      }
       const blob = new Blob([raw], { type: 'application/json' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
-      a.download = `sabil-backup-${new Date().toISOString().slice(0, 10)}.json`
+      a.download = fileName
       a.click()
       window.setTimeout(() => URL.revokeObjectURL(url), 1500)
       setBackupNote('✓ اتجهّز ملف النسخة الاحتياطية.')
@@ -322,6 +350,29 @@ export default function SettingsScreen({ settings, version, onSettings, onRestor
 
       <article className="card">
         <h2 className="card-title">التشغيل والتخزين</h2>
+        {window.SabilNative?.isIgnoringBatteryOptimizations ? (
+          <div className="setting-row">
+            <div>
+              <div>ثبات التشغيل في الخلفية (البطارية)</div>
+              <div className="muted small">
+                {batteryOk
+                  ? '✓ التطبيق مستثنى من قيود البطارية — الإذاعة والتلاوات والأذان تعمل بثبات والشاشة مقفولة.'
+                  : 'بعض الهواتف بتفصل الصوت أو الإذاعة بعد ٢٠ ثانية لو البطارية مقيّدة. استثنِ تطبيق «سبيل» من توفير البطارية (بلا قيود).'}
+              </div>
+            </div>
+            {!batteryOk ? (
+              <button
+                type="button"
+                className="primary small"
+                onClick={() => {
+                  window.SabilNative?.openBatteryOptimizationSettings?.()
+                }}
+              >
+                إلغاء القيود
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         <div className="setting-row">
           <div>
             <div>صوت بس افتراضياً</div>

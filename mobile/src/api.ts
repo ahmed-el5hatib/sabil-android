@@ -306,7 +306,12 @@ export function loadPositions(): PlaybackPosition[] {
         url?: string
         updatedAt?: number
       }
-      if (saved.url && (saved.positionMs ?? 0) > 3000) {
+      if (
+        saved.url &&
+        !saved.url.includes('radiojar.com') &&
+        !saved.url.includes('qurango.net/radio/') &&
+        (saved.positionMs ?? 0) > 3000
+      ) {
         const id = `audio:${saved.url}`
         const existing = list.find((p) => p.videoId === id)
         if (!existing || (saved.updatedAt ?? 0) > existing.at) {

@@ -18,6 +18,9 @@ declare global {
     copyText?(text: string): boolean
     saveImage?(dataUrl: string, suggestedName: string): string
     shareImage?(dataUrl: string, suggestedName: string): string
+    saveBackupFile?(jsonContent: string, suggestedName: string): string
+    isIgnoringBatteryOptimizations?(): boolean
+    openBatteryOptimizationSettings?(): boolean
     deflateBase64?(input: string): string
     inflateBase64?(b64: string): string
     diagnostics?(): string
@@ -40,6 +43,13 @@ declare global {
     httpGet?(url: string): string
     playQueue?(queueJson: string, index: number): void
     playQueueAt?(queueJson: string, index: number, token: number, startPositionMs: number): void
+    playQueueWithVolume?(
+      queueJson: string,
+      index: number,
+      token: number,
+      startPositionMs: number,
+      volume: number
+    ): void
     playerToggle?(): void
     playerNext?(): void
     playerPrevious?(): void
