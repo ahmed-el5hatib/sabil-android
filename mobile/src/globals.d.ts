@@ -56,6 +56,8 @@ declare global {
     stopAdhan?(): void
     isAdhanRinging?(): boolean
     setTasbihActive?(active: boolean): void
+    setMushafFullActive?(active: boolean): void
+    setImmersiveMode?(on: boolean): void
     updateWidgetSummary?(summaryJson: string): void
     consumeNativeMarkedPrayers?(): string
     vibrateShort?(): void
@@ -109,6 +111,8 @@ declare global {
     __sabilCompassHeading?: ((deg: number, acc?: number) => void) | null
     __sabilNavigate?: ((query: string) => void) | null
     __sabilTasbihStep?: (() => void) | null
+    __sabilExitMushafFull?: (() => void) | null
+    __sabilMushafTurn?: ((delta: number) => void) | null
   }
 }
 

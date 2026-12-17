@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-  <!-- All remote traffic is HTTPS only; app assets load from virtual https://appassets.androidplatform.net -->
+  <!-- All remote traffic is HTTPS only, except Radiojar's live Cairo/Saudi Quran Radio 302 audio edge nodes. -->
   <base-config cleartextTrafficPermitted="false" />
+  <domain-config cleartextTrafficPermitted="true">
+    <domain includeSubdomains="true">radiojar.com</domain>
+  </domain-config>
 </network-security-config>

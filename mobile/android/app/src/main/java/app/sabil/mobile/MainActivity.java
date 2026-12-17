@@ -29,6 +29,8 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
 import android.webkit.CookieManager;
@@ -89,6 +91,7 @@ public class MainActivity extends Activity {
   private volatile boolean drawerOpen = false;
   private volatile boolean playerExpanded = false;
   private volatile boolean tasbihActive = false;
+  private volatile boolean mushafFullActive = false;
 
   private final StringBuilder log = new StringBuilder();
   private boolean usingVirtualOrigin = false;
@@ -476,8 +479,46 @@ public class MainActivity extends Activity {
         web.evaluateJavascript("if(window.__sabilTasbihStep)window.__sabilTasbihStep();", null);
         return true;
       }
+      if (mushafFullActive && web != null) {
+        int delta = keyCode == KeyEvent.KEYCODE_VOLUME_DOWN ? 1 : -1;
+        web.evaluateJavascript("if(window.__sabilMushafTurn)window.__sabilMushafTurn(" + delta + ");", null);
+        return true;
+      }
     }
     return super.onKeyDown(keyCode, event);
+  }
+
+  @SuppressWarnings("deprecation")
+  private void applyImmersiveMode(boolean on) {
+    Window w = getWindow();
+    if (w == null) return;
+    if (Build.VERSION.SDK_INT >= 30) {
+      WindowInsetsController ctrl = w.getInsetsController();
+      if (ctrl != null) {
+        if (on) {
+          ctrl.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+          ctrl.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        } else {
+          ctrl.show(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+        }
+      }
+    } else {
+      View decor = w.getDecorView();
+      if (decor != null) {
+        if (on) {
+          decor.setSystemUiVisibility(
+              View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                  | View.SYSTEM_UI_FLAG_FULLSCREEN
+                  | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                  | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                  | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                  | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+          );
+        } else {
+          decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+        }
+      }
+    }
   }
 
   @Override
@@ -490,6 +531,12 @@ public class MainActivity extends Activity {
         customViewCallback = null;
       }
       web.setVisibility(View.VISIBLE);
+      return;
+    }
+    if (mushafFullActive) {
+      mushafFullActive = false;
+      applyImmersiveMode(false);
+      web.evaluateJavascript("window.__sabilExitMushafFull && window.__sabilExitMushafFull()", null);
       return;
     }
     if (drawerOpen) {
@@ -1167,6 +1214,21 @@ public class MainActivity extends Activity {
     @JavascriptInterface
     public void setTasbihActive(boolean active) {
       tasbihActive = active;
+    }
+
+    @JavascriptInterface
+    public void setMushafFullActive(boolean active) {
+      mushafFullActive = active;
+    }
+
+    @JavascriptInterface
+    public void setImmersiveMode(final boolean on) {
+      runOnUiThread(new Runnable() {
+        @Override
+        public void run() {
+          applyImmersiveMode(on);
+        }
+      });
     }
 
     @JavascriptInterface

@@ -15,6 +15,7 @@ import Logo from '@core/src/renderer/src/components/Logo'
 import Mushaf from '@core/src/renderer/src/components/Mushaf'
 import { Ltr } from '@core/src/renderer/src/components/Num'
 import type { Track as DesktopTrack } from '@core/src/renderer/src/components/Player'
+import Radio from '@core/src/renderer/src/components/Radio'
 import Salati from '@core/src/renderer/src/components/Salati'
 import Search from '@core/src/renderer/src/components/Search'
 import { loadPositions } from './api'
@@ -32,6 +33,7 @@ type Tab =
   | 'home'
   | 'salati'
   | 'mushaf'
+  | 'radio'
   | 'lessons'
   | 'recitations'
   | 'wird'
@@ -56,6 +58,7 @@ const SECTIONS: Section[] = [
   { id: 'home', label: 'الرئيسية' },
   { id: 'salati', label: 'صلاتي' },
   { id: 'mushaf', label: 'المصحف' },
+  { id: 'radio', label: 'إذاعة القرآن' },
   { id: 'lessons', label: 'بودكاست' },
   { id: 'recitations', label: 'تلاوات' },
   { id: 'wird', label: 'وردي' },
@@ -396,6 +399,9 @@ export default function App(): React.JSX.Element {
         />
       )
     }
+    if (tab === 'radio') {
+      return <Radio activeTrackId={queue[playing]?.id ?? null} onPlayQueue={playDesktopQueue} />
+    }
     if (tab === 'lessons') {
       return (
         <Lessons
@@ -489,6 +495,8 @@ export default function App(): React.JSX.Element {
     tab,
     salatiSubTab,
     startPage,
+    queue,
+    playing,
     focusDuaCat,
     favIds,
     favorites,

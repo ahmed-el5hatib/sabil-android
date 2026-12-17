@@ -27,6 +27,8 @@ import android.os.PowerManager;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -58,7 +60,7 @@ public class PlaybackService extends Service {
 
   private static final String CHANNEL = "sabil-playback";
   private static final int NOTIFICATION_ID = 41;
-  private static final long PREPARE_TIMEOUT_MS = 10000L;
+  private static final long PREPARE_TIMEOUT_MS = 15000L;
   private static volatile PlaybackService activeInstance = null;
 
   static final class Snapshot {
@@ -328,7 +330,7 @@ public class PlaybackService extends Service {
     releasePlayer();
     updateNotification();
 
-    String source = urls.get(index);
+    final String source = urls.get(index);
     if (source == null || source.isEmpty()) {
       Snapshot.playing = false;
       Snapshot.error = "مفيش رابط صوت متاح للملف ده.";
@@ -336,6 +338,51 @@ public class PlaybackService extends Service {
       return;
     }
 
+    final int targetIndex = index;
+    final long targetToken = Snapshot.queueToken;
+    // Radiojar HTTPS endpoints return a 302 to an HTTP audio edge node; many Android OEM
+    // MediaPlayer builds reject cross-scheme HTTPS->HTTP redirects, so resolve it cleanly first!
+    if (source.startsWith("https://") && source.contains("radiojar.com")) {
+      new Thread(new Runnable() {
+        @Override
+        public void run() {
+          final String resolved = resolveRedirectOnce(source);
+          handler.post(new Runnable() {
+            @Override
+            public void run() {
+              if (Snapshot.queueToken != targetToken || Snapshot.index != targetIndex) return;
+              startMediaPlayerSource(resolved, targetIndex);
+            }
+          });
+        }
+      }, "sabil-radio-resolve").start();
+      return;
+    }
+
+    startMediaPlayerSource(source, targetIndex);
+  }
+
+  private static String resolveRedirectOnce(String url) {
+    HttpURLConnection conn = null;
+    try {
+      conn = (HttpURLConnection) new URL(url).openConnection();
+      conn.setInstanceFollowRedirects(false);
+      conn.setConnectTimeout(6000);
+      conn.setReadTimeout(6000);
+      conn.setRequestProperty("User-Agent", "Mozilla/5.0");
+      int code = conn.getResponseCode();
+      if (code >= 300 && code < 400) {
+        String loc = conn.getHeaderField("Location");
+        if (loc != null && !loc.isEmpty()) return loc;
+      }
+    } catch (Exception ignored) {
+    } finally {
+      if (conn != null) conn.disconnect();
+    }
+    return url;
+  }
+
+  private void startMediaPlayerSource(String source, int index) {
     try {
       requestFocus();
       player = new MediaPlayer();

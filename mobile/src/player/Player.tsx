@@ -176,16 +176,19 @@ export default function Player({
       .playlists()
       .then((pl: Array<{ id: string; name: string }>) => setLists(pl ?? []))
       .catch(() => undefined)
-    savePlaybackPosition({
-      videoId: trackKey(track),
-      title: track.title,
-      channel: track.subtitle,
-      seconds: Math.max(4, track.startSeconds ?? 4),
-      durationSeconds: track.durationSeconds ?? null,
-      at: Date.now(),
-      playlistId: track.playlistId ?? null,
-      audioUrl: track.url ?? null
-    })
+    const keyNow = trackKey(track)
+    if (!keyNow.startsWith('radio:')) {
+      savePlaybackPosition({
+        videoId: keyNow,
+        title: track.title,
+        channel: track.subtitle,
+        seconds: Math.max(4, track.startSeconds ?? 4),
+        durationSeconds: track.durationSeconds ?? null,
+        at: Date.now(),
+        playlistId: track.playlistId ?? null,
+        audioUrl: track.url ?? null
+      })
+    }
   }, [track, hasDirectAudio, defaultAudioOnly, clearKickTimers])
 
   // Start / stop native PlaybackService for direct licensed audio queues.
@@ -239,7 +242,7 @@ export default function Player({
         if (typeof next.index === 'number' && next.index !== index && next.index >= 0 && next.index < queue.length) {
           onIndex(next.index)
         }
-        if (track && next.position > 3000) {
+        if (track && next.position > 3000 && !trackKey(track).startsWith('radio:')) {
           const now = Date.now()
           if (now - lastSavedRef.current > 4000) {
             lastSavedRef.current = now
@@ -898,21 +901,30 @@ export default function Player({
           <p className="m-player-note m-warn">الدرس ده مش متاح للتشغيل دلوقتي.</p>
         ) : null}
 
-        <input
-          className="m-seek"
-          type="range"
-          min={0}
-          max={Math.max(1, Math.floor(durationSec))}
-          value={Math.min(Math.floor(positionSec), Math.max(1, Math.floor(durationSec)))}
-          onChange={(event) => seekSeconds(Number(event.target.value))}
-          aria-label="موضع التشغيل"
-        />
-        <div className="m-times">
-          <span>
-            <Num>{clockTime(positionSec)}</Num>
-          </span>
-          <span>{durationSec > 0 ? <Num>{clockTime(durationSec)}</Num> : <Num>٠:٠٠</Num>}</span>
-        </div>
+        {id.startsWith('radio:') ? (
+          <div className="radio-live-badge" style={{ margin: '10px auto 4px' }}>
+            <span className="radio-live-dot" aria-hidden="true" />
+            <span>بث إذاعي مباشر</span>
+          </div>
+        ) : (
+          <>
+            <input
+              className="m-seek"
+              type="range"
+              min={0}
+              max={Math.max(1, Math.floor(durationSec))}
+              value={Math.min(Math.floor(positionSec), Math.max(1, Math.floor(durationSec)))}
+              onChange={(event) => seekSeconds(Number(event.target.value))}
+              aria-label="موضع التشغيل"
+            />
+            <div className="m-times">
+              <span>
+                <Num>{clockTime(positionSec)}</Num>
+              </span>
+              <span>{durationSec > 0 ? <Num>{clockTime(durationSec)}</Num> : <Num>٠:٠٠</Num>}</span>
+            </div>
+          </>
+        )}
 
         <div className="m-transport">
           <button
