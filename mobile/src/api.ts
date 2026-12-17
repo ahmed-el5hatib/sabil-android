@@ -685,7 +685,14 @@ export function installSabilApi(): void {
   window.sabil = api
   const params = new URLSearchParams(window.location.search)
   const forcedTheme = params.get('theme')
-  if (forcedTheme === 'dark' || forcedTheme === 'cream') {
+  if (
+    forcedTheme === 'dark' ||
+    forcedTheme === 'cream' ||
+    forcedTheme === 'emerald' ||
+    forcedTheme === 'andalus' ||
+    forcedTheme === 'oled' ||
+    forcedTheme === 'sepia'
+  ) {
     applyThemeLive(forcedTheme)
   } else {
     applyThemeLive(loadSettings().theme)

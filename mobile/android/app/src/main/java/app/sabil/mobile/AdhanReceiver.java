@@ -54,6 +54,7 @@ public class AdhanReceiver extends BroadcastReceiver {
       String prayer = intent.getStringExtra("prayer");
       int notifId = intent.getIntExtra("notifId", -1);
       recordNativeMarkedPrayer(context, dayKey, prayer);
+      SabilPrayerWidget.incrementTodayCountAndRefresh(context);
       // Stop Adhan sound if currently playing
       Intent stop = new Intent(context, AdhanService.class);
       stop.setAction(AdhanService.ACTION_STOP);
@@ -105,6 +106,10 @@ public class AdhanReceiver extends BroadcastReceiver {
         svc.putExtra("sound", sound);
         svc.putExtra("prayer", prayer == null ? "" : prayer);
         svc.putExtra("dayKey", dayKey == null ? "" : dayKey);
+        svc.putExtra("fadeIn", intent.getBooleanExtra("fadeIn", true));
+        svc.putExtra("volumeButtonStop", intent.getBooleanExtra("volumeButtonStop", true));
+        svc.putExtra("flipToSilence", intent.getBooleanExtra("flipToSilence", false));
+        SabilPrayerWidget.refreshAll(context);
         try {
           if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             context.startForegroundService(svc);
@@ -131,6 +136,10 @@ public class AdhanReceiver extends BroadcastReceiver {
     open.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
     if ("eod".equals(kind)) {
       open.putExtra("sabilQuery", "tab=salati&sub=report");
+    } else if ("adhkar-morning".equals(kind) || "adhkar-evening".equals(kind)) {
+      open.putExtra("sabilQuery", "tab=adhkar");
+    } else if ("friday-kahf".equals(kind)) {
+      open.putExtra("sabilQuery", "tab=mushaf&page=293");
     } else {
       open.putExtra("sabilQuery", "tab=salati");
     }

@@ -108,6 +108,9 @@ final class AdhanScheduler {
         intent.putExtra("title", item.optString("title", "سبيل"));
         intent.putExtra("body", item.optString("body", ""));
         intent.putExtra("sound", item.optString("sound", "silent"));
+        intent.putExtra("fadeIn", item.optBoolean("fadeIn", true));
+        intent.putExtra("volumeButtonStop", item.optBoolean("volumeButtonStop", true));
+        intent.putExtra("flipToSilence", item.optBoolean("flipToSilence", false));
 
         PendingIntent pi = PendingIntent.getBroadcast(
             context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);

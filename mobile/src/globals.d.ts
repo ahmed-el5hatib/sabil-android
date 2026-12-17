@@ -54,8 +54,12 @@ declare global {
     stopCompass?(): void
     scheduleAlarms?(alarmsJson: string): void
     stopAdhan?(): void
+    isAdhanRinging?(): boolean
+    setTasbihActive?(active: boolean): void
+    updateWidgetSummary?(summaryJson: string): void
     consumeNativeMarkedPrayers?(): string
     vibrateShort?(): void
+    vibrateMilestone?(): void
   }
 
   namespace NodeJS {
@@ -104,6 +108,7 @@ declare global {
     __sabilLocationResult?: ((json: string) => void) | null
     __sabilCompassHeading?: ((deg: number, acc?: number) => void) | null
     __sabilNavigate?: ((query: string) => void) | null
+    __sabilTasbihStep?: (() => void) | null
   }
 }
 

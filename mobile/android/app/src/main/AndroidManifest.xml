@@ -74,6 +74,18 @@
       </intent-filter>
     </receiver>
 
+    <receiver
+        android:name=".SabilPrayerWidget"
+        android:exported="true"
+        android:label="مواقيت وصلوات سبيل">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+          android:name="android.appwidget.provider"
+          android:resource="@xml/sabil_prayer_widget" />
+    </receiver>
+
     <provider
         android:name=".ApkProvider"
         android:authorities="app.sabil.mobile.updates"

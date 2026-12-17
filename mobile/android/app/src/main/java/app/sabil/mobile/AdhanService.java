@@ -5,14 +5,22 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.os.Build;
+import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.PowerManager;
 
 import java.io.File;
@@ -21,8 +29,11 @@ import java.io.InputStream;
 
 /**
  * Short-lived foreground service that plays the bundled offline Adhan MP3 even
- * when the phone screen is locked or the app is closed, then exits cleanly on
- * completion or when the user taps "إيقاف الأذان" / "تمت الصلاة ✓".
+ * when the phone screen is locked or the app is closed, with:
+ * - Smooth 5-second volume fade-in (so Fajr never startles)
+ * - Side Volume Up/Down hardware button silence even with screen locked
+ * - Optional Flip-to-Silence (accelerometer active ONLY while ringing -> 0% idle battery)
+ * - Notification actions ("إيقاف الأذان", "تمت الصلاة ✓") + swipe-to-dismiss stop
  */
 public class AdhanService extends Service {
 
@@ -31,17 +42,68 @@ public class AdhanService extends Service {
 
   private static final String CHANNEL = "sabil-adhan-live";
   private static final int NOTIF_ID = 42;
+  private static final String ACTION_VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION";
+
+  private static volatile boolean ringing = false;
+
+  static boolean isRingingNow() {
+    return ringing;
+  }
 
   private MediaPlayer player;
   private PowerManager.WakeLock wakeLock;
   private AudioManager audioManager;
   private AudioFocusRequest focusRequest;
+  private final Handler main = new Handler(Looper.getMainLooper());
+  private Runnable fadeStep;
+  private long startedAtMs = 0L;
+
+  private boolean hardwareReceiverRegistered = false;
+  private SensorManager sensorManager;
+  private boolean flipListenerRegistered = false;
+  private boolean sawNotFaceDown = false;
+  private int faceDownHits = 0;
+
+  private final BroadcastReceiver hardwareStopReceiver = new BroadcastReceiver() {
+    @Override
+    public void onReceive(Context context, Intent intent) {
+      if (!ringing) return;
+      if (System.currentTimeMillis() - startedAtMs < 500L) return;
+      String act = intent == null ? null : intent.getAction();
+      if (ACTION_VOLUME_CHANGED.equals(act) || Intent.ACTION_SCREEN_OFF.equals(act)) {
+        stopAdhan();
+      }
+    }
+  };
+
+  private final SensorEventListener flipListener = new SensorEventListener() {
+    @Override
+    public void onSensorChanged(SensorEvent event) {
+      if (!ringing || event == null || event.values == null || event.values.length < 3) return;
+      float z = event.values[2];
+      if (z > -3.0f) {
+        sawNotFaceDown = true;
+        faceDownHits = 0;
+        return;
+      }
+      if (sawNotFaceDown && z < -7.5f) {
+        faceDownHits++;
+        if (faceDownHits >= 3) {
+          stopAdhan();
+        }
+      }
+    }
+
+    @Override
+    public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+  };
 
   @Override
   public void onCreate() {
     super.onCreate();
     createChannel();
     audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+    sensorManager = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
     PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
     if (pm != null) {
       wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "sabil:adhan");
@@ -60,20 +122,22 @@ public class AdhanService extends Service {
     String sound = intent.getStringExtra("sound");
     String prayer = intent.getStringExtra("prayer");
     String dayKey = intent.getStringExtra("dayKey");
+    boolean fadeIn = intent.getBooleanExtra("fadeIn", true);
+    boolean volumeStop = intent.getBooleanExtra("volumeButtonStop", true);
+    boolean flipStop = intent.getBooleanExtra("flipToSilence", false);
 
     startForeground(NOTIF_ID, buildNotification(title, body, dayKey, prayer));
-    playAssetMp3(sound);
+    playAssetMp3(sound, fadeIn, volumeStop, flipStop);
     return START_NOT_STICKY;
   }
 
-  private void playAssetMp3(String fileName) {
+  private void playAssetMp3(String fileName, boolean fadeIn, boolean volumeStop, boolean flipStop) {
+    cleanupTransientListeners();
     releasePlayer();
     if (fileName == null || fileName.isEmpty() || !fileName.matches("[a-z0-9_-]+\\.mp3")) {
       fileName = "makkah.mp3";
     }
     try {
-      // Copy bundled APK asset (output by Vite into assets/www/assets/) to cache in ~3ms
-      // so MediaPlayer plays it cleanly on every Android API level with zero APK duplication!
       File tmp = new File(getCacheDir(), "adhan_active.mp3");
       InputStream in;
       try {
@@ -112,9 +176,81 @@ public class AdhanService extends Service {
         }
       });
       player.prepare();
+      if (fadeIn) {
+        player.setVolume(0.06f, 0.06f);
+      }
+      startedAtMs = System.currentTimeMillis();
+      ringing = true;
       player.start();
+
+      if (fadeIn) startVolumeFadeIn();
+      if (volumeStop) registerHardwareStopListener();
+      if (flipStop) registerFlipListener();
     } catch (Exception ignored) {
       stopAdhan();
+    }
+  }
+
+  private void startVolumeFadeIn() {
+    final long begin = System.currentTimeMillis();
+    final long durationMs = 5000L;
+    fadeStep = new Runnable() {
+      @Override
+      public void run() {
+        if (!ringing || player == null) return;
+        float t = Math.min(1f, (System.currentTimeMillis() - begin) / (float) durationMs);
+        float vol = 0.06f + t * 0.94f;
+        try {
+          player.setVolume(vol, vol);
+        } catch (Exception ignored) {}
+        if (t < 1f) {
+          main.postDelayed(this, 120L);
+        }
+      }
+    };
+    main.postDelayed(fadeStep, 120L);
+  }
+
+  private void registerHardwareStopListener() {
+    if (hardwareReceiverRegistered) return;
+    try {
+      IntentFilter filter = new IntentFilter();
+      filter.addAction(ACTION_VOLUME_CHANGED);
+      filter.addAction(Intent.ACTION_SCREEN_OFF);
+      if (Build.VERSION.SDK_INT >= 33) {
+        registerReceiver(hardwareStopReceiver, filter, Context.RECEIVER_EXPORTED);
+      } else {
+        registerReceiver(hardwareStopReceiver, filter);
+      }
+      hardwareReceiverRegistered = true;
+    } catch (Exception ignored) {}
+  }
+
+  private void registerFlipListener() {
+    if (flipListenerRegistered || sensorManager == null) return;
+    try {
+      Sensor accel = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+      if (accel != null) {
+        sawNotFaceDown = false;
+        faceDownHits = 0;
+        sensorManager.registerListener(flipListener, accel, SensorManager.SENSOR_DELAY_NORMAL);
+        flipListenerRegistered = true;
+      }
+    } catch (Exception ignored) {}
+  }
+
+  private void cleanupTransientListeners() {
+    if (fadeStep != null) {
+      main.removeCallbacks(fadeStep);
+      fadeStep = null;
+    }
+    if (hardwareReceiverRegistered) {
+      try { unregisterReceiver(hardwareStopReceiver); } catch (Exception ignored) {}
+      hardwareReceiverRegistered = false;
+    }
+    if (flipListenerRegistered && sensorManager != null) {
+      try { sensorManager.unregisterListener(flipListener); } catch (Exception ignored) {}
+      flipListenerRegistered = false;
     }
   }
 
@@ -138,7 +274,7 @@ public class AdhanService extends Service {
         .setContentText(body == null ? "" : body)
         .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
         .setContentIntent(openPi)
-        .setOngoing(true)
+        .setDeleteIntent(stopPi)
         .setVisibility(Notification.VISIBILITY_PUBLIC)
         .addAction(new Notification.Action.Builder(
             android.R.drawable.ic_media_pause, "إيقاف الأذان", stopPi).build());
@@ -164,7 +300,7 @@ public class AdhanService extends Service {
     if (nm == null) return;
     NotificationChannel ch = new NotificationChannel(CHANNEL, "الأذان المباشر", NotificationManager.IMPORTANCE_HIGH);
     ch.setDescription("تشغيل صوت الأذان في مواعيد الصلوات");
-    ch.setSound(null, null); // MediaPlayer plays the bundled offline Adhan MP3 directly
+    ch.setSound(null, null);
     ch.setLockscreenVisibility(Notification.VISIBILITY_PUBLIC);
     nm.createNotificationChannel(ch);
   }
@@ -198,9 +334,7 @@ public class AdhanService extends Service {
 
   private void releasePlayer() {
     if (player != null) {
-      try {
-        player.stop();
-      } catch (Exception ignored) {}
+      try { player.stop(); } catch (Exception ignored) {}
       try {
         player.reset();
         player.release();
@@ -210,6 +344,8 @@ public class AdhanService extends Service {
   }
 
   private void stopAdhan() {
+    ringing = false;
+    cleanupTransientListeners();
     releasePlayer();
     abandonFocus();
     if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();
@@ -224,6 +360,8 @@ public class AdhanService extends Service {
 
   @Override
   public void onDestroy() {
+    ringing = false;
+    cleanupTransientListeners();
     releasePlayer();
     abandonFocus();
     if (wakeLock != null && wakeLock.isHeld()) wakeLock.release();

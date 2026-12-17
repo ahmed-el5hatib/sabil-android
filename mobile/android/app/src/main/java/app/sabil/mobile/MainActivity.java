@@ -25,6 +25,7 @@ import android.provider.MediaStore;
 import android.util.Base64;
 import android.util.Log;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -87,6 +88,7 @@ public class MainActivity extends Activity {
   private LocationCompassHelper locationCompass;
   private volatile boolean drawerOpen = false;
   private volatile boolean playerExpanded = false;
+  private volatile boolean tasbihActive = false;
 
   private final StringBuilder log = new StringBuilder();
   private boolean usingVirtualOrigin = false;
@@ -460,6 +462,25 @@ public class MainActivity extends Activity {
   }
 
   @Override
+  public boolean onKeyDown(int keyCode, KeyEvent event) {
+    if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN || keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
+      if (AdhanService.isRingingNow()) {
+        try {
+          Intent stop = new Intent(MainActivity.this, AdhanService.class);
+          stop.setAction(AdhanService.ACTION_STOP);
+          startService(stop);
+        } catch (Exception ignored) {}
+        return true;
+      }
+      if (tasbihActive && web != null) {
+        web.evaluateJavascript("if(window.__sabilTasbihStep)window.__sabilTasbihStep();", null);
+        return true;
+      }
+    }
+    return super.onKeyDown(keyCode, event);
+  }
+
+  @Override
   public void onBackPressed() {
     if (customView != null) {
       rootLayout.removeView(customView);
@@ -634,9 +655,26 @@ public class MainActivity extends Activity {
       runOnUiThread(new Runnable() {
         @Override
         public void run() {
-          boolean dark = "dark".equals(theme);
-          int bg = Color.parseColor(dark ? "#0F1729" : "#F4EDE1");
-          int bar = Color.parseColor(dark ? "#0B1220" : "#14213D");
+          String bgHex = "#F4EDE1";
+          String barHex = "#14213D";
+          if ("dark".equals(theme)) {
+            bgHex = "#0F1729";
+            barHex = "#0B1220";
+          } else if ("emerald".equals(theme)) {
+            bgHex = "#EFF5F1";
+            barHex = "#0F3D2E";
+          } else if ("andalus".equals(theme)) {
+            bgHex = "#0B1915";
+            barHex = "#07120F";
+          } else if ("oled".equals(theme)) {
+            bgHex = "#000000";
+            barHex = "#000000";
+          } else if ("sepia".equals(theme)) {
+            bgHex = "#EFE4CE";
+            barHex = "#3A281A";
+          }
+          int bg = Color.parseColor(bgHex);
+          int bar = Color.parseColor(barHex);
           web.setBackgroundColor(bg);
           Window w = getWindow();
           if (w != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -1122,6 +1160,21 @@ public class MainActivity extends Activity {
     }
 
     @JavascriptInterface
+    public boolean isAdhanRinging() {
+      return AdhanService.isRingingNow();
+    }
+
+    @JavascriptInterface
+    public void setTasbihActive(boolean active) {
+      tasbihActive = active;
+    }
+
+    @JavascriptInterface
+    public void updateWidgetSummary(String summaryJson) {
+      SabilPrayerWidget.saveSummaryAndRefresh(MainActivity.this, summaryJson);
+    }
+
+    @JavascriptInterface
     public String consumeNativeMarkedPrayers() {
       return AdhanReceiver.consumeMarkedJson(MainActivity.this);
     }
@@ -1135,6 +1188,20 @@ public class MainActivity extends Activity {
           v.vibrate(VibrationEffect.createOneShot(20L, VibrationEffect.DEFAULT_AMPLITUDE));
         } else {
           v.vibrate(20L);
+        }
+      } catch (Exception ignored) {}
+    }
+
+    @JavascriptInterface
+    public void vibrateMilestone() {
+      try {
+        Vibrator v = (Vibrator) getSystemService(Context.VIBRATOR_SERVICE);
+        if (v == null || !v.hasVibrator()) return;
+        long[] pattern = new long[] { 0L, 28L, 48L, 42L };
+        if (Build.VERSION.SDK_INT >= 26) {
+          v.vibrate(VibrationEffect.createWaveform(pattern, -1));
+        } else {
+          v.vibrate(pattern, -1);
         }
       } catch (Exception ignored) {}
     }

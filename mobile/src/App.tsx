@@ -104,7 +104,11 @@ export default function App(): React.JSX.Element {
   const [adhkar, setAdhkar] = useState<AdhkarCategory[]>([])
   const [favorites, setFavorites] = useState<PlaylistItem[]>([])
   const [recent, setRecent] = useState<PlaybackPosition[]>([])
-  const [startPage, setStartPage] = useState<number | null>(null)
+  const [startPage, setStartPage] = useState<number | null>(() => {
+    const raw = Number(new URLSearchParams(window.location.search).get('page'))
+    return Number.isFinite(raw) && raw >= 1 && raw <= 604 ? Math.round(raw) : null
+  })
+  const [adhanRinging, setAdhanRinging] = useState(() => Boolean(window.SabilNative?.isAdhanRinging?.()))
 
   const [tab, setTab] = useState<Tab>(() => {
     const asked = new URLSearchParams(window.location.search).get('tab')
@@ -228,6 +232,10 @@ export default function App(): React.JSX.Element {
         const params = new URLSearchParams(query)
         const nextTab = params.get('tab')
         const nextSub = params.get('sub')
+        const nextPage = Number(params.get('page'))
+        if (Number.isFinite(nextPage) && nextPage >= 1 && nextPage <= 604) {
+          setStartPage(Math.round(nextPage))
+        }
         if (nextSub && VALID_SALATI_SUBS.has(nextSub)) {
           setSalatiSubTab(nextSub as SalatiSub)
         }
@@ -251,6 +259,13 @@ export default function App(): React.JSX.Element {
     if (!state?.settings) return
     syncDeviceAlarms(state.settings, loadWorshipStore())
   }, [state?.settings])
+
+  // Watch native Adhan ringing state so a clear Stop banner appears on ANY screen if opened while ringing
+  useEffect(() => {
+    const check = (): void => setAdhanRinging(Boolean(window.SabilNative?.isAdhanRinging?.()))
+    const id = window.setInterval(check, 2000)
+    return () => window.clearInterval(id)
+  }, [])
 
   const say = useCallback((message: string) => {
     setToast(message)
@@ -563,6 +578,24 @@ export default function App(): React.JSX.Element {
       </header>
 
       <main className={`m-main${queue.length > 0 && playerMinimized ? ' has-mini' : ''}`}>
+        {adhanRinging && tab !== 'salati' ? (
+          <div className="adhan-live-banner" role="alert">
+            <div className="adhan-live-text">
+              <strong>الأذان يعمل الآن</strong>
+              <span className="muted small">اضغط لإيقاف الصوت أو استخدم زر الصوت الجانبي.</span>
+            </div>
+            <button
+              type="button"
+              className="primary small"
+              onClick={() => {
+                window.SabilNative?.stopAdhan?.()
+                setAdhanRinging(false)
+              }}
+            >
+              ⏹ إيقاف الأذان
+            </button>
+          </div>
+        ) : null}
         <ErrorBoundary key={tab}>{screen}</ErrorBoundary>
       </main>
 
