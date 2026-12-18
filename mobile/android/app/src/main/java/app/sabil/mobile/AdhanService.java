@@ -199,7 +199,7 @@ public class AdhanService extends Service {
       if (volumeStop) registerHardwareStopListener();
       if (flipStop) registerFlipListener();
     } catch (Exception failed) {
-      Log.e(TAG, "adhan playback failed for " + soundFile, failed);
+      Log.e(TAG, "adhan playback failed for " + fileName, failed);
       stopAdhan();
     }
   }
