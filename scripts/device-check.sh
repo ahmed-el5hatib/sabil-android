@@ -95,6 +95,27 @@ sleep 4
 shot "15b-after-back.png"
 adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" > resumed_after_back.txt || true
 
+# The cases his phone shows and the emulator has never tried: a long single
+# track in the background, an app switch, and a stretch with the screen on.
+open "play=0"
+sleep 25
+shot "16-longplay-start.png"
+adb shell dumpsys media_session > ms_long_00.txt || true
+adb shell input keyevent KEYCODE_HOME || true
+sleep 60
+adb shell dumpsys media_session > ms_long_01min.txt || true
+sleep 120
+adb shell dumpsys media_session > ms_long_03min.txt || true
+adb shell dumpsys activity services "$PACKAGE" > services_after_3min.txt || true
+adb shell input keyevent KEYCODE_APP_SWITCH || true
+sleep 8
+adb shell input keyevent KEYCODE_BACK || true
+sleep 20
+adb shell dumpsys media_session > ms_long_after_appswitch.txt || true
+adb shell am start -n "$PACKAGE/.MainActivity" > /dev/null 2>&1 || true
+sleep 6
+shot "17-longplay-after-4min.png"
+
 adb logcat -d > logcat.txt || true
 grep -iE "Sabil|chromium|MediaPlayer|AndroidRuntime|ERR_|WebView" logcat.txt | tail -200 > app-log.txt || true
 ls -l ./*.png ./*.txt ./*.xml || true
