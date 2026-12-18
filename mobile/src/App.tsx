@@ -116,11 +116,30 @@ export default function App(): React.JSX.Element {
   })
   const [adhanRinging, setAdhanRinging] = useState(() => Boolean(window.SabilNative?.isAdhanRinging?.()))
 
-  const [tab, setTab] = useState<Tab>(() => {
+  const [tab, setTabState] = useState<Tab>(() => {
     const asked = new URLSearchParams(window.location.search).get('tab')
     if (asked === 'about') return 'settings'
     return asked && VALID_TABS.has(asked) ? (asked as Tab) : 'home'
   })
+  /**
+   * The screens he came through, in order, so Android's back button returns to
+   * the one before instead of leaving the app. Every setTab records where it
+   * came from, which is why the setter is wrapped here rather than at the twenty
+   * places that call it.
+   */
+  const tabHistory = useRef<Tab[]>([])
+  const tabNow = useRef<Tab>(tab)
+  useEffect(() => {
+    tabNow.current = tab
+  }, [tab])
+  const setTab = useCallback((next: Tab | ((current: Tab) => Tab)) => {
+    setTabState((current) => {
+      const value = typeof next === 'function' ? (next as (current: Tab) => Tab)(current) : next
+      if (value !== current) tabHistory.current.push(current)
+      return value
+    })
+  }, [])
+
   const [salatiSubTab, setSalatiSubTab] = useState<SalatiSub | undefined>(() => {
     const sub = new URLSearchParams(window.location.search).get('sub')
     return sub && VALID_SALATI_SUBS.has(sub) ? (sub as SalatiSub) : undefined
@@ -233,6 +252,17 @@ export default function App(): React.JSX.Element {
   useEffect(() => {
     window.__sabilCloseDrawer = () => setDrawer(false)
     window.__sabilMinimizePlayer = () => setPlayerMinimized(true)
+    // True when there was a screen to go back to, so the shell stays open.
+    window.__sabilBackScreen = () => {
+      while (tabHistory.current.length > 0) {
+        const previous = tabHistory.current.pop()
+        if (previous && previous !== tabNow.current) {
+          setTabState(previous)
+          return true
+        }
+      }
+      return false
+    }
     window.__sabilNavigate = (query: string) => {
       try {
         const params = new URLSearchParams(query)
@@ -256,6 +286,7 @@ export default function App(): React.JSX.Element {
     return () => {
       window.__sabilCloseDrawer = null
       window.__sabilMinimizePlayer = null
+      window.__sabilBackScreen = null
       window.__sabilNavigate = null
     }
   }, [])

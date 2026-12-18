@@ -116,6 +116,8 @@ declare global {
     __sabilUpdateStatus?: ((json: string) => void) | null
     __sabilCloseDrawer?: (() => void) | null
     __sabilMinimizePlayer?: (() => void) | null
+    /** True when there was a previous screen, so the shell keeps the app open. */
+    __sabilBackScreen?: (() => boolean) | null
     __sabilWebMediaCmd?: ((cmd: string, arg?: number) => void) | null
     __sabilLocationResult?: ((json: string) => void) | null
     __sabilCompassHeading?: ((deg: number, acc?: number) => void) | null

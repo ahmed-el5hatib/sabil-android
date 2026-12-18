@@ -563,6 +563,20 @@ public class MainActivity extends Activity {
       web.evaluateJavascript("window.__sabilMinimizePlayer && window.__sabilMinimizePlayer()", null);
       return;
     }
+    // Last before leaving: the screen he came from. The page answers whether it
+    // had one, so back walks the app's own history instead of closing it.
+    web.evaluateJavascript(
+        "(window.__sabilBackScreen && window.__sabilBackScreen()) ? 'true' : 'false'",
+        new ValueCallback<String>() {
+          @Override
+          public void onReceiveValue(String handled) {
+            if (!"true".equals(handled)) closeApp();
+          }
+        });
+  }
+
+  /** Leaving the app, once the page has said it has nothing to go back to. */
+  private void closeApp() {
     super.onBackPressed();
   }
 

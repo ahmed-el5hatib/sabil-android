@@ -69,6 +69,13 @@ adb shell dumpsys media_session > media_session_screenoff.txt || true
 adb shell dumpsys notification --noredact | grep -A 25 "$PACKAGE" > notification_audio.txt || true
 adb shell dumpsys audio > audio.txt || true
 
+# A notification must not end the session: post one while it plays and look again.
+adb shell dumpsys media_session > media_session_before_notification.txt || true
+adb shell cmd notification post -S bigtext -t "سبيل" sabilcheck "إشعار أثناء التشغيل" > /dev/null 2>&1 || true
+sleep 10
+adb shell dumpsys media_session > media_session_after_notification.txt || true
+shot "13b-after-notification.png"
+
 # Wake screen back up, force-stop app, then inspect saved playback state & relaunch
 adb shell input keyevent KEYCODE_WAKEUP || true
 sleep 2
