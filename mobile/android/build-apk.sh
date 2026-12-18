@@ -123,10 +123,14 @@ if [ ! -f "$APP/src/main/assets/www/index.html" ]; then
   echo "no web bundle at $APP/src/main/assets/www — run without --skip-web" >&2
   exit 1
 fi
-if [ ! -f "$APP/src/main/assets/www/assets/makkah.mp3" ]; then
-  echo "missing bundled adhan assets in $APP/src/main/assets/www/assets" >&2
-  exit 1
-fi
+# The five named muezzin recordings the shared core ships; the old three
+# (makkah/madinah/calm) were replaced upstream in the core at v0.41.0.
+for voice in rais zaubaidi basrawi khouj takbir; do
+  if [ ! -f "$APP/src/main/assets/www/assets/$voice.mp3" ]; then
+    echo "missing bundled adhan asset $voice.mp3 in $APP/src/main/assets/www/assets" >&2
+    exit 1
+  fi
+done
 
 # ---------------------------------------------------------------------- java
 
