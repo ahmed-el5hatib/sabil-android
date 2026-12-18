@@ -69,6 +69,13 @@ adb shell dumpsys media_session > media_session_screenoff.txt || true
 adb shell dumpsys notification --noredact | grep -A 25 "$PACKAGE" > notification_audio.txt || true
 adb shell dumpsys audio > audio.txt || true
 
+# A notification must not end the session: post one while it plays and look again.
+adb shell dumpsys media_session > media_session_before_notification.txt || true
+adb shell cmd notification post -S bigtext -t "سبيل" sabilcheck "إشعار أثناء التشغيل" > /dev/null 2>&1 || true
+sleep 10
+adb shell dumpsys media_session > media_session_after_notification.txt || true
+shot "13b-after-notification.png"
+
 # Wake screen back up, force-stop app, then inspect saved playback state & relaunch
 adb shell input keyevent KEYCODE_WAKEUP || true
 sleep 2
@@ -78,6 +85,15 @@ adb shell run-as "$PACKAGE" cat shared_prefs/sabil.xml > prefs_after_kill.xml 2>
 open "tab=home"
 sleep 12
 shot "14-after-kill-relaunch.png"
+
+# Back from a screen he navigated to must return to the screen before it
+open "tab=home&then=duas"
+sleep 14
+shot "15a-before-back.png"
+adb shell input keyevent 4 || true
+sleep 4
+shot "15b-after-back.png"
+adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" > resumed_after_back.txt || true
 
 adb logcat -d > logcat.txt || true
 grep -iE "Sabil|chromium|MediaPlayer|AndroidRuntime|ERR_|WebView" logcat.txt | tail -200 > app-log.txt || true
