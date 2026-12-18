@@ -18,6 +18,7 @@ import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
+import android.util.Log;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -51,6 +52,7 @@ public class AdhanService extends Service {
     return ringing;
   }
 
+  private static final String TAG = "SabilAdhan";
   private MediaPlayer player;
   private PowerManager.WakeLock wakeLock;
   private AudioManager audioManager;
@@ -178,6 +180,7 @@ public class AdhanService extends Service {
       player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
         @Override
         public boolean onError(MediaPlayer mp, int what, int extra) {
+          Log.e(TAG, "adhan player error what=" + what + " extra=" + extra + " file=" + fileName);
           stopAdhan();
           return true;
         }
@@ -189,11 +192,13 @@ public class AdhanService extends Service {
       startedAtMs = System.currentTimeMillis();
       ringing = true;
       player.start();
+      Log.i(TAG, "adhan playing file=" + fileName + " durationMs=" + player.getDuration());
 
       if (fadeIn) startVolumeFadeIn();
       if (volumeStop) registerHardwareStopListener();
       if (flipStop) registerFlipListener();
-    } catch (Exception ignored) {
+    } catch (Exception failed) {
+      Log.e(TAG, "adhan playback failed for " + fileName, failed);
       stopAdhan();
     }
   }
@@ -351,6 +356,7 @@ public class AdhanService extends Service {
   }
 
   private void stopAdhan() {
+    Log.i(TAG, "adhan stopped after " + (startedAtMs > 0 ? (System.currentTimeMillis() - startedAtMs) : 0) + "ms");
     ringing = false;
     cleanupTransientListeners();
     releasePlayer();
