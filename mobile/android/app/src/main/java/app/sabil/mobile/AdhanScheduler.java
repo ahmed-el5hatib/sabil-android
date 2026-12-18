@@ -80,7 +80,12 @@ final class AdhanScheduler {
     intent.putExtra("sound", withAdhan ? "takbir" : "silent");
     PendingIntent pi = PendingIntent.getBroadcast(
         context, reqId, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-    setSafeExact(am, System.currentTimeMillis() + Math.max(15, seconds) * 1000L, pi);
+    long at = System.currentTimeMillis() + Math.max(15, seconds) * 1000L;
+    if (withAdhan) {
+      setAlarmClockSafe(context, am, at, pi);
+    } else {
+      setSafeExact(am, at, pi);
+    }
   }
 
   static void scheduleSnooze(Context context, String dayKey, String prayer, String title, String body, int delayMinutes) {
