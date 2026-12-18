@@ -102,6 +102,7 @@ const MUSHAF_KEY = 'sabil.mushaf'
 const KHATMA_KEY = 'sabil.khatmas'
 const PLAYLISTS_KEY = 'sabil.playlists.v2'
 const POSITIONS_KEY = 'sabil.positions'
+const VERSE_MARKS_KEY = 'sabil.verse-marks'
 const REFLECTIONS_KEY = 'sabil.reflections'
 
 const hadithCache = new Map<HadithBookId, IndexedHadithBook | null>()
@@ -658,8 +659,31 @@ const api = {
   onTools: noop,
   onUpdate: noop,
   onToolProgress: noop,
-  updateState: async () => ({ status: 'idle' as const, version: null, percent: null, portable: false })
+  updateState: async () => ({ status: 'idle' as const, version: null, percent: null, portable: false }),
+
+  /* ---- the shared screens that arrived with the 0.41.0 core ---- */
+
+  /** Verse marks, kept in the phone's own storage next to the page bookmarks. */
+  mushafVerseMarks: async (): Promise<{ marks: VerseMark[] }> => ({
+    marks: readJson<VerseMark[]>(VERSE_MARKS_KEY, [])
+  }),
+
+  mushafVerseMark: async (sura: number, aya: number, page: number): Promise<{ marks: VerseMark[] }> => {
+    const marks = readJson<VerseMark[]>(VERSE_MARKS_KEY, [])
+    const without = marks.filter((mark) => !(mark.sura === sura && mark.aya === aya))
+    const next: VerseMark[] = without.length === marks.length ? [...marks, { sura, aya, page }] : without
+    writeJson(VERSE_MARKS_KEY, next)
+    return { marks: next }
+  },
+
+  /** Prose search over the library is not bundled on the phone yet. */
+  proseSearch: async (): Promise<{ hits: never[] }> => ({ hits: [] }),
+
+  /** Per-link live radio status comes from the desktop engine; the phone has none. */
+  radioStatus: async (): Promise<{ status: Record<string, boolean> }> => ({ status: {} })
 }
+
+type VerseMark = { sura: number; aya: number; page: number }
 
 export interface UpdateStatus {
   status: 'available' | 'latest' | 'error'

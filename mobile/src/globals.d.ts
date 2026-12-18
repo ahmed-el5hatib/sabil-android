@@ -109,6 +109,27 @@ declare global {
         limit?: number,
         force?: boolean
       ) => Promise<Array<{ videoId: string; title: string; durationSeconds: number | null; url: string; audioUrl?: string | null }>>
+      /**
+       * The subscription calls the shared components use. Their payload types are
+       * the desktop's; typing the callback parameter here is what stops the core
+       * from being judged by the phone's looser surface (TS7006 on implicit any).
+       */
+      proseSearch: (query: string) => Promise<{ hits?: import('@core/src/shared/types').ProseChapterHit[] }>
+      mushafVerseMarks: () => Promise<{ marks?: Array<{ sura: number; aya: number; page: number }> }>
+      mushafVerseMark: (
+        sura: number,
+        aya: number,
+        page: number
+      ) => Promise<{ marks?: Array<{ sura: number; aya: number; page: number }> }>
+      radioStatus: () => Promise<{ status?: Record<string, boolean> }>
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      onJobs: (fn: (payload: any) => void) => void
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      onTools: (fn: (payload: any) => void) => void
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      onUpdate: (fn: (payload: any) => void) => void
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      onToolProgress: (fn: (payload: any) => void) => void
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       [key: string]: any
     }
