@@ -47,8 +47,8 @@ type Tab =
   | 'downloads'
   | 'settings'
 
-type SalatiSub = 'tracker' | 'qibla' | 'report' | 'adhan'
-const VALID_SALATI_SUBS = new Set<string>(['tracker', 'qibla', 'report', 'adhan'])
+type SalatiSub = 'tracker' | 'qibla' | 'report' | 'history' | 'adhan'
+const VALID_SALATI_SUBS = new Set<string>(['tracker', 'qibla', 'report', 'history', 'adhan'])
 
 interface Section {
   id: Tab
