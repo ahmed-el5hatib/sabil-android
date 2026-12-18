@@ -142,9 +142,20 @@ public class AdhanService extends Service {
   private void playAssetMp3(String fileName, boolean fadeIn, boolean volumeStop, boolean flipStop) {
     cleanupTransientListeners();
     releasePlayer();
-    if (fileName == null || fileName.isEmpty() || !fileName.matches("[a-z0-9_-]+\\.mp3")) {
-      fileName = "makkah.mp3";
-    }
+    /*
+     * The app sends a voice id (basrawi, khouj, zaubaidi, rais, takbir), not a
+     * file name, and the old makkah/madinah/calm recordings are no longer in the
+     * APK. Normalise both here: without this every adhan fell back to a file
+     * that does not exist and the sound never played when the app was closed.
+     */
+    if (fileName == null) fileName = "";
+    fileName = fileName.trim();
+    if (fileName.isEmpty() || "none".equals(fileName) || "silent".equals(fileName)) fileName = "basrawi";
+    if (fileName.startsWith("makkah")) fileName = "basrawi";
+    else if (fileName.startsWith("madinah")) fileName = "khouj";
+    else if (fileName.startsWith("calm")) fileName = "zaubaidi";
+    if (fileName.matches("[a-z0-9_-]+")) fileName += ".mp3";
+    if (!fileName.matches("[a-z0-9_-]+\\.mp3")) fileName = "basrawi.mp3";
     try {
       final String soundFile = fileName;
       File tmp = new File(getCacheDir(), "adhan_active.mp3");
