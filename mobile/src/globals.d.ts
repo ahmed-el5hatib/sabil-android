@@ -118,7 +118,12 @@ declare global {
        * the desktop's; typing the callback parameter here is what stops the core
        * from being judged by the phone's looser surface (TS7006 on implicit any).
        */
-      proseSearch: (query: string) => Promise<{ hits?: import('@core/src/shared/types').ProseChapterHit[] }>
+      proseInfo: () => Promise<import('@core/src/shared/types').ProseBookInfo>
+      proseChapters: () => Promise<Array<{ index: number; volume: string; title: string }>>
+      proseChapter: (index: number) => Promise<import('@core/src/shared/types').ProseChapter | null>
+      proseSearch: (
+        query: string
+      ) => Promise<{ total?: number; hits?: import('@core/src/shared/types').ProseChapterHit[] }>
       mushafVerseMarks: () => Promise<{ marks?: Array<{ sura: number; aya: number; page: number }> }>
       mushafVerseMark: (
         sura: number,

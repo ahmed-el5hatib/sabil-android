@@ -56,6 +56,7 @@ const CORE_FILES = [
   'src/shared/content/channels.json',
   'src/shared/content/duas.json',
   'src/shared/content/names99.json',
+  'src/shared/content/qisas.json',
   'src/shared/content/quran.json',
   'src/shared/content/reciters.json',
   'src/shared/content/series.json',

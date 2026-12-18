@@ -40,6 +40,7 @@ import {
   hadithBooksSummary,
   indexHadithFile,
   searchHadithIndex,
+  searchProseChapters,
   searchTafsirFile,
   TAFSIR_BOOKS,
   tafsirAyahFromFile,
@@ -48,6 +49,7 @@ import {
   type RawHadithFile,
   type RawTafsirFile
 } from '@core/src/shared/library-core'
+import type { ProseBookInfo, ProseChapter } from '@core/src/shared/types'
 import {
   buildMushafMeta,
   buildMushafPage,
@@ -72,6 +74,7 @@ import {
 import { normalizeSettings } from '@core/src/shared/settings'
 import { dateKey, streak, toggleWirdItem, wirdFor, type WirdItemKey, type WirdLog } from '@core/src/shared/wird'
 import adhkarContent from '@core/src/shared/content/adhkar.json'
+import qisasContent from '@core/src/shared/content/qisas.json'
 import channelsContent from '@core/src/shared/content/channels.json'
 import duasContent from '@core/src/shared/content/duas.json'
 import quranRaw from '@core/src/shared/content/quran.json'
@@ -677,7 +680,32 @@ const api = {
   },
 
   /** Prose search over the library is not bundled on the phone yet. */
-  proseSearch: async (): Promise<{ hits: never[] }> => ({ hits: [] }),
+  /* ---- قصص الأنبياء: the prose book from the shared content folder ---- */
+
+  proseInfo: async (): Promise<ProseBookInfo> => {
+    const { chapters: _chapters, ...info } = qisasContent as unknown as ProseBookInfo & {
+      chapters: ProseChapter[]
+    }
+    return info as ProseBookInfo
+  },
+
+  proseChapters: async (): Promise<Array<{ index: number; volume: string; title: string }>> =>
+    (qisasContent as unknown as { chapters: ProseChapter[] }).chapters.map((chapter) => ({
+      index: chapter.index,
+      volume: chapter.volume,
+      title: chapter.title
+    })),
+
+  proseChapter: async (index: number): Promise<ProseChapter | null> =>
+    (qisasContent as unknown as { chapters: ProseChapter[] }).chapters.find(
+      (chapter) => chapter.index === index
+    ) ?? null,
+
+  proseSearch: async (
+    query: string
+  ): Promise<{ total: number; hits: Array<{ index: number; title: string; snippet: string }> }> =>
+    searchProseChapters((qisasContent as unknown as { chapters: ProseChapter[] }).chapters, query),
+
 
   /** Per-link live radio status comes from the desktop engine; the phone has none. */
   radioStatus: async (): Promise<{ status: Record<string, boolean> }> => ({ status: {} })
