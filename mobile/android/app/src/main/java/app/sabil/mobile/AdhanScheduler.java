@@ -77,7 +77,7 @@ final class AdhanScheduler {
     intent.putExtra("dayKey", "");
     intent.putExtra("title", "تنبيه تجريبي من سبيل");
     intent.putExtra("body", "لو وصلت الرسالة دي والتطبيق مقفول، التنبيهات شغالة صح.");
-    intent.putExtra("sound", withAdhan ? "takbir" : "silent");
+    intent.putExtra("sound", withAdhan ? "basrawi" : "silent");
     PendingIntent pi = PendingIntent.getBroadcast(
         context, reqId, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     long at = System.currentTimeMillis() + Math.max(15, seconds) * 1000L;
