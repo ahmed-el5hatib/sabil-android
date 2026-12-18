@@ -12,9 +12,30 @@ adb shell pm grant "$PACKAGE" android.permission.POST_NOTIFICATIONS > /dev/null 
 adb logcat -c || true
 
 adb shell am start -W -n "$PACKAGE/.MainActivity" -e sabilQuery "tab=radio" > /dev/null 2>&1 || true
-sleep 16
-adb shell input tap 556 1113 || true
-sleep 12
+sleep 25
+
+# Start the station, and refuse to measure silence: if no session appears after
+# a few tries, say so and stop instead of reporting twenty minutes of nothing.
+started=0
+for attempt in 1 2 3 4; do
+  adb shell input tap 556 1113 || true
+  sleep 10
+  if adb shell dumpsys media_session | grep -q "app.sabil.mobile"; then
+    started=1; echo "station started on attempt $attempt"; break
+  fi
+  adb shell input tap 556 1180 || true
+  sleep 8
+  if adb shell dumpsys media_session | grep -q "app.sabil.mobile"; then
+    started=1; echo "station started on attempt $attempt (second point)"; break
+  fi
+  echo "attempt $attempt did not start a session"
+done
+if [ "$started" -ne 1 ]; then
+  echo "NO SESSION STARTED: the twenty-minute measurement was not run"
+  adb exec-out screencap -p > not-started.png || true
+  adb logcat -d > logcat.txt || true
+  exit 0
+fi
 adb shell input keyevent KEYCODE_HOME || true
 
 for i in $(seq 0 10); do
