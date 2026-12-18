@@ -146,6 +146,7 @@ public class AdhanService extends Service {
       fileName = "makkah.mp3";
     }
     try {
+      final String soundFile = fileName;
       File tmp = new File(getCacheDir(), "adhan_active.mp3");
       InputStream in;
       try {
@@ -180,7 +181,7 @@ public class AdhanService extends Service {
       player.setOnErrorListener(new MediaPlayer.OnErrorListener() {
         @Override
         public boolean onError(MediaPlayer mp, int what, int extra) {
-          Log.e(TAG, "adhan player error what=" + what + " extra=" + extra + " file=" + fileName);
+          Log.e(TAG, "adhan player error what=" + what + " extra=" + extra + " file=" + soundFile);
           stopAdhan();
           return true;
         }
@@ -192,13 +193,13 @@ public class AdhanService extends Service {
       startedAtMs = System.currentTimeMillis();
       ringing = true;
       player.start();
-      Log.i(TAG, "adhan playing file=" + fileName + " durationMs=" + player.getDuration());
+      Log.i(TAG, "adhan playing file=" + soundFile + " durationMs=" + player.getDuration());
 
       if (fadeIn) startVolumeFadeIn();
       if (volumeStop) registerHardwareStopListener();
       if (flipStop) registerFlipListener();
     } catch (Exception failed) {
-      Log.e(TAG, "adhan playback failed for " + fileName, failed);
+      Log.e(TAG, "adhan playback failed for " + soundFile, failed);
       stopAdhan();
     }
   }
