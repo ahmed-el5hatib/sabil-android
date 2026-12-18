@@ -252,6 +252,12 @@ export default function App(): React.JSX.Element {
   useEffect(() => {
     window.__sabilCloseDrawer = () => setDrawer(false)
     window.__sabilMinimizePlayer = () => setPlayerMinimized(true)
+    // A device check opens one screen and then walks back from it, so the back
+    // button can be photographed doing its job. Nothing else sets ?then=.
+    const then = new URLSearchParams(window.location.search).get('then')
+    if (then && VALID_TABS.has(then)) {
+      window.setTimeout(() => setTab(then as Tab), 900)
+    }
     // True when there was a screen to go back to, so the shell stays open.
     window.__sabilBackScreen = () => {
       while (tabHistory.current.length > 0) {

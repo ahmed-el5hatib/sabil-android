@@ -86,6 +86,15 @@ open "tab=home"
 sleep 12
 shot "14-after-kill-relaunch.png"
 
+# Back from a screen he navigated to must return to the screen before it
+open "tab=home&then=duas"
+sleep 14
+shot "15a-before-back.png"
+adb shell input keyevent 4 || true
+sleep 4
+shot "15b-after-back.png"
+adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" > resumed_after_back.txt || true
+
 adb logcat -d > logcat.txt || true
 grep -iE "Sabil|chromium|MediaPlayer|AndroidRuntime|ERR_|WebView" logcat.txt | tail -200 > app-log.txt || true
 ls -l ./*.png ./*.txt ./*.xml || true
