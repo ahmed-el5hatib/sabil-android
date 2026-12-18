@@ -348,8 +348,9 @@ public class MainActivity extends Activity {
           try {
             seconds = Integer.parseInt(value);
           } catch (Exception ignored) {}
-          AdhanScheduler.scheduleTest(MainActivity.this, seconds);
-          note("test alarm scheduled in " + seconds + "s");
+          boolean withAdhan = query.contains("testadhan=1");
+          AdhanScheduler.scheduleTest(MainActivity.this, seconds, withAdhan);
+          note("test alarm scheduled in " + seconds + "s adhan=" + withAdhan);
         }
       }
     } catch (Exception ignored) {}

@@ -60,6 +60,11 @@ final class AdhanScheduler {
    * notification arrives with the app closed.
    */
   static void scheduleTest(Context context, int seconds) {
+    scheduleTest(context, seconds, false);
+  }
+
+  /** Same test alarm, but through the adhan path so the sound is exercised too. */
+  static void scheduleTest(Context context, int seconds, boolean withAdhan) {
     if (context == null) return;
     AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
     if (am == null) return;
@@ -67,12 +72,12 @@ final class AdhanScheduler {
     Intent intent = new Intent(context, AdhanReceiver.class);
     intent.setAction(AdhanReceiver.ACTION_ADHAN_ALARM);
     intent.putExtra("id", reqId);
-    intent.putExtra("kind", "test");
+    intent.putExtra("kind", withAdhan ? "adhan" : "test");
     intent.putExtra("prayer", "");
     intent.putExtra("dayKey", "");
     intent.putExtra("title", "تنبيه تجريبي من سبيل");
     intent.putExtra("body", "لو وصلت الرسالة دي والتطبيق مقفول، التنبيهات شغالة صح.");
-    intent.putExtra("sound", "silent");
+    intent.putExtra("sound", withAdhan ? "takbir" : "silent");
     PendingIntent pi = PendingIntent.getBroadcast(
         context, reqId, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     setSafeExact(am, System.currentTimeMillis() + Math.max(15, seconds) * 1000L, pi);
