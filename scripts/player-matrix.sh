@@ -20,6 +20,11 @@ open() {
 adb wait-for-device
 adb uninstall "$PACKAGE" > /dev/null 2>&1 || true
 adb install -r /tmp/sabil.apk || exit 1
+# Without this the first launch sits behind the notification permission dialog
+# and no path ever starts: that is what invalidated the radio and lesson rows.
+adb shell pm grant "$PACKAGE" android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || true
+adb shell pm grant "$PACKAGE" android.permission.ACCESS_FINE_LOCATION > /dev/null 2>&1 || true
+adb shell cmd appops set "$PACKAGE" POST_NOTIFICATION allow > /dev/null 2>&1 || true
 adb logcat -c || true
 
 run_case() {
