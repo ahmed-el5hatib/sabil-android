@@ -27,6 +27,43 @@ adb shell pm grant "$PACKAGE" android.permission.ACCESS_FINE_LOCATION > /dev/nul
 adb shell cmd appops set "$PACKAGE" POST_NOTIFICATION allow > /dev/null 2>&1 || true
 adb logcat -c || true
 
+run_case_after_start() {
+  local path="$1"
+  shot "${path}-0-start.png"
+  dump "${path}-1-start.txt"
+  adb shell input keyevent KEYCODE_HOME || true
+  sleep 60
+  dump "${path}-2-bg-1min.txt"
+  sleep 90
+  dump "${path}-3-bg-3min.txt"
+  adb shell cmd notification post -S bigtext -t "سبيل" mat "$path" > /dev/null 2>&1 || true
+  sleep 8
+  dump "${path}-4-after-notification.txt"
+  adb shell input keyevent KEYCODE_POWER || true
+  sleep 45
+  dump "${path}-5-screen-off.txt"
+  adb shell input keyevent KEYCODE_WAKEUP || true
+  sleep 3
+  adb shell input keyevent KEYCODE_APP_SWITCH || true
+  sleep 6
+  adb shell input keyevent KEYCODE_HOME || true
+  sleep 20
+  dump "${path}-6-after-appswitch.txt"
+  adb shell am start -n "$PACKAGE/.MainActivity" > /dev/null 2>&1 || true
+  sleep 8
+  shot "${path}-7-back-in-app.png"
+  adb shell svc wifi disable || true
+  adb shell svc data disable || true
+  sleep 25
+  dump "${path}-8-network-down.txt"
+  adb shell svc wifi enable || true
+  adb shell svc data enable || true
+  sleep 45
+  dump "${path}-9-network-back.txt"
+  shot "${path}-10-after-network.png"
+  adb shell am force-stop "$PACKAGE" > /dev/null 2>&1 || true
+}
+
 run_case() {
   local path="$1" query="$2"
   open "$query" 22
@@ -76,7 +113,14 @@ run_case() {
 }
 
 run_case "audio" "play=0"
-run_case "radio" "tab=radio"
+
+# The radio tab opens on a station card; nothing plays until the button is
+# pressed, so the matrix presses it before it starts measuring.
+open "tab=radio" 16
+adb shell input tap 556 1113 || true
+sleep 12
+run_case_after_start "radio"
+
 run_case "lesson" "play=video:$SERIES"
 
 adb logcat -d > logcat.txt || true
