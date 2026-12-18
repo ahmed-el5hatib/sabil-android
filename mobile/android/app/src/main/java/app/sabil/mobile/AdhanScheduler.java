@@ -44,6 +44,40 @@ final class AdhanScheduler {
     scheduleArray(context, prefs, stored);
   }
 
+  /** Whether Android will let this app set exact alarms right now. */
+  static boolean canScheduleExact(Context context) {
+    try {
+      AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+      return am == null || Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms();
+    } catch (Exception ignored) {
+      return false;
+    }
+  }
+
+  /**
+   * Schedule a real reminder a few seconds out through the same AlarmManager
+   * path the prayer alarms use, so a person can prove for themselves that the
+   * notification arrives with the app closed.
+   */
+  static void scheduleTest(Context context, int seconds) {
+    if (context == null) return;
+    AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+    if (am == null) return;
+    int reqId = 9700;
+    Intent intent = new Intent(context, AdhanReceiver.class);
+    intent.setAction(AdhanReceiver.ACTION_ADHAN_ALARM);
+    intent.putExtra("id", reqId);
+    intent.putExtra("kind", "test");
+    intent.putExtra("prayer", "");
+    intent.putExtra("dayKey", "");
+    intent.putExtra("title", "تنبيه تجريبي من سبيل");
+    intent.putExtra("body", "لو وصلت الرسالة دي والتطبيق مقفول، التنبيهات شغالة صح.");
+    intent.putExtra("sound", "silent");
+    PendingIntent pi = PendingIntent.getBroadcast(
+        context, reqId, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    setSafeExact(am, System.currentTimeMillis() + Math.max(15, seconds) * 1000L, pi);
+  }
+
   static void scheduleSnooze(Context context, String dayKey, String prayer, String title, String body, int delayMinutes) {
     if (context == null) return;
     AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
@@ -114,13 +148,35 @@ final class AdhanScheduler {
 
         PendingIntent pi = PendingIntent.getBroadcast(
             context, id, intent, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        setSafeExact(am, at, pi);
+        if ("adhan".equals(item.optString("kind", "")) && !"silent".equals(item.optString("sound", "silent"))) {
+          setAlarmClockSafe(context, am, at, pi);
+        } else {
+          setSafeExact(am, at, pi);
+        }
         activeIds.put(id);
       }
     } catch (Exception failed) {
       Log.w(TAG, "scheduleArray failed: " + failed);
     }
     prefs.edit().putString(KEY_IDS, activeIds.toString()).apply();
+  }
+
+  /**
+   * An adhan is the one reminder that has to make a sound from a cold start, and
+   * Android 12+ refuses to start a foreground service from the background unless
+   * the app set an alarm clock. So the adhan alarm is registered as one.
+   */
+  private static void setAlarmClockSafe(Context context, AlarmManager am, long triggerAtMs, PendingIntent pi) {
+    try {
+      Intent show = new Intent(context, MainActivity.class);
+      show.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+      PendingIntent showPi = PendingIntent.getActivity(
+          context, 8800, show, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+      am.setAlarmClock(new AlarmManager.AlarmClockInfo(triggerAtMs, showPi), pi);
+    } catch (Exception failed) {
+      Log.w(TAG, "setAlarmClock failed, falling back: " + failed);
+      setSafeExact(am, triggerAtMs, pi);
+    }
   }
 
   private static void setSafeExact(AlarmManager am, long triggerAtMs, PendingIntent pi) {

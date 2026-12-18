@@ -20,6 +20,10 @@ declare global {
     shareImage?(dataUrl: string, suggestedName: string): string
     saveBackupFile?(jsonContent: string, suggestedName: string): string
     isIgnoringBatteryOptimizations?(): boolean
+    canScheduleExactAlarms?(): boolean
+    requestExactAlarmPermission?(): boolean
+    requestIgnoreBatteryOptimizations?(): boolean
+    scheduleTestAlarm?(seconds: number): void
     openBatteryOptimizationSettings?(): boolean
     deflateBase64?(input: string): string
     inflateBase64?(b64: string): string

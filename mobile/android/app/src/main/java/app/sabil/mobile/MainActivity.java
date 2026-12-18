@@ -335,7 +335,28 @@ public class MainActivity extends Activity {
     updater.checkQuietly();
   }
 
+  private void handleDiagnosticQuery(String query) {
+    if (query == null) return;
+    try {
+      for (String part : query.split("&")) {
+        int eq = part.indexOf('=');
+        if (eq <= 0) continue;
+        String key = part.substring(0, eq);
+        String value = part.substring(eq + 1);
+        if ("testalarm".equals(key)) {
+          int seconds = 60;
+          try {
+            seconds = Integer.parseInt(value);
+          } catch (Exception ignored) {}
+          AdhanScheduler.scheduleTest(MainActivity.this, seconds);
+          note("test alarm scheduled in " + seconds + "s");
+        }
+      }
+    } catch (Exception ignored) {}
+  }
+
   private void loadApp(String query) {
+    handleDiagnosticQuery(query);
     usingVirtualOrigin = true;
     String url = query == null || query.isEmpty() ? APP_URL : APP_URL + "?" + query;
     note("loading " + url);
@@ -1351,6 +1372,66 @@ public class MainActivity extends Activity {
         note("saveBackupFile failed: " + failed);
         return "{\"ok\":false,\"error\":\"مقدرتش أحفظ ملف النسخة الاحتياطية.\"}";
       }
+    }
+
+    /** Whether Android currently allows exact alarms for this app. */
+    @JavascriptInterface
+    public boolean canScheduleExactAlarms() {
+      return AdhanScheduler.canScheduleExact(MainActivity.this);
+    }
+
+    /** Ask Android for the exact-alarm permission, which is what makes a closed app wake on time. */
+    @JavascriptInterface
+    public boolean requestExactAlarmPermission() {
+      try {
+        if (Build.VERSION.SDK_INT < 31) return true;
+        runOnUiThread(new Runnable() {
+          @Override
+          public void run() {
+            try {
+              Intent intent = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM);
+              intent.setData(Uri.parse("package:" + getPackageName()));
+              intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+              startActivity(intent);
+            } catch (Exception fallback) {
+              openBatteryOptimizationSettings();
+            }
+          }
+        });
+        return true;
+      } catch (Exception ignored) {
+        return false;
+      }
+    }
+
+    /** Ask to be exempted from battery optimization, the other half of a reminder that survives the night. */
+    @JavascriptInterface
+    public boolean requestIgnoreBatteryOptimizations() {
+      try {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true;
+        runOnUiThread(new Runnable() {
+          @Override
+          public void run() {
+            try {
+              Intent intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+              intent.setData(Uri.parse("package:" + getPackageName()));
+              intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+              startActivity(intent);
+            } catch (Exception fallback) {
+              openBatteryOptimizationSettings();
+            }
+          }
+        });
+        return true;
+      } catch (Exception ignored) {
+        return false;
+      }
+    }
+
+    /** Fire a real reminder through AlarmManager in a few seconds, so the closed-app path can be checked. */
+    @JavascriptInterface
+    public void scheduleTestAlarm(int seconds) {
+      AdhanScheduler.scheduleTest(MainActivity.this, seconds);
     }
 
     /** Check whether Android/OEM battery optimization is currently restricting Sabil in background. */

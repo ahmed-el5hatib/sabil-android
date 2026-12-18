@@ -38,12 +38,19 @@ export default function SettingsScreen({ settings, version, onSettings, onRestor
   const [batteryOk, setBatteryOk] = useState<boolean>(() =>
     window.SabilNative?.isIgnoringBatteryOptimizations?.() ?? true
   )
+  const [exactOk, setExactOk] = useState<boolean>(() =>
+    window.SabilNative?.canScheduleExactAlarms?.() ?? true
+  )
+  const [testNote, setTestNote] = useState<string>('')
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   useEffect(() => {
     const refreshBattery = (): void => {
       if (window.SabilNative?.isIgnoringBatteryOptimizations) {
         setBatteryOk(Boolean(window.SabilNative.isIgnoringBatteryOptimizations()))
+      }
+      if (window.SabilNative?.canScheduleExactAlarms) {
+        setExactOk(Boolean(window.SabilNative.canScheduleExactAlarms()))
       }
     }
     window.addEventListener('focus', refreshBattery)
@@ -346,6 +353,67 @@ export default function SettingsScreen({ settings, version, onSettings, onRestor
         ) : null}
         {backupNote ? <p className="notice">{backupNote}</p> : null}
         {backupErr ? <p className="notice error">{backupErr}</p> : null}
+      </article>
+
+      <article className="card">
+        <h2 className="card-title">التنبيهات والتطبيق مقفول</h2>
+        <div className="setting-row">
+          <div>
+            <div>منبهات دقيقة</div>
+            <div className="muted small">
+              {exactOk
+                ? '✓ أندرويد بيسمح بمنبهات دقيقة — الأذان والتذكير بيوصلوا في وقتهم والتطبيق مقفول.'
+                : 'من غير الإذن ده أندرويد بيأخّر التنبيه أو ميجيبوش خالص لما التطبيق مقفول.'}
+            </div>
+          </div>
+          {!exactOk ? (
+            <button
+              type="button"
+              className="primary small"
+              onClick={() => {
+                window.SabilNative?.requestExactAlarmPermission?.()
+              }}
+            >
+              اسمح بالمنبهات
+            </button>
+          ) : null}
+        </div>
+        <div className="setting-row">
+          <div>
+            <div>جرّب التنبيه بنفسك</div>
+            <div className="muted small">
+              هيوصل تنبيه بعد دقيقة. اقفل التطبيق من قائمة التطبيقات واقفل الشاشة، ولو التنبيه وصل يبقى كل حاجة مظبوطة.
+            </div>
+            {testNote ? <div className="muted small">✓ {testNote}</div> : null}
+          </div>
+          <button
+            type="button"
+            className="small"
+            onClick={() => {
+              window.SabilNative?.scheduleTestAlarm?.(60)
+              setTestNote('اتظبط على دقيقة من دلوقتي — اقفل التطبيق دلوقتي.')
+            }}
+          >
+            ابعت تنبيه بعد دقيقة
+          </button>
+        </div>
+        {!batteryOk && window.SabilNative?.requestIgnoreBatteryOptimizations ? (
+          <div className="setting-row">
+            <div>
+              <div>استثناء من توفير البطارية</div>
+              <div className="muted small">بيخلي النظام ما يقفلش التطبيق في الليل.</div>
+            </div>
+            <button
+              type="button"
+              className="small"
+              onClick={() => {
+                window.SabilNative?.requestIgnoreBatteryOptimizations?.()
+              }}
+            >
+              استثنِ التطبيق
+            </button>
+          </div>
+        ) : null}
       </article>
 
       <article className="card">
