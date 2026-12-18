@@ -246,7 +246,10 @@ public class PlaybackService extends Service {
           }
         } catch (Exception ignored) {}
       }
-      if (Snapshot.playing || Snapshot.buffering) {
+      // Keep watching while there is anything to watch. The ticker is the only
+      // thing that notices a stalled stream, so it must never stop itself: a
+      // state change used to end it and nothing ever restarted it.
+      if (Snapshot.playing || Snapshot.buffering || player != null || webBridgeActive || inForeground) {
         handler.postDelayed(this, 600);
       }
     }
@@ -265,14 +268,36 @@ public class PlaybackService extends Service {
   private final AudioManager.OnAudioFocusChangeListener focusListener = new AudioManager.OnAudioFocusChangeListener() {
     @Override
     public void onAudioFocusChange(int focusChange) {
+      if (focusChange == AudioManager.AUDIOFOCUS_LOSS) {
+        // Not the end of the session. Remember that he wants sound, pause, and
+        // ask for focus again: giving up here is what made one notification stop
+        // playback for good, on both the native and the WebView path.
+        boolean wasActive = Snapshot.playing || Snapshot.buffering;
+        resumeOnFocusGain = wasActive;
+        if (wasActive) {
+          if (webBridgeActive) {
+            MainActivity.dispatchWebMediaCommand("pause", 0L);
+          } else {
+            pauseInternal(false);
+          }
+        }
+        focusRetryCount = 0;
+        handler.removeCallbacks(focusRetry);
+        handler.postDelayed(focusRetry, 4000);
+        return;
+      }
+
       // WebView manages its own Android AudioFocus for official YouTube embeds;
       // never let PlaybackService's focus listener pause WebView in a duel!
-      if (webBridgeActive) return;
+      if (webBridgeActive) {
+        if (focusChange == AudioManager.AUDIOFOCUS_GAIN && resumeOnFocusGain) {
+          resumeOnFocusGain = false;
+          MainActivity.dispatchWebMediaCommand("play", 0L);
+        }
+        return;
+      }
 
-      if (focusChange == AudioManager.AUDIOFOCUS_LOSS) {
-        resumeOnFocusGain = false;
-        toggle(false);
-      } else if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+      if (focusChange == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
         boolean wasActive = Snapshot.playing || Snapshot.buffering;
         if (wasActive) {
           resumeOnFocusGain = true;
@@ -284,6 +309,8 @@ public class PlaybackService extends Service {
           try { player.setVolume(ducked, ducked); } catch (Exception ignored) {}
         }
       } else if (focusChange == AudioManager.AUDIOFOCUS_GAIN) {
+        focusRetryCount = 0;
+        handler.removeCallbacks(focusRetry);
         if (player != null && prepared) {
           float v = Snapshot.volume;
           try { player.setVolume(v, v); } catch (Exception ignored) {}
@@ -824,6 +851,27 @@ public class PlaybackService extends Service {
       pendingReconnect = null;
     }
   }
+
+  /** How many times we have asked for focus back after losing it. */
+  private int focusRetryCount = 0;
+
+  /**
+   * Focus is taken by other apps for a moment and then released. Asking again on
+   * a timer is what turns "stopped until he presses play" into "resumed by
+   * itself".
+   */
+  private final Runnable focusRetry = new Runnable() {
+    @Override
+    public void run() {
+      if (!resumeOnFocusGain) return;
+      if (focusRetryCount++ >= 5) {
+        resumeOnFocusGain = false;
+        return;
+      }
+      requestFocus();
+      handler.postDelayed(this, 5000);
+    }
+  };
 
   private void requestFocus() {
     if (audioManager == null) return;
