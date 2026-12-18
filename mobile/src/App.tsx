@@ -8,6 +8,7 @@ import Adhkari from '@core/src/renderer/src/components/Adhkari'
 import Duas from '@core/src/renderer/src/components/Duas'
 import ErrorBoundary from '@core/src/renderer/src/components/ErrorBoundary'
 import Home from '@core/src/renderer/src/components/Home'
+import Ibtihalat from '@core/src/renderer/src/components/Ibtihalat'
 import KhatmaScreen from '@core/src/renderer/src/components/Khatma'
 import Landing from '@core/src/renderer/src/components/Landing'
 import Library from '@core/src/renderer/src/components/Library'
@@ -34,6 +35,7 @@ type Tab =
   | 'salati'
   | 'mushaf'
   | 'radio'
+  | 'ibtihalat'
   | 'lessons'
   | 'recitations'
   | 'wird'
@@ -59,6 +61,7 @@ const SECTIONS: Section[] = [
   { id: 'salati', label: 'صلاتي' },
   { id: 'mushaf', label: 'المصحف' },
   { id: 'radio', label: 'إذاعة القرآن' },
+  { id: 'ibtihalat', label: 'ابتهالات' },
   { id: 'lessons', label: 'بودكاست' },
   { id: 'recitations', label: 'تلاوات' },
   { id: 'wird', label: 'وردي' },
@@ -401,6 +404,16 @@ export default function App(): React.JSX.Element {
     }
     if (tab === 'radio') {
       return <Radio activeTrackId={queue[playing]?.id ?? null} onPlayQueue={playDesktopQueue} />
+    }
+    if (tab === 'ibtihalat') {
+      return (
+        <Ibtihalat
+          activeTrackId={queue[playing]?.id ?? null}
+          favIds={favIds}
+          onToggleFavorite={(item) => void toggleFavorite(item)}
+          onPlayQueue={playDesktopQueue}
+        />
+      )
     }
     if (tab === 'lessons') {
       return (
