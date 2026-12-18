@@ -14,6 +14,10 @@ on:
         description: Install this published APK instead of building one
         required: false
         default: ''
+      script_path:
+        description: Which drive script to run on the device
+        required: false
+        default: scripts/device-check.sh
 
 jobs:
   run-on-a-phone:
@@ -96,7 +100,7 @@ jobs:
           profile: pixel_5
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: bash ${MATRIX:-scripts/device-check.sh}
+          script: bash ${{ inputs.script_path }}
 
       - name: Keep the evidence
         if: always()
