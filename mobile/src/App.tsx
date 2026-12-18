@@ -121,9 +121,6 @@ export default function App(): React.JSX.Element {
     if (asked === 'about') return 'settings'
     return asked && VALID_TABS.has(asked) ? (asked as Tab) : 'home'
   })
-  const [initialLibraryBook] = useState<string | null>(() =>
-    new URLSearchParams(window.location.search).get('book')
-  )
   const [salatiSubTab, setSalatiSubTab] = useState<SalatiSub | undefined>(() => {
     const sub = new URLSearchParams(window.location.search).get('sub')
     return sub && VALID_SALATI_SUBS.has(sub) ? (sub as SalatiSub) : undefined
@@ -471,9 +468,7 @@ export default function App(): React.JSX.Element {
     }
     if (tab === 'adhkar') return <Adhkari categories={adhkar} />
     if (tab === 'duas') return <Duas categories={duas} initialCategory={focusDuaCat} />
-    if (tab === 'library') {
-      return <Library initialBook={(initialLibraryBook as never) ?? undefined} />
-    }
+    if (tab === 'library') return <Library />
     if (tab === 'downloads') return <Downloads onPlay={play} />
     if (tab === 'settings') {
       return (
