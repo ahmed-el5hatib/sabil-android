@@ -25,6 +25,18 @@ const CORE_DIR = path.join(ROOT, 'core')
 const DEFAULT_REPO = 'https://github.com/ahmed-el5hatib/sabil-app.git'
 
 const CORE_FILES = [
+  'src/renderer/src/components/DownloadTray.tsx',
+  'src/renderer/src/components/EmptyState.tsx',
+  'src/renderer/src/components/Interests.tsx',
+  'src/renderer/src/components/Lessons.tsx',
+  'src/renderer/src/components/LiveRegion.tsx',
+  'src/renderer/src/components/Playlists.tsx',
+  'src/renderer/src/components/Settings.tsx',
+  'src/renderer/src/components/SkeletonRows.tsx',
+  'src/renderer/src/components/Sources.tsx',
+  'src/renderer/src/components/Tilawat.tsx',
+  'src/renderer/src/components/UpdateLine.tsx',
+
   'src/renderer/src/assets/fonts/AmiriQuran-OFL.txt',
   'src/renderer/src/assets/fonts/Cairo-OFL.txt',
   'src/renderer/src/assets/fonts/ArefRuqaa-OFL.txt',

@@ -23,6 +23,7 @@ import type {
   TafsirSearchResult,
   WirdDay
 } from '@core/src/shared/types'
+import { surahAudioUrl } from '@core/src/shared/mushaf'
 import { buildBackupPayload, parseBackupJson } from '@core/src/shared/backup'
 import { mergeChannels, type SeedChannel } from '@core/src/shared/channels'
 import { findSeriesSource } from '@core/src/shared/directory'
@@ -501,13 +502,7 @@ const api = {
     if (!reciter || !reciter.surahBase) throw new Error('قارئ غير متاح للتشغيل هنا.')
     const suraMeta = quranData.suras[sura - 1]
     const suraName = suraMeta?.name ?? `سورة ${sura}`
-    const track = reciter.tracks?.find((t) => t.sura === sura)
-    const fileName = track
-      ? track.file
-      : reciter.surahPattern === 'plain'
-        ? String(sura)
-        : String(sura).padStart(3, '0')
-    const remote = `${reciter.surahBase}${fileName}.mp3`
+    const remote = surahAudioUrl(reciter, sura)
     const mockTrack = { kind: 'audio' as const, title: suraName, subtitle: reciter.name, url: remote }
     const hasLocal = isDownloaded(mockTrack)
     const url = hasLocal ? (localPath(mockTrack) ?? remote) : remote
@@ -519,13 +514,10 @@ const api = {
     if (!reciter || !reciter.surahBase) throw new Error('التنزيل مش متاح للقارئ ده.')
     const suraMeta = quranData.suras[sura - 1]
     const suraName = suraMeta?.name ?? `سورة ${sura}`
-    const track = reciter.tracks?.find((t) => t.sura === sura)
-    const fileName = track
-      ? track.file
-      : reciter.surahPattern === 'plain'
-        ? String(sura)
-        : String(sura).padStart(3, '0')
-    const remote = `${reciter.surahBase}${fileName}.mp3`
+    if (reciter.downloadAllowed === false) {
+      throw new Error('القارئ ده بث بس — شروط مصدره ما بتسمحش بحفظ الملفات.')
+    }
+    const remote = surahAudioUrl(reciter, sura)
     downloadDirect(remote, `${suraName} - ${reciter.name}.mp3`, suraName, reciter.name)
     return { kind: 'surah' as const, files: 1 }
   },

@@ -2,6 +2,7 @@ import type { RecitationEdition } from '@core/src/shared/types'
 import recitersData from '@core/src/shared/content/reciters.json'
 import suraNames from '@core/src/shared/content/sura-names.json'
 import { count } from '@core/src/shared/numerals'
+import { surahAudioUrl } from '@core/src/shared/mushaf'
 import type { Track } from './types'
 
 export type Reciter = RecitationEdition
@@ -11,13 +12,7 @@ export const RECITERS: Reciter[] = (recitersData.reciters as Reciter[]).filter((
 export const SURA_NAMES = suraNames as Array<{ n: number; name: string; ayahs: number }>
 
 export function suraTrack(reciter: Reciter, sura: { n: number; name: string; ayahs: number }): Track {
-  const entry = reciter.tracks?.find((t) => t.sura === sura.n)
-  const name = entry
-    ? entry.file
-    : reciter.surahPattern === 'plain'
-      ? String(sura.n)
-      : String(sura.n).padStart(3, '0')
-  const url = `${reciter.surahBase}${name}.mp3`
+  const url = surahAudioUrl(reciter, sura.n)
   return {
     kind: 'audio',
     id: `audio:${url}`,
