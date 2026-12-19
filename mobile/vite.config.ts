@@ -26,6 +26,27 @@ const copyQcfPages = () => ({
   }
 })
 
+
+/**
+ * نصوص ترخيص OFL لازم تسافر مع الخطوط نفسها (OFL 1.1 §1)، فبتتنسخ جنبها
+ * في حزمة التطبيق بدل ما تفضل في الريبو بس.
+ */
+const copyFontLicences = () => ({
+  name: 'sabil-font-licences',
+  writeBundle(options: { dir?: string }) {
+    const src = path.join(coreRoot, 'src/renderer/src/assets/fonts')
+    const out = path.join(options.dir ?? 'android/app/src/main/assets/www', 'assets')
+    fs.mkdirSync(out, { recursive: true })
+    let n = 0
+    for (const file of fs.readdirSync(src)) {
+      if (!file.endsWith('-OFL.txt')) continue
+      fs.copyFileSync(path.join(src, file), path.join(out, file))
+      n++
+    }
+    if (n) console.log(`[fonts] ${n} نص ترخيص OFL اتنسخ في ${out}`)
+  }
+})
+
 /**
  * Classic deferred script output so WebView works cleanly on both the virtual
  * HTTPS origin and any file:// fallback without CORS module errors.
@@ -44,7 +65,7 @@ const classicScript = () => ({
 
 export default defineConfig({
   base: './',
-  plugins: [classicScript(), copyQcfPages()],
+  plugins: [copyFontLicences(), classicScript(), copyQcfPages()],
   resolve: {
     dedupe: ['react', 'react-dom'],
     alias: [

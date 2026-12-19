@@ -25,6 +25,9 @@ const CORE_DIR = path.join(ROOT, 'core')
 const DEFAULT_REPO = 'https://github.com/ahmed-el5hatib/sabil-app.git'
 
 const CORE_FILES = [
+  'src/renderer/src/assets/fonts/AmiriQuran-OFL.txt',
+  'src/renderer/src/assets/fonts/Cairo-OFL.txt',
+  'src/renderer/src/assets/fonts/ArefRuqaa-OFL.txt',
   'docs/arabic-numbers.md',
   'scripts/build-library.mjs',
   'src/shared/arabic.ts',

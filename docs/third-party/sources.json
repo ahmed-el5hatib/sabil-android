@@ -1,0 +1,442 @@
+{
+  "$comment": "Canonical third-party source list for Sabil (desktop, Android, web). Generated from live sources on 2026-12-19. All three NOTICE.md files should be generated from this file, not hand-edited. 'verified' records what was checked and from which URL; anything not verified from the source itself is marked NOT VERIFIED and must not be written as if it were a licence.",
+  "project": "Sabil (سبيل)",
+  "generated": "2026-12-19",
+  "repos_audited": {
+    "sabil-app": "70804e4",
+    "sabil-android": "28fb5ef",
+    "sabil-web": "e7eef67"
+  },
+  "app_code": {
+    "licence": "MIT",
+    "holder": "Ahmed Elkhatib",
+    "note": "All three repos carry an MIT LICENSE file. Any NOTICE text saying the code is private or the repo is not public is wrong and must be removed."
+  },
+  "components": [
+    {
+      "id": "tanzil-quran-text",
+      "component": "نص القرآن العثماني — Tanzil Uthmani text v1.1 (Feb 2021)",
+      "used_for": "نص البحث وعرض الآية آية ومطابقة التفسير؛ في الديسكتوب كمان data/quran/tanzil-uthmani.txt",
+      "licence": "CC BY 3.0",
+      "licence_url": "https://tanzil.net/docs/text_license",
+      "source_url": "https://tanzil.net/download/",
+      "distribution": { "desktop": "bundled", "android": "bundled", "web": "bundled" },
+      "attribution_text_ar": "نص القرآن: مشروع تنزيل (Tanzil Project) — https://tanzil.net — النسخة 1.1 (فبراير 2021)، رخصة CC BY 3.0، من غير أي تعديل.",
+      "attribution_text_en": "Tanzil Quran Text — Copyright (C) 2007-2021 Tanzil Project — License: Creative Commons Attribution 3.0 — This copy of the Quran text is carefully produced, highly verified and continuously monitored by a group of specialists in Tanzil Project.",
+      "change_notice": "NOT ALLOWED — the licence permits verbatim copies only; changing the text is not allowed. State 'من غير أي تعديل'.",
+      "sharealike": false,
+      "verified": {
+        "status": "verified",
+        "evidence": "https://tanzil.net/docs/text_license fetched 2026-12-19: CC BY 3.0, verbatim only, source must be named with a link to tanzil.net, and the notice must be reproduced in all files containing a substantial portion of the text.",
+        "missing": null
+      }
+    },
+    {
+      "id": "tanzil-quran-data",
+      "component": "بيانات الصفحات والأجزاء والأحزاب — Tanzil quran-data.xml",
+      "used_for": "حدود الصفحات والأجزاء وأسماء السور وقت البناء (scripts/build-quran.mjs)",
+      "licence": "CC BY (كما هو مكتوب في رأس الملف نفسه)",
+      "licence_url": "https://tanzil.net/res/text/metadata/quran-data.xml",
+      "source_url": "https://tanzil.net/res/text/metadata/quran-data.xml",
+      "distribution": { "desktop": "build-time", "android": "build-time", "web": "build-time" },
+      "attribution_text_ar": "بيانات الصفحات والأجزاء والأحزاب: quran-data.xml من مشروع تنزيل — https://tanzil.net — حقوق (C) 2008-2009 Tanzil.info، رخصة CC BY.",
+      "attribution_text_en": "Quran metadata (pages, juz, hizb): quran-data.xml, (C) 2008-2009 Tanzil.info, license cc-by.",
+      "change_notice": "لا حاجة — البيانات بتتقرا زي ما هي.",
+      "sharealike": false,
+      "verified": {
+        "status": "verified",
+        "evidence": "The shipped file data/quran/quran-data.xml carries copyright=\"(C) 2008-2009 Tanzil.info\" license=\"cc-by\" in its own root element.",
+        "missing": null
+      }
+    },
+    {
+      "id": "qcf4-page-data",
+      "component": "بيانات صفحات مصحف المدينة QCF4 — pages/, index.json, verses.json, font-map.json, qbsml.json",
+      "used_for": "رسم الـ604 صفحة، خريطة الخطوط، فهرس السور/الأجزاء، وربط كل كلمة بآيتها",
+      "licence": "MIT",
+      "licence_url": "https://github.com/MohamadHajjRabee/quran-qcf4/blob/main/LICENSE.md",
+      "source_url": "https://github.com/MohamadHajjRabee/quran-qcf4",
+      "distribution": { "desktop": "bundled", "android": "bundled", "web": "bundled (chunk per page)" },
+      "attribution_text_ar": "بيانات صفحات المصحف QCF4 (مصحف المدينة، طبعة ١٤٤١هـ): مستودع quran-qcf4 — https://github.com/MohamadHajjRabee/quran-qcf4 — رخصة MIT، حقوق (c) 2026 Mohamad Hajj Rabee.",
+      "attribution_text_en": "QCF4 page data: MIT License, Copyright (c) 2026 Mohamad Hajj Rabee. The MIT grant in LICENSE.md names pages/, index.json, verses.json, font-map.json and qbsml.json explicitly.",
+      "change_notice": "مش مطلوب. لو حصل أي تحويل للبيانات (مثلاً دمج أو إعادة تنسيق) يُذكر في سطر «اللي اتغيّر».",
+      "sharealike": false,
+      "verified": {
+        "status": "verified",
+        "evidence": "LICENSE.md (fetched 2026-12-19) separates two content types and lists exactly those paths under MIT.",
+        "missing": "البيانات نفسها بتوصف تخطيط طبعة المجمع، لكن الترخيص المذكور بيغطي ملفات JSON زي ما جهّزها صاحب المستودع، مش حقوق الطبعة نفسها."
+      }
+    },
+    {
+      "id": "qcf4-fonts",
+      "component": "خطوط QCF4 — ٤٧ خط حفص + QCF4_QBSML",
+      "used_for": "رسم صفحة المصحف وأشرطة السور",
+      "licence": "غير مفتوحة — «للرسم القرآني فقط»، وإعادة التوزيع أو التعديل أو الاستخدام التجاري بدون إذن صريح من أصحاب الحقوق ممنوعة",
+      "licence_url": "https://github.com/MohamadHajjRabee/quran-qcf4/blob/main/LICENSE.md",
+      "source_url": "https://cdn.jsdelivr.net/gh/MohamadHajjRabee/quran-qcf4@5130511027e769f0a8f4eeb7f00f46bde3788d60/fonts-woff2 (desktop + android, pinned); web fetches @main with a raw.githubusercontent mirror",
+      "distribution": { "desktop": "fetched at runtime, cached in IndexedDB", "android": "fetched at runtime, cached in WebView storage", "web": "fetched at runtime from jsDelivr @main, cached by the service worker" },
+      "attribution_text_ar": "خطوط QCF4: الخط بخطاطة عثمان طه، إنتاج مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة، ونسخة WOFF2 من إعداد أحمد الغريب. الخطوط مش مفتوحة المصدر ومش مشمولة برخصة MIT، وبتتحمّل من مصدر الموزّع وقت التشغيل. مفيش عندنا إذن مكتوب من المجمع.",
+      "attribution_text_en": "QCF4 fonts: calligraphy by Uthman Taha, produced by the King Fahd Quran Complex, Madinah; WOFF2 version prepared by Ahmad ElGharib. Not open source; not covered by the MIT licence; provided solely for Quranic rendering purposes.",
+      "change_notice": "الخطوط ما بتتغيّرش وما بتتعدّلش (ولا تجزئة).",
+      "sharealike": false,
+      "verified": {
+        "status": "terms verified, permission NOT held",
+        "evidence": "Same LICENSE.md: 'The font files in fonts/ and fonts-woff2/ are not covered by the MIT license above … Redistribution, modification, or commercial use of the font files without explicit permission from the original rights holders is not permitted.'",
+        "missing": "إذن مكتوب من مجمع الملك فهد. الترخيص وصف للغرض المسموح، مش منح. أي بيع أو اشتراك أو حزمة فيها الخطوط = استخدام تجاري بدون إذن. الـweb بياخد @main مش نسخة مثبّتة، فالملفات ممكن تتغيّر تحت المستخدم."
+      }
+    },
+    {
+      "id": "qisas-anbiya",
+      "component": "قصص الأنبياء لابن كثير",
+      "used_for": "كتاب نصّي كامل داخل المكتبة، بفصول وأرقام وبحث",
+      "licence": "CC BY-SA 4.0",
+      "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "source_url": "https://ar.wikisource.org/wiki/قصص_الأنبياء_لابن_كثير/الجزء_الأول",
+      "distribution": { "desktop": "bundled", "android": "bundled", "web": "bundled" },
+      "attribution_text_ar": "قصص الأنبياء لابن كثير (ت 774هـ): النص من ويكي مصدر العربي — https://ar.wikisource.org — رخصة CC BY-SA 4.0. اللي اتغيّر: إعادة تنسيق الفقرات، وفصول بمفاتيح أرقام لأن العناوين مكررة. النص غير مشكول ومنقول كما هو.",
+      "attribution_text_en": "Qisas al-Anbiya by Ibn Kathir. Source: Arabic Wikisource (link). Licence: CC BY-SA 4.0. Changes: paragraph re-flow; chapters keyed by number because titles repeat; text is unvocalised and otherwise unmodified.",
+      "change_notice": "مطلوب: إعادة تنسيق الفقرات + مفاتيح الفصول الرقمية (موجود في النص الحالي).",
+      "sharealike": true,
+      "sharealike_scope": "النص المعدّل نفسه لازم يفضل تحت CC BY-SA 4.0، ولازم القارئ يقدر يوصل للنص بالرخصة دي. كود التطبيق مش لازم يبقى BY-SA، لأنه تجميع مش اشتقاق من النص — لكن لازم الرخصة تبان مع النص نفسه، مش بس في صفحة المصادر.",
+      "verified": {
+        "status": "verified",
+        "evidence": "Wikimedia Terms of Use §7 and ar.wikisource project licence: text is CC BY-SA 4.0. The book itself (d. 774 AH) is public domain; the transcription is what carries the licence.",
+        "missing": null
+      }
+    },
+    {
+      "id": "hadith-bukhari-muslim",
+      "component": "صحيح البخاري وصحيح مسلم",
+      "used_for": "كتب الحديث الكاملة داخل المكتبة",
+      "licence": "Unlicense (ملك عام)",
+      "licence_url": "https://unlicense.org",
+      "source_url": "https://github.com/fawazahmed0/hadith-api (editions/ara-bukhari.min.json, editions/ara-muslim.min.json)",
+      "distribution": { "desktop": "built at package time, bundled in installer", "android": "bundled (gzip assets)", "web": "built in CI, served from /library" },
+      "attribution_text_ar": "صحيح البخاري وصحيح مسلم: نصوص من fawazahmed0/hadith-api — https://github.com/fawazahmed0/hadith-api — رخصة Unlicense (ملك عام). المتن ورقم الحديث ورقم الكتاب زي ما هم. أسماء الكتب والأبواب غير موجودة في المصدر، فبتظهر بأرقامها.",
+      "attribution_text_en": "Sahih al-Bukhari and Sahih Muslim texts: fawazahmed0/hadith-api, Unlicense (public domain).",
+      "change_notice": "لا تغيير على النص. اللي مش في المصدر (أسماء الأبواب العربية) مش مكتوب عندنا.",
+      "sharealike": false,
+      "verified": {
+        "status": "verified",
+        "evidence": "Repository LICENSE is the Unlicense text (fetched 2026-12-19).",
+        "missing": null
+      }
+    },
+    {
+      "id": "hadith-other-four",
+      "component": "رياض الصالحين، بلوغ المرام، الأدب المفرد، الأربعون النووية",
+      "used_for": "كتب الحديث الأربعة الباقية في المكتبة",
+      "licence": "UNVERIFIED — مفيش ملف ترخيص في المستودع",
+      "licence_url": null,
+      "source_url": "https://github.com/AhmedBaset/hadith-json",
+      "distribution": { "desktop": "built at package time, bundled in installer", "android": "bundled (gzip assets)", "web": "built in CI, served from /library" },
+      "attribution_text_ar": "رياض الصالحين وبلوغ المرام والأدب المفرد والأربعون النووية: نصوص من AhmedBaset/hadith-json — https://github.com/AhmedBaset/hadith-json — المصدر مش بينص على ترخيص.",
+      "attribution_text_en": "Riyad al-Salihin, Bulugh al-Maram, Al-Adab al-Mufrad, Al-Arba'un al-Nawawiyya: AhmedBaset/hadith-json. No licence stated by the source.",
+      "change_notice": "غير معروف.",
+      "sharealike": null,
+      "verified": {
+        "status": "NOT VERIFIED",
+        "evidence": "GitHub API for the repo returns license: null and there is no LICENSE file (raw LICENSE → 404, 2026-12-19).",
+        "missing": "ترخيص من صاحب المستودع، أو استبدال المصدر بمصدر موثّق، أو إخراج الأربعة كتب من الحزمة."
+      }
+    },
+    {
+      "id": "tafsir-three",
+      "component": "التفسير الميسّر، تفسير السعدي، تفسير ابن كثير",
+      "used_for": "تفسير الآية داخل المصحف وصفحة المكتبة",
+      "licence": "المستودع MIT؛ نصوص التفاسير نفسها UNVERIFIED",
+      "licence_url": "https://github.com/spa5k/tafsir_api/blob/main/LICENSE",
+      "source_url": "https://github.com/spa5k/tafsir_api/tree/main/tafsir/ar-tafsir-muyassar | .../ar-tafseer-al-saddi | .../ar-tafsir-ibn-kathir",
+      "distribution": { "desktop": "built at package time, bundled in installer", "android": "bundled (gzip assets)", "web": "built in CI, served from /library" },
+      "attribution_text_ar": "التفاسير الثلاثة: التجميع من spa5k/tafsir_api — https://github.com/spa5k/tafsir_api — رخصة المستودع MIT. النصوص نفسها مصدرها Quranic Universal Library وquran.com حسب جدول الطبعات في المستودع، ولكل نص شروطه اللي لسه مش متحققة.",
+      "attribution_text_en": "Tafsir texts aggregated by spa5k/tafsir_api (MIT for the repository). The texts themselves are imported from Quranic Universal Library / quran.com per the repo's editions table; per-text terms are not verified.",
+      "change_notice": "لا تغيير على النصوص.",
+      "sharealike": null,
+      "verified": {
+        "status": "repo licence verified; text licences NOT VERIFIED; a licence label is invented in the build",
+        "evidence": "spa5k/tafsir_api LICENSE = MIT (fetched 2026-12-19); README editions table lists qul.tarteel.ai and quran.com as the source of each edition. Sabil's scripts/build-library.mjs stamps licence: 'Public / Educational' into every shipped tafsir file — that string is not a licence and must be replaced with the verified upstream terms.",
+        "missing": "شروط كل نص على حدة من QUL، وإذن/توثيق للنص الميسّر (إصدار مجمع الملك فهد)."
+      }
+    },
+    {
+      "id": "adhan-voices",
+      "component": "أصوات الأذان — بصراوي، خوج، رائس، زبيدي",
+      "used_for": "أصوات الأذان في صلاتي وفي المنبّه",
+      "licence": "UNVERIFIED — صفحة شروط IslamHouse مش موجودة",
+      "licence_url": null,
+      "source_url": "https://islamhouse.com/ar/audios/808260/ (الأذان بأصوات متعددة، ٤١ مقطع، ٢٠١٥)",
+      "distribution": { "desktop": "bundled", "android": "bundled", "web": "bundled" },
+      "attribution_text_ar": "أصوات الأذان: مجموعة «الأذان بأصوات متعددة» من IslamHouse — https://islamhouse.com/ar/audios/808260/ — بأسماء المؤذنين كما نشرها الموقع.",
+      "attribution_text_en": "Adhan audio: IslamHouse collection 'الأذان بأصوات متعددة' (41 items, 2015), named reciters as published.",
+      "change_notice": "لا تغيير على الملفات.",
+      "sharealike": null,
+      "verified": {
+        "status": "NOT VERIFIED",
+        "evidence": "The collection page exists and names each reciter. islamhouse.com/ar/terms, /en/terms, /ar/about and /en/about all return 404 (2026-12-19), so no permission statement was found.",
+        "missing": "إذن إعادة توزيع مكتوب من IslamHouse، أو استبدال الأصوات بأصوات موثّقة الرخصة."
+      }
+    },
+    {
+      "id": "adhan-takbir",
+      "component": "تكبيرة قصيرة — takbir.mp3",
+      "used_for": "نغمة/تكبير داخل الأذان",
+      "licence": "UNVERIFIED — مفيش مصدر ولا صاحب معروف",
+      "licence_url": null,
+      "source_url": null,
+      "distribution": { "desktop": "bundled", "android": "bundled", "web": "bundled" },
+      "attribution_text_ar": "تكبيرة قصيرة: ملف محلي قديم، مش منسوب لصاحبه.",
+      "attribution_text_en": "Short takbir: legacy local file, no known owner.",
+      "change_notice": null,
+      "sharealike": null,
+      "verified": {
+        "status": "NOT VERIFIED",
+        "evidence": "No source, no author, no licence anywhere in the repo; docs/licensing-gaps.md lists it as unattributed.",
+        "missing": "التوصية: يتشال من الحزمة، أو يتوثّق مصدره."
+      }
+    },
+    {
+      "id": "font-amiri-quran",
+      "component": "Amiri Quran",
+      "used_for": "الخط البديل لصفحة المصحف وعرض الآيات لما صفحة QCF مش متاحة",
+      "licence": "SIL Open Font License 1.1",
+      "licence_url": "https://openfontlicense.org",
+      "source_url": "https://github.com/aliftype/amiri",
+      "distribution": { "desktop": "bundled", "android": "bundled", "web": "bundled" },
+      "attribution_text_ar": "Amiri Quran — Copyright 2010-2022 The Amiri Quran Project Authors (https://github.com/aliftype/amiri) — SIL Open Font License 1.1، نص الرخصة كامل في assets/fonts/AmiriQuran-OFL.txt.",
+      "attribution_text_en": "Copyright 2010-2022 The Amiri Quran Project Authors. SIL Open Font License 1.1.",
+      "change_notice": "الخط مشحون زي ما هو، من غير تعديل ولا تجزئة.",
+      "sharealike": false,
+      "verified": {
+        "status": "verified",
+        "evidence": "Bundled AmiriQuran-OFL.txt carries the copyright line and the full OFL 1.1 text; upstream aliftype/amiri OFL.txt matches.",
+        "missing": null
+      }
+    },
+    {
+      "id": "font-cairo",
+      "component": "Cairo",
+      "used_for": "خط الواجهة الأساسي",
+      "licence": "SIL Open Font License 1.1",
+      "licence_url": "https://openfontlicense.org",
+      "source_url": "https://github.com/Gue3bara/Cairo (Google Fonts: https://github.com/google/fonts/tree/main/ofl/cairo)",
+      "distribution": { "desktop": "bundled", "android": "bundled", "web": "bundled" },
+      "attribution_text_ar": "Cairo — Copyright 2009 The Cairo Project Authors (https://github.com/Gue3bara/Cairo) — SIL Open Font License 1.1.",
+      "attribution_text_en": "Copyright 2009 The Cairo Project Authors. SIL Open Font License 1.1.",
+      "change_notice": "مشحون زي ما هو.",
+      "sharealike": false,
+      "verified": {
+        "status": "licence verified; licence text NOT bundled",
+        "evidence": "google/fonts ofl/cairo/OFL.txt fetched 2026-12-19: OFL 1.1, copyright 2009 The Cairo Project Authors.",
+        "missing": "ملف نص الرخصة مش موجود في الحزمة. OFL 1.1 §1 بيطلب إن نص الرخصة يروح مع الخط. المطلوب: Cairo-OFL.txt جنب الخط."
+      }
+    },
+    {
+      "id": "font-aref-ruqaa",
+      "component": "Aref Ruqaa",
+      "used_for": "خط العناوين",
+      "licence": "SIL Open Font License 1.1",
+      "licence_url": "https://openfontlicense.org",
+      "source_url": "https://github.com/aliftype/aref-ruqaa",
+      "distribution": { "desktop": "bundled", "android": "bundled", "web": "bundled" },
+      "attribution_text_ar": "Aref Ruqaa — Copyright 2015-2022 The Aref Ruqaa Project Authors (https://github.com/aliftype/aref-ruqaa)، مع Reserved Font Name EURM10 — SIL Open Font License 1.1.",
+      "attribution_text_en": "Copyright 2015-2022 The Aref Ruqaa Project Authors, with Reserved Font Name EURM10. SIL Open Font License 1.1.",
+      "change_notice": "مشحون زي ما هو، والاسم المحجوز مش مستخدم في خط مشتق.",
+      "sharealike": false,
+      "verified": {
+        "status": "licence verified; licence text NOT bundled",
+        "evidence": "aliftype/aref-ruqaa OFL.txt fetched 2026-12-19 (OFL 1.1, Reserved Font Name EURM10); the bundled TTF's own name table carries the same copyright line.",
+        "missing": "ArefRuqaa-OFL.txt مش موجود في الحزمة — نفس ملاحظة Cairo."
+      }
+    },
+    {
+      "id": "icons-artwork",
+      "component": "أيقونات التطبيق وإطار شريط السورة",
+      "used_for": "أيقونة التطبيق في التلات نسخ، وإطار شريط اسم السورة في صفحة QCF",
+      "licence": "عمل أصلي للمشروع (MIT مع كود التطبيق)",
+      "licence_url": "https://github.com/ahmed-el5hatib/sabil-app/blob/main/LICENSE",
+      "source_url": null,
+      "distribution": { "desktop": "bundled", "android": "bundled", "web": "bundled" },
+      "attribution_text_ar": "أيقونات التطبيق وإطار شريط السورة: عمل أصلي للمشروع، مرسوم بالسفج مش مقصوص من صورة المرجع.",
+      "attribution_text_en": "App icons and the surah-band frame are original project artwork (SVG drawn in-project), not cropped from the reference print.",
+      "change_notice": null,
+      "sharealike": false,
+      "verified": {
+        "status": "verified",
+        "evidence": "No icon library in any package.json; assets/icons holds only sabil-* PNGs; the band frame is drawn as SVG in Mushaf.tsx (commit b39f89c).",
+        "missing": null
+      }
+    },
+    {
+      "id": "yt-dlp",
+      "component": "yt-dlp.exe",
+      "used_for": "تنزيل الدروس والتلاوات على الديسكتوب",
+      "licence": "Unlicense (ملك عام)",
+      "licence_url": "https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE",
+      "source_url": "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe",
+      "distribution": { "desktop": "bundled in the Windows installer, SHA-256 checked against the publisher's SHA2-256SUMS at build", "android": "not used", "web": "not used" },
+      "attribution_text_ar": "yt-dlp — رخصة Unlicense (ملك عام) — https://github.com/yt-dlp/yt-dlp — بيتحمّل وقت البناء مع التحقق من بصمة SHA-256 المعلنة من الناشر.",
+      "attribution_text_en": "yt-dlp — Unlicense — bundled with the Windows installer after verifying the publisher's SHA2-256SUMS.",
+      "change_notice": "البرنامج مشحون زي ما هو.",
+      "sharealike": false,
+      "verified": {
+        "status": "verified",
+        "evidence": "yt-dlp LICENSE is the Unlicense text (fetched 2026-12-19); .github/workflows/package.yml verifies the digest before shipping.",
+        "missing": null
+      }
+    },
+    {
+      "id": "ffmpeg",
+      "component": "ffmpeg (بناء gyan.dev essentials)",
+      "used_for": "دمج الصوت والصورة في تنزيلات الدروس على ويندوز",
+      "licence": "GPL-family (حسب بناء gyan.dev) — مش مشحون مع التطبيق",
+      "licence_url": "https://www.gyan.dev/ffmpeg/builds/",
+      "source_url": "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip",
+      "distribution": { "desktop": "downloaded at runtime to the user's machine, SHA-256 pinned from the publisher's sums", "android": "not used", "web": "not used" },
+      "attribution_text_ar": "ffmpeg: بيتحمّل وقت التشغيل من gyan.dev على جهاز المستخدم، مش جزء من الحزمة، مع التحقق من بصمة SHA-256. رخصة البناء GPL.",
+      "attribution_text_en": "ffmpeg is downloaded at runtime from gyan.dev on the user's machine (not bundled), with a pinned SHA-256. The gyan essentials build is GPL-family.",
+      "change_notice": null,
+      "sharealike": false,
+      "verified": {
+        "status": "source and integrity verified; exact build licence NOT VERIFIED",
+        "evidence": "src/main/engine/install-tools.ts pins the digest from the publisher's sums; gyan.dev publishes the essentials build as GPL.",
+        "missing": "لو ffmpeg اتحطّ جوّه الحزمة يوم من الأيام، لازم مراجعة التزامات GPL قبل الشحن."
+      }
+    },
+    {
+      "id": "mp3quran",
+      "component": "تلاوات mp3quran.net (٣٠٠+ قارئ)",
+      "used_for": "بث وتنزيل التلاوات وقت التشغيل",
+      "licence": "بيان سماح على الموقع، مش رخصة",
+      "licence_url": "https://www.mp3quran.net/eng/contact-us",
+      "source_url": "https://mp3quran.net/api (API v4) / https://cdn.mp3quran.net",
+      "distribution": { "desktop": "runtime stream + user download", "android": "runtime stream + user download", "web": "runtime stream" },
+      "attribution_text_ar": "التلاوات: mp3quran.net — https://mp3quran.net — بتتبث وتتنزّل من عندهم وقت التشغيل، مفيش صوت مشحون مع التطبيق. الموقع بيقول إنه بيسمح باستخدام أي رابط من موقعه.",
+      "attribution_text_en": "Recitations served by mp3quran.net at runtime; nothing is bundled. The site's contact page states that copying material and using any URL on the site is allowed.",
+      "change_notice": null,
+      "sharealike": false,
+      "verified": {
+        "status": "statement verified; not a licence",
+        "evidence": "mp3quran.net/eng/contact-us: 'All rights are available to everyone, and we allow copying any material on the site or using any URL on the website'.",
+        "missing": "مفيش رخصة مكتوبة. البيان كفاية للاستخدام الشخصي؛ لأي استخدام تجاري يُفضل تأكيد مكتوب."
+      }
+    },
+    {
+      "id": "radio-streams",
+      "component": "إذاعات القرآن (radiojar / qurango)",
+      "used_for": "بث مباشر داخل شاشة الإذاعات",
+      "licence": "UNVERIFIED لكل بث",
+      "licence_url": null,
+      "source_url": "https://stream.radiojar.com … / https://backup.qurango.net …",
+      "distribution": { "desktop": "runtime stream", "android": "runtime stream", "web": "runtime stream" },
+      "attribution_text_ar": "الإذاعات: بث من جهات خارجية وقت التشغيل، مش متضمّن في التطبيق.",
+      "attribution_text_en": "Quran radio: third-party live streams played at runtime.",
+      "change_notice": null,
+      "sharealike": null,
+      "verified": {
+        "status": "NOT VERIFIED",
+        "evidence": "No per-station permission documented.",
+        "missing": "حق إعادة البث أو توثيق مصدر كل بث."
+      }
+    },
+    {
+      "id": "archive-ibtihalat",
+      "component": "الابتهالات — ٦٦ تسجيل من archive.org وتسجيلات يوتيوب",
+      "used_for": "شاشة الابتهالات",
+      "licence": "UNVERIFIED لكل تسجيل",
+      "licence_url": null,
+      "source_url": "https://archive.org (per item)",
+      "distribution": { "desktop": "runtime stream", "android": "runtime stream", "web": "runtime stream" },
+      "attribution_text_ar": "الابتهالات: تسجيلات من archive.org وقنوات يوتيوب، بتتقرا وقت التشغيل.",
+      "attribution_text_en": "Ibtihalat: recordings from archive.org and YouTube channels, read at runtime.",
+      "change_notice": null,
+      "sharealike": null,
+      "verified": {
+        "status": "NOT VERIFIED",
+        "evidence": "docs/licensing-gaps.md lists them as unlicensed per item.",
+        "missing": "ترخيص لكل تسجيل، أو الاكتفاء بالمصادر الموثّقة."
+      }
+    },
+    {
+      "id": "hisn-al-muslim",
+      "component": "الأذكار والأدعية — حصن المسلم",
+      "used_for": "شاشة الأذكار والسبحة والأدعية",
+      "licence": "UNVERIFIED — حقوق التجميع مش موثّقة",
+      "licence_url": null,
+      "source_url": "https://www.hisnmuslim.com",
+      "distribution": { "desktop": "bundled", "android": "bundled", "web": "bundled" },
+      "attribution_text_ar": "الأذكار والأدعية: من «حصن المسلم» للإمام سعيد بن علي بن وهف القحطاني، وكل نص معاه مرجعه.",
+      "attribution_text_en": "Adhkar and duas: from Hisn al-Muslim by Sa'id al-Qahtani, each text with its reference.",
+      "change_notice": "الاختيار والترتيب من الكتاب ومنسوب له.",
+      "sharealike": null,
+      "verified": {
+        "status": "NOT VERIFIED",
+        "evidence": "No licence statement for the compilation was found; the texts themselves are transmitted prayers.",
+        "missing": "توثيق وضع حقوق التجميع، أو الاعتماد على النص المأثور بمرجعه فقط."
+      }
+    },
+    {
+      "id": "hijridate-umm-al-qura",
+      "component": "تقويم أم القرى — بيانات مستمدة من hijridate",
+      "used_for": "التاريخ الهجري في الواجهة والورد",
+      "licence": "MIT",
+      "licence_url": "https://github.com/dralshehri/hijridate/blob/main/LICENSE",
+      "source_url": "https://github.com/dralshehri/hijridate",
+      "distribution": { "desktop": "bundled (table in src/shared/content/umm-al-qura.ts)", "android": "bundled", "web": "bundled" },
+      "attribution_text_ar": "التاريخ الهجري: تقويم أم القرى (KACST) — البيانات مستمدة من مكتبة hijridate برخصة MIT — https://github.com/dralshehri/hijridate.",
+      "attribution_text_en": "Hijri dates: Umm al-Qura (KACST) data as provided by hijridate, MIT.",
+      "change_notice": "البيانات اتحوّلت لجدول ثابت داخل الكود.",
+      "sharealike": false,
+      "verified": {
+        "status": "licence verified; derivation path NOT VERIFIED",
+        "evidence": "hijridate LICENSE = MIT (fetched 2026-12-19).",
+        "missing": "مش واضح هل الجدول المشحون مأخوذ حرفيًا من hijridate ولا مكتوب لوحده؛ لو مأخوذ، سطر الإسناد كفاية."
+      }
+    },
+    {
+      "id": "youtube-lessons",
+      "component": "دروس المشايخ وقنواتهم (يوتيوب)",
+      "used_for": "كتالوج الدروس والتشغيل والتنزيل الشخصي",
+      "licence": "محتوى أصحابه — بيتعرض من عندهم، مش بيتنشر",
+      "licence_url": "https://www.youtube.com/t/terms",
+      "source_url": "https://www.youtube.com (channels, playlists, RSS feeds)",
+      "distribution": { "desktop": "runtime (stream/download via yt-dlp); thumbnails cached on device", "android": "runtime; thumbnails cached", "web": "runtime (embedded player); thumbnails from i.ytimg.com" },
+      "attribution_text_ar": "الدروس والبودكاستات: المحتوى ملك أصحابه وبيتعرض من قنواتهم الرسمية. التطبيق مش بيستضيف ولا بيعيد نشر أي مادة، والتنزيل للاستخدام الشخصي. الصور المصغّرة مش موجودة في المستودع.",
+      "attribution_text_en": "Lessons and podcasts belong to their owners and are shown from their official channels; nothing is re-hosted.",
+      "change_notice": null,
+      "sharealike": false,
+      "verified": {
+        "status": "verified as a description, not a licence",
+        "evidence": "NOTICE files already say this; repo contains no YouTube thumbnails (docs/screenshots only).",
+        "missing": null
+      }
+    },
+    {
+      "id": "npm-and-electron",
+      "component": "حزم التطوير — Electron، React، Vite، electron-updater وغيرها",
+      "used_for": "بناء التطبيقات التلاتة",
+      "licence": "MIT / Apache-2.0 / BSD حسب الحزمة",
+      "licence_url": "per package",
+      "source_url": "package.json in each repo",
+      "distribution": { "desktop": "bundled (Electron runtime includes Chromium third-party licences in LICENSES.chromium.html)", "android": "bundled into the WebView bundle", "web": "bundled into the site" },
+      "attribution_text_ar": "مكتبات البناء والتشغيل: Electron وReact وVite وغيرها برخص MIT/Apache-2.0/BSD، ونصوص تراخيص Chromium بتيجي جوّه مثبّت الديسكتوب في LICENSES.chromium.html.",
+      "attribution_text_en": "Build and runtime packages are MIT/Apache-2.0/BSD; Electron ships Chromium's third-party licence file inside the Windows installer.",
+      "change_notice": null,
+      "sharealike": false,
+      "verified": {
+        "status": "verified by package metadata",
+        "evidence": "package.json dependency lists in the three repos.",
+        "missing": null
+      }
+    }
+  ],
+  "open_risks": [
+    "QCF4 fonts: no permission from the King Fahd Complex. Blocks any paid or commercial release, and blocks bundling the fonts.",
+    "AhmedBaset/hadith-json: four books with no licence at all. Either get one, replace the source, or drop the books.",
+    "Tafsir texts: the aggregator is MIT but the texts come from QUL/quran.com with per-resource terms that are not verified, and the build stamps them with an invented label 'Public / Educational' that is not a licence.",
+    "IslamHouse adhan voices: no terms page reachable, so no redistribution permission is documented.",
+    "takbir.mp3: no owner, no source. Remove it.",
+    "Web build fetches QCF fonts from @main while desktop and Android pin a commit: the same page can render from different font bytes on different builds, and the source can change under the user.",
+    "Cairo and Aref Ruqaa OFL text files are missing from every build, which OFL 1.1 §1 requires alongside the font.",
+    "None of the three NOTICE files is generated from a single source, which is how they drifted apart."
+  ]
+}
