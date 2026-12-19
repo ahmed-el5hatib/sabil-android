@@ -1,6 +1,6 @@
 {
   "repo": "https://github.com/ahmed-el5hatib/sabil-app.git",
-  "commit": "4d3abba69c945def16f0d4907f76166baf3f08be",
+  "commit": "2a0ba3f75fdce0e34654a37a0fd05990fa6848e9",
   "files": {
     "src/renderer/src/components/DownloadTray.tsx": "ba29206c0f919b7217321d2c428b1e36804312c39526db86547db3dbe4cf62b2",
     "src/renderer/src/components/EmptyState.tsx": "8fffd748be489d312868f33fc8541c293b4d8c99cd79845295d0ea1e057861b1",
