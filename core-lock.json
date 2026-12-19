@@ -1,6 +1,6 @@
 {
   "repo": "https://github.com/ahmed-el5hatib/sabil-app.git",
-  "commit": "3a5f2b1ee8eb0e9261ba984beb3754776b429339",
+  "commit": "4a4e53a3d43c23ae7bbfb77e65e676e918754fee",
   "files": {
     "docs/arabic-numbers.md": "33c1ca3d863732a209fbb667e5f3633a7a0ddf9e1be760ca1e331ff0d2fa3437",
     "scripts/build-library.mjs": "ff62ee5b3fddb7e10e94408a8b2ae484c0618f2a5fd4b7ea01e048b06f85bd11",
@@ -62,7 +62,7 @@
     "src/renderer/src/components/QcfPage.tsx": "3d9b99483a895d499a2a2c53b71df3f3dc245845d806b6d06e52114630ed6f5e",
     "src/shared/qcf4.ts": "a17680914f0e474331b2942e5e91d8a4afc86011b3f2fea178ddc97dcc055603",
     "src/renderer/src/lib/format.ts": "4d71e3512270f86fd09b6eaa0195f719b46b7b7b40651026cbf44d5c73400db6",
-    "src/renderer/src/styles.css": "d6e144f07a1429f539e768fccdfe4e8420495274576cfd44cb93fa481a9e8ea9",
+    "src/renderer/src/styles.css": "270b7bee994767c4fd3e40c0f72955b9c8ca28da99313e34fd135fd8d43d3077",
     "src/renderer/src/components/Adhkari.tsx": "39ab83ad979e25e7f3c141ad63b3c5d01320bc200821af0cd4a91a8223c24f94",
     "src/renderer/src/components/DownloadDialog.tsx": "de32f7eeb3ab4ea93ce93543970a2080ce1d65ca3efbabfb04ade81222988ad4",
     "src/renderer/src/components/Duas.tsx": "c775e97e7ff069659d5cbc1d3d633d410eb759742ce2178342be950f1fe9e5f2",
@@ -73,7 +73,7 @@
     "src/renderer/src/components/Landing.tsx": "cc75e62db9a82c223ff7086a30d44f7be7538d949f0140a4f2f5a72a2301cb4c",
     "src/renderer/src/components/Library.tsx": "09c1e74a88b1f48dbede923ac0b7b40412693bea38d9a726e4c8d65174d20386",
     "src/renderer/src/components/Logo.tsx": "826d19b5ad5c2135dab90814121e969edcfc9e0ec079d23c90fd140caf9c35b3",
-    "src/renderer/src/components/Mushaf.tsx": "9abdbabd9852d614631e690a52831e91ac557d65c1292be2f7332f91b1bac94b",
+    "src/renderer/src/components/Mushaf.tsx": "8a990b9f9d96e9a9939f5779e4e91ed0ae4e60e3d08a5324c0a04e70ad0f95ed",
     "src/renderer/src/components/MyBooks.tsx": "40e487cad9a1c052459b02f8d5a857f1741e859d2821888149936587316ac60b",
     "src/renderer/src/components/Num.tsx": "07c14dd0676c4d33d7585654af665a10372964fd3ddca6a1b8474e6e108f017c",
     "src/renderer/src/components/Player.tsx": "b1842f80dfe5c49172252de6b07468cb0acd7b6c43d4644da3792dfcc32c86f1",
