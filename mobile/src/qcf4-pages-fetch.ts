@@ -28,3 +28,27 @@ export async function loadQcfPage(page: number): Promise<QcfPage | null> {
     return null
   }
 }
+
+/**
+ * حدود كتلة النص في الطبعة لصفحة فيها رأس سورة: [أول حبر، آخر حبر، عدد
+ * السطور] كنسبة من ارتفاع الصفحة. null للصفحات العادية.
+ *
+ * الملف بيتنسخ جنب الصفحات في www/qcf4/frames.json. أول نداء بيرجّع null
+ * لحد ما الملف يوصل، وبعدها القيمة بتتخزن.
+ */
+let frames: Record<string, number[]> | null = null
+let framesStarted = false
+
+export function qcfFrame(page: number): number[] | null {
+  if (!frames && !framesStarted) {
+    framesStarted = true
+    void fetch(new URL('qcf4/frames.json', document.baseURI))
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data === 'object') frames = data as Record<string, number[]>
+      })
+      .catch(() => undefined)
+  }
+  if (!frames) return null
+  return frames[String(page)] ?? null
+}

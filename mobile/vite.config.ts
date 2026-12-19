@@ -22,6 +22,11 @@ const copyQcfPages = () => ({
       fs.copyFileSync(path.join(pagesSrc, file), path.join(out, file))
       n++
     }
+    // حدود كتلة النص لصفحات رأس السورة: جنب الصفحات عشان تتقرأ من الجهاز.
+    const framesFile = path.join(path.dirname(pagesSrc), 'frames.json')
+    if (fs.existsSync(framesFile)) {
+      fs.copyFileSync(framesFile, path.join(path.dirname(out), 'frames.json'))
+    }
     console.log(`[qcf4] ${n} صفحة اتنسخت في ${out}`)
   }
 })
