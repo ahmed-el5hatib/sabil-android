@@ -1,6 +1,6 @@
 {
   "repo": "https://github.com/ahmed-el5hatib/sabil-app.git",
-  "commit": "11623cc9f2547f020756132e5c1610f5193f6eda",
+  "commit": "c9c1f35a8350236d63606b4c98511eb6771ed24e",
   "files": {
     "docs/arabic-numbers.md": "33c1ca3d863732a209fbb667e5f3633a7a0ddf9e1be760ca1e331ff0d2fa3437",
     "scripts/build-library.mjs": "ff62ee5b3fddb7e10e94408a8b2ae484c0618f2a5fd4b7ea01e048b06f85bd11",
@@ -59,7 +59,7 @@
     "src/renderer/src/lib/adhan-engine.ts": "05dfd17d82a1c6471354caeae49e6b9acad16262ab0912531ec69333e275fa2c",
     "src/renderer/src/lib/arabic.ts": "5488d3e2f97585a397359a705387e4401c2ada9e202ef0a008770832ad9fe008",
     "src/renderer/src/lib/waqf.tsx": "4c18ce0022d09615a1d9d292ba260c5c85527e47f9ffa713ababf0bafdd27bd6",
-    "src/renderer/src/lib/qcf4-pages.ts": "f6780ec116eef049a9404a904dc034932a0aa52145839d951fac1615fa6cb57b",
+    "src/renderer/src/lib/qcf4-pages.ts": "67be9ea19af56bb7406d8cb8730b0c34753170a7655442eed8d7830d03824156",
     "src/renderer/src/lib/qcf4-fonts.ts": "6049635184caa6110cd2a04aad021af240b92e09e9b59429271fcbe93dd4888b",
     "src/renderer/src/components/QcfPage.tsx": "20a24217ec7e01150ce715595a36774eb3e84d0b3a8164c83c1a37b6bd738af4",
     "src/shared/qcf4.ts": "a17680914f0e474331b2942e5e91d8a4afc86011b3f2fea178ddc97dcc055603",
