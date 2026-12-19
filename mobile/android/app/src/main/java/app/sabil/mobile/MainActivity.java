@@ -530,17 +530,16 @@ public class MainActivity extends Activity {
     if (w == null) return;
     View decor = w.getDecorView();
     if (on) {
-      // وضع القراءة الكامل: الشريط العلوي بيتخفي كخاصية نافذة، وشريط التنقل بيتخفي
-      // بالرايات القديمة من غير طلب الوضع الغامر من النظام. لما بنطلب الغمر عبر
-      // WindowInsetsController أندرويد بيفتح شرحه «Viewing full screen» فوق أول
-      // تلت الشاشة، وده بالظبط مكان زراير خروج/تلاوة/⋮ بتاعة المصحف.
+      // وضع القراءة الكامل: الشريط العلوي بيتخفي كخاصية نافذة، وشريط التنقل بيتخفّت
+      // بـ LOW_PROFILE بدل ما يتشال. أي طلب لإخفاء شريط (غمر أو HIDE_NAVIGATION)
+      // بيخلي أندرويد يفتح شرحه «Viewing full screen» فوق أول تلت الشاشة، وده بالظبط
+      // مكان زراير خروج/تلاوة/⋮ بتاعة المصحف.
       w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
       if (decor != null) {
         decor.setSystemUiVisibility(
-            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            View.SYSTEM_UI_FLAG_LOW_PROFILE
                 | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                 | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
         );
       }
     } else {
