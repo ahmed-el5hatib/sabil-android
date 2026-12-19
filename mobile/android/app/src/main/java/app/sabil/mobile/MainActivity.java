@@ -129,7 +129,9 @@ public class MainActivity extends Activity {
     settings.setAllowContentAccess(false);
     settings.setSupportZoom(false);
     settings.setBuiltInZoomControls(false);
-    settings.setTextZoom(100);
+    // بنحترم مقاس خط النظام: setTextZoom(100) كان بيلغي إعداد المستخدم
+    // فمحدش يقدر يكبّر الواجهة. القيمة 0 = نسبة النظام زي ما هي.
+    settings.setTextZoom(0);
     settings.setMediaPlaybackRequiresUserGesture(false);
     settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 

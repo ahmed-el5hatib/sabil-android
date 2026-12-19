@@ -6,6 +6,10 @@ name: mobile-verify
 on:
   workflow_dispatch:
     inputs:
+      release:
+        description: 'release build (requires the real signing key)'
+        type: boolean
+        default: false
       ref:
         description: Branch or tag to build and test
         required: true
@@ -50,8 +54,11 @@ jobs:
           if [ -n "$KEYSTORE_B64" ]; then
             printf '%s' "$KEYSTORE_B64" | base64 -d > mobile/android/keystore/sabil.jks
             echo "signing key written"
+          elif [ "${{ inputs.release }}" = "true" ]; then
+            echo "::error::release build without SABIL_KEYSTORE_BASE64 — a throwaway key would make the APK un-updatable"
+            exit 1
           else
-            echo "::warning::no signing key in secrets; a throwaway key signs this test build"
+            echo "::warning::device-check build only: throwaway key, never publish this APK"
           fi
 
       - name: fetch the published apk

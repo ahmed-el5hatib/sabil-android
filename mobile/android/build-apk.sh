@@ -176,6 +176,12 @@ KEYSTORE_PASSWORD="${SABIL_KEYSTORE_PASSWORD:-}"
 
 if [ -z "$KEYSTORE_PASSWORD" ] || [ ! -f "$KEYSTORE" ]; then
   KEYSTORE="$HERE/keystore/sabil-debug.jks"
+  if [ "${SABIL_ALLOW_THROWAWAY:-0}" != "1" ]; then
+    echo "خطأ: مفيش مفتاح توقيع حقيقي (SABIL_KEYSTORE / SABIL_KEYSTORE_PASSWORD)." >&2
+    echo "التوقيع بمفتاح مؤقت بيمنع التحديث (Updater بيرفض توقيع مختلف)." >&2
+    echo "لو ده بناء فحص جهاز بس: SABIL_ALLOW_THROWAWAY=1" >&2
+    exit 1
+  fi
   KEYSTORE_PASSWORD="android"
   if [ ! -f "$KEYSTORE" ]; then
     mkdir -p "$(dirname "$KEYSTORE")"
