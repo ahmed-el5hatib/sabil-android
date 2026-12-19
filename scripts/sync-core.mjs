@@ -83,6 +83,10 @@ const CORE_FILES = [
   'src/renderer/src/lib/adhan-engine.ts',
   'src/renderer/src/lib/arabic.ts',
   'src/renderer/src/lib/waqf.tsx',
+  'src/renderer/src/lib/qcf4-pages.ts',
+  'src/renderer/src/lib/qcf4-fonts.ts',
+  'src/renderer/src/components/QcfPage.tsx',
+  'src/shared/qcf4.ts',
   'src/renderer/src/lib/format.ts',
   'src/renderer/src/styles.css',
   'src/renderer/src/components/Adhkari.tsx',
@@ -105,6 +109,23 @@ const CORE_FILES = [
   'src/renderer/src/components/ShareCard.tsx',
   'src/renderer/src/components/Thumb.tsx'
 ]
+
+/** مجلدات بتتزامن كاملة (بيانات صفحات QCF4 وخطوطها). */
+const CORE_DIRS = ['src/shared/content/qcf4']
+
+function listDirFiles(root, rel) {
+  const out = []
+  const walk = (sub) => {
+    const full = path.join(root, rel, sub)
+    for (const entry of fs.readdirSync(full, { withFileTypes: true })) {
+      const next = sub ? path.join(sub, entry.name) : entry.name
+      if (entry.isDirectory()) walk(next)
+      else out.push(path.join(rel, next))
+    }
+  }
+  walk('')
+  return out.sort()
+}
 
 function fail(message) {
   console.error(`\n[sync-core] FAILED: ${message}\n`)
@@ -211,7 +232,9 @@ function runUpdate(source) {
   if (dirty) fail(`Refusing to update core-lock.json from dirty sabil-app working tree:\n${dirty}`)
   const commit = git(dir, ['rev-parse', 'HEAD'])
   const files = {}
-  for (const rel of CORE_FILES) {
+  const allFiles = [...CORE_FILES]
+  for (const dirRel of CORE_DIRS) allFiles.push(...listDirFiles(dir, dirRel))
+  for (const rel of allFiles) {
     const full = path.join(dir, rel)
     if (!fs.existsSync(full)) fail(`Core file not found in source repo: ${rel}`)
     files[rel] = sha256File(full)
@@ -223,7 +246,7 @@ function runUpdate(source) {
   }
   fs.writeFileSync(LOCK_PATH, JSON.stringify(lock, null, 2) + '\n')
   copyAndVerify(dir, lock)
-  console.log(`[sync-core] Updated core-lock.json to ${commit} (${CORE_FILES.length} files) and synced core/.`)
+  console.log(`[sync-core] Updated core-lock.json to ${commit} (${Object.keys(files).length} files) and synced core/.`)
 }
 
 function runSync(explicitSource) {
