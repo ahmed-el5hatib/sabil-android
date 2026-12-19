@@ -530,24 +530,31 @@ public class MainActivity extends Activity {
     if (w == null) return;
     View decor = w.getDecorView();
     if (on) {
-      // وضع القراءة الكامل: الشريط العلوي بيتخفي كخاصية نافذة، وشريط التنقل بيتخفّت
-      // بـ LOW_PROFILE بدل ما يتشال. أي طلب لإخفاء شريط (غمر أو HIDE_NAVIGATION)
-      // بيخلي أندرويد يفتح شرحه «Viewing full screen» فوق أول تلت الشاشة، وده بالظبط
-      // مكان زراير خروج/تلاوة/⋮ بتاعة المصحف.
-      w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-      if (decor != null) {
-        decor.setSystemUiVisibility(
-            View.SYSTEM_UI_FLAG_LOW_PROFILE
-                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-        );
+      // وضع القراءة: الشريط العلوي بس هو اللي بيتخفي، وشريط التنقل بيفضل زي ما هو.
+      // إخفاء شريط التنقل هو اللي بيخلي أندرويد يفتح شرحه «Viewing full screen» فوق
+      // أول تلت الشاشة — بالظبط مكان زراير خروج/تلاوة/⋮ بتاعة المصحف. وإخفاء الشريط
+      // العلوي براية النافذة القديمة كان بيزح الترطيب لفوق فبيقطع صف «خروج».
+      if (Build.VERSION.SDK_INT >= 30) {
+        WindowInsetsController ctrl = w.getInsetsController();
+        if (ctrl != null) {
+          ctrl.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_DEFAULT);
+          ctrl.hide(WindowInsets.Type.statusBars());
+        }
+      } else {
+        w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        if (decor != null) {
+          decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN);
+        }
       }
     } else {
       w.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
       if (decor != null) decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
       if (Build.VERSION.SDK_INT >= 30) {
         WindowInsetsController ctrl = w.getInsetsController();
-        if (ctrl != null) ctrl.show(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+        if (ctrl != null) {
+          ctrl.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_DEFAULT);
+          ctrl.show(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
+        }
       }
     }
   }
