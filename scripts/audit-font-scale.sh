@@ -10,12 +10,17 @@ open() {
   adb shell am force-stop "$PACKAGE" > /dev/null 2>&1 || true
   sleep 1
   adb shell am start -W -n "$PACKAGE/.MainActivity" -e sabilQuery "$1" > /dev/null 2>&1 || true
-  sleep 3
+  sleep 6
+  # لو ظهر أي حوار نظام، اقفله
+  adb shell input keyevent KEYCODE_BACK > /dev/null 2>&1 || true
+  sleep 1
 }
 
 adb wait-for-device
 adb uninstall "$PACKAGE" > /dev/null 2>&1 || true
 adb install -r /tmp/sabil.apk || exit 1
+# إذن الإشعارات بيتغطى قبل الفتح، وإلا حوار النظام بيغطي الشاشة
+adb shell pm grant "$PACKAGE" android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || true
 
 # ١) المقاس الافتراضي
 adb shell settings put system font_scale 1.0
