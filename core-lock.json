@@ -1,13 +1,13 @@
 {
   "repo": "https://github.com/ahmed-el5hatib/sabil-app.git",
-  "commit": "00a01a170bfbb6a31188f0c06f9a141e773a1672",
+  "commit": "6885a47815f0463b8caa90273e58985795fc1a5f",
   "files": {
     "docs/arabic-numbers.md": "33c1ca3d863732a209fbb667e5f3633a7a0ddf9e1be760ca1e331ff0d2fa3437",
     "scripts/build-library.mjs": "ff62ee5b3fddb7e10e94408a8b2ae484c0618f2a5fd4b7ea01e048b06f85bd11",
     "src/shared/arabic.ts": "7836a514ce0e59ab2624e414bf1cefd6c4decd16b265c5a0b8d784c5035a02f3",
     "src/shared/adhkar-log.ts": "cba7154e2a85004f28f03c759eef74d8db3ec96ee74a02733d105b3586b79f99",
     "src/shared/lessons-order.ts": "58e32f197639d813975a639bef2f2e9794fb4ec6f6d717bd27d542f672da8cf8",
-    "src/shared/sources.ts": "e5963e0493d891953b72aa8704baaea3c7a29b70e8dd89112f374a250a2932fd",
+    "src/shared/sources.ts": "be888e959928517b47619076a19aec847602462138e7327df884041ccf07ac52",
     "src/shared/tool-sources.ts": "e448aa74a92f650d74a38b91fab6dd90080f66991f0f038a554bde8be8b79417",
     "src/shared/video-plan.ts": "7bb4159e130b12c36eb0952bf7a1e12efff418381cc74bcb3c19fd41a43732c6",
     "src/shared/archive.ts": "8992a52f708fd068b54306f0496272a87379059308f637fc0dd8ed5a756371ca",
