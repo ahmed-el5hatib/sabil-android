@@ -1,8 +1,30 @@
 import { fileURLToPath } from 'node:url'
+import * as fs from 'node:fs'
+import * as path from 'node:path'
 import { defineConfig } from 'vite'
 
 const dep = (name: string): string => fileURLToPath(new URL(`./node_modules/${name}`, import.meta.url))
 const coreRoot = fileURLToPath(new URL('../core', import.meta.url))
+const pagesSrc = path.join(coreRoot, 'src/shared/content/qcf4/pages')
+
+/**
+ * بيانات الصفحات بتتنسخ كملفات JSON جنب التطبيق بدل ما تتحقن في app.js،
+ * والتطبيق بيجيبها من الجهاز وقت فتح الصفحة.
+ */
+const copyQcfPages = () => ({
+  name: 'sabil-qcf-pages',
+  writeBundle(options: { dir?: string }) {
+    const out = path.join(options.dir ?? 'android/app/src/main/assets/www', 'qcf4/pages')
+    fs.mkdirSync(out, { recursive: true })
+    let n = 0
+    for (const file of fs.readdirSync(pagesSrc)) {
+      if (!file.endsWith('.json')) continue
+      fs.copyFileSync(path.join(pagesSrc, file), path.join(out, file))
+      n++
+    }
+    console.log(`[qcf4] ${n} صفحة اتنسخت في ${out}`)
+  }
+})
 
 /**
  * Classic deferred script output so WebView works cleanly on both the virtual
@@ -22,11 +44,16 @@ const classicScript = () => ({
 
 export default defineConfig({
   base: './',
-  plugins: [classicScript()],
+  plugins: [classicScript(), copyQcfPages()],
   resolve: {
     dedupe: ['react', 'react-dom'],
     alias: [
       { find: '@core', replacement: coreRoot },
+      // صفحات QCF4 من ملفات منفصلة على أندرويد (الديسكتوب بيفضل على الباندل).
+      {
+        find: /^\.\.\/lib\/qcf4-pages$/,
+        replacement: fileURLToPath(new URL('./src/qcf4-pages-fetch.ts', import.meta.url))
+      },
       { find: /^react$/, replacement: dep('react') },
       { find: /^react\/jsx-runtime$/, replacement: dep('react/jsx-runtime') },
       { find: /^react\/jsx-dev-runtime$/, replacement: dep('react/jsx-dev-runtime') },
