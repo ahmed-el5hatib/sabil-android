@@ -1,6 +1,6 @@
 {
   "repo": "https://github.com/ahmed-el5hatib/sabil-app.git",
-  "commit": "1671789f872adacd129b7c69083bb41b9da5c0da",
+  "commit": "a561879a9dd37f6f23dd93ed70dd4cc4e18a0022",
   "files": {
     "src/renderer/src/assets/fonts/AmiriQuran-OFL.txt": "b32e3b24e2a943b8acbf6ab8d5499bfed737d5176091b7341a8c1e7fbcdeb0fa",
     "src/renderer/src/assets/fonts/Cairo-OFL.txt": "ce39edb04b690f144cd40dc59a1be26dcb089e539c8118289d1081cde4449d6f",
@@ -65,7 +65,7 @@
     "src/renderer/src/components/QcfPage.tsx": "9460aaf944927d1d52a1d7adae85f0389e172fae3ed8890e7e2af6bdcc7479c3",
     "src/shared/qcf4.ts": "a17680914f0e474331b2942e5e91d8a4afc86011b3f2fea178ddc97dcc055603",
     "src/renderer/src/lib/format.ts": "4d71e3512270f86fd09b6eaa0195f719b46b7b7b40651026cbf44d5c73400db6",
-    "src/renderer/src/styles.css": "e10e2c103689c1c9d5ece6ecef83c4591cfbc3bd2c30305e355dce06a9e3ba6b",
+    "src/renderer/src/styles.css": "98e60771e6fccb42cd9c053c9ed2fb577bf00681a56614957a6b08622ee52f0d",
     "src/renderer/src/components/Adhkari.tsx": "39ab83ad979e25e7f3c141ad63b3c5d01320bc200821af0cd4a91a8223c24f94",
     "src/renderer/src/components/DownloadDialog.tsx": "de32f7eeb3ab4ea93ce93543970a2080ce1d65ca3efbabfb04ade81222988ad4",
     "src/renderer/src/components/Duas.tsx": "c775e97e7ff069659d5cbc1d3d633d410eb759742ce2178342be950f1fe9e5f2",
