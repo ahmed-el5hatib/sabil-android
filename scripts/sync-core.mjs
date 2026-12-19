@@ -78,7 +78,6 @@ const CORE_FILES = [
   'src/renderer/src/assets/adhan/zaubaidi.mp3',
   'src/renderer/src/assets/adhan/basrawi.mp3',
   'src/renderer/src/assets/adhan/khouj.mp3',
-  'src/renderer/src/assets/adhan/takbir.mp3',
   'src/shared/history.ts',
   'src/shared/content/umm-al-qura.ts',
   'src/renderer/src/components/PrayerHistory.tsx',
