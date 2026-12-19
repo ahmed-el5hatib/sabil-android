@@ -529,11 +529,20 @@ public class MainActivity extends Activity {
     Window w = getWindow();
     if (w == null) return;
     View decor = w.getDecorView();
+    // وضع القراءة: الشاشة كلها للصفحة.
+    // ١) النافذة بتدخل منطقة الكاميرا/النوتش — من غير كده أندرويد بيسيب شريط أسود فوق
+    //    والصفحة بتبدأ تحته (شريط فاضي فوق شريط الأدوات).
+    // ٢) الشريط العلوي بس هو اللي بيتخفي؛ شريط التنقل بيفضل ظاهر لأن إخفاءه هو اللي
+    //    بيخلي أندرويد يفتح شرح «Viewing full screen» فوق أول تلت الشاشة — مكان زراير
+    //    خروج/تلاوة/⋮ بالظبط.
+    if (Build.VERSION.SDK_INT >= 28) {
+      WindowManager.LayoutParams lp = w.getAttributes();
+      lp.layoutInDisplayCutoutMode = on
+          ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+          : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT;
+      w.setAttributes(lp);
+    }
     if (on) {
-      // وضع القراءة: الشريط العلوي بس هو اللي بيتخفي، وشريط التنقل بيفضل زي ما هو.
-      // إخفاء شريط التنقل هو اللي بيخلي أندرويد يفتح شرحه «Viewing full screen» فوق
-      // أول تلت الشاشة — بالظبط مكان زراير خروج/تلاوة/⋮ بتاعة المصحف. وإخفاء الشريط
-      // العلوي براية النافذة القديمة كان بيزح الترطيب لفوق فبيقطع صف «خروج».
       if (Build.VERSION.SDK_INT >= 30) {
         WindowInsetsController ctrl = w.getInsetsController();
         if (ctrl != null) {
@@ -557,6 +566,10 @@ public class MainActivity extends Activity {
         }
       }
     }
+    // إعادة حساب الحدود فورًا بعد تغيير الشرائط، عشان الويب فيو ياخد الارتفاع الجديد
+    // وميفضلش محجوز له شريط فوق.
+    if (decor != null) decor.requestApplyInsets();
+    if (web != null) web.requestLayout();
   }
 
   @Override
