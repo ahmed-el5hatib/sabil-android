@@ -125,7 +125,8 @@ if [ ! -f "$APP/src/main/assets/www/index.html" ]; then
 fi
 # The five named muezzin recordings the shared core ships; the old three
 # (makkah/madinah/calm) were replaced upstream in the core at v0.41.0.
-for voice in rais zaubaidi basrawi khouj takbir; do
+# takbir.mp3 اتشال من الكور (بلا مصدر ولا صاحب) — شوف NOTICE
+for voice in rais zaubaidi basrawi khouj; do
   if [ ! -f "$APP/src/main/assets/www/assets/$voice.mp3" ]; then
     echo "missing bundled adhan asset $voice.mp3 in $APP/src/main/assets/www/assets" >&2
     exit 1
