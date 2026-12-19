@@ -1,6 +1,6 @@
 {
   "repo": "https://github.com/ahmed-el5hatib/sabil-app.git",
-  "commit": "116e14441222e1d52ee3ea174c1f52fb0d1f79cf",
+  "commit": "813fb447c8b85f377fbd2b2a08331ef692deae1c",
   "files": {
     "docs/arabic-numbers.md": "33c1ca3d863732a209fbb667e5f3633a7a0ddf9e1be760ca1e331ff0d2fa3437",
     "scripts/build-library.mjs": "ff62ee5b3fddb7e10e94408a8b2ae484c0618f2a5fd4b7ea01e048b06f85bd11",
@@ -58,9 +58,9 @@
     "src/renderer/src/components/PrayerHistory.tsx": "c02165edb8b51c1c6cd2842566fe050e08f8b10263fae3326747da02be3c3bef",
     "src/renderer/src/lib/adhan-engine.ts": "05dfd17d82a1c6471354caeae49e6b9acad16262ab0912531ec69333e275fa2c",
     "src/renderer/src/lib/arabic.ts": "5488d3e2f97585a397359a705387e4401c2ada9e202ef0a008770832ad9fe008",
-    "src/renderer/src/lib/waqf.tsx": "a12a7feb3969572cd7978fdbce7213ef9a165d101be7a524998cb064b41df5eb",
+    "src/renderer/src/lib/waqf.tsx": "4c18ce0022d09615a1d9d292ba260c5c85527e47f9ffa713ababf0bafdd27bd6",
     "src/renderer/src/lib/format.ts": "4d71e3512270f86fd09b6eaa0195f719b46b7b7b40651026cbf44d5c73400db6",
-    "src/renderer/src/styles.css": "b6e8d1829ed58dd3f8599ec2674a6b78cf7222b2800b8b47e96632232550b5af",
+    "src/renderer/src/styles.css": "96404abbf368626305bac84b47696b2665e49c2cdff35e77837a5b22ace6eec8",
     "src/renderer/src/components/Adhkari.tsx": "39ab83ad979e25e7f3c141ad63b3c5d01320bc200821af0cd4a91a8223c24f94",
     "src/renderer/src/components/DownloadDialog.tsx": "de32f7eeb3ab4ea93ce93543970a2080ce1d65ca3efbabfb04ade81222988ad4",
     "src/renderer/src/components/Duas.tsx": "c775e97e7ff069659d5cbc1d3d633d410eb759742ce2178342be950f1fe9e5f2",
