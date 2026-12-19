@@ -1,6 +1,6 @@
 {
   "repo": "https://github.com/ahmed-el5hatib/sabil-app.git",
-  "commit": "4992be804a4958ba2fea1f39c7c732439352cbb4",
+  "commit": "3a5f2b1ee8eb0e9261ba984beb3754776b429339",
   "files": {
     "docs/arabic-numbers.md": "33c1ca3d863732a209fbb667e5f3633a7a0ddf9e1be760ca1e331ff0d2fa3437",
     "scripts/build-library.mjs": "ff62ee5b3fddb7e10e94408a8b2ae484c0618f2a5fd4b7ea01e048b06f85bd11",
@@ -62,7 +62,7 @@
     "src/renderer/src/components/QcfPage.tsx": "3d9b99483a895d499a2a2c53b71df3f3dc245845d806b6d06e52114630ed6f5e",
     "src/shared/qcf4.ts": "a17680914f0e474331b2942e5e91d8a4afc86011b3f2fea178ddc97dcc055603",
     "src/renderer/src/lib/format.ts": "4d71e3512270f86fd09b6eaa0195f719b46b7b7b40651026cbf44d5c73400db6",
-    "src/renderer/src/styles.css": "6e677300ca5bf535d1e3a09ba3eb3b780f484ce534d0ca60969c97c69f2332a7",
+    "src/renderer/src/styles.css": "d6e144f07a1429f539e768fccdfe4e8420495274576cfd44cb93fa481a9e8ea9",
     "src/renderer/src/components/Adhkari.tsx": "39ab83ad979e25e7f3c141ad63b3c5d01320bc200821af0cd4a91a8223c24f94",
     "src/renderer/src/components/DownloadDialog.tsx": "de32f7eeb3ab4ea93ce93543970a2080ce1d65ca3efbabfb04ade81222988ad4",
     "src/renderer/src/components/Duas.tsx": "c775e97e7ff069659d5cbc1d3d633d410eb759742ce2178342be950f1fe9e5f2",
