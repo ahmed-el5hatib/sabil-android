@@ -83,6 +83,7 @@ const CORE_FILES = [
   'src/renderer/src/lib/arabic.ts',
   'src/renderer/src/lib/qcf4-pages.ts',
   'src/renderer/src/lib/qcf4-fonts.ts',
+  'src/renderer/src/lib/mushaf-spread.ts',
   'src/renderer/src/components/QcfPage.tsx',
   'src/shared/qcf4.ts',
   'src/renderer/src/lib/format.ts',
