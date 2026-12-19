@@ -28,6 +28,12 @@ const CORE_FILES = [
   'docs/arabic-numbers.md',
   'scripts/build-library.mjs',
   'src/shared/arabic.ts',
+  'src/shared/adhkar-log.ts',
+  'src/shared/lessons-order.ts',
+  'src/shared/sources.ts',
+  'src/shared/tool-sources.ts',
+  'src/shared/video-plan.ts',
+
   'src/shared/archive.ts',
   'src/shared/backup.ts',
   'src/shared/channels.ts',

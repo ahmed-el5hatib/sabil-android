@@ -528,31 +528,27 @@ public class MainActivity extends Activity {
   private void applyImmersiveMode(boolean on) {
     Window w = getWindow();
     if (w == null) return;
-    if (Build.VERSION.SDK_INT >= 30) {
-      WindowInsetsController ctrl = w.getInsetsController();
-      if (ctrl != null) {
-        if (on) {
-          ctrl.hide(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
-          ctrl.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-        } else {
-          ctrl.show(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
-        }
+    View decor = w.getDecorView();
+    if (on) {
+      // وضع القراءة الكامل: الشريط العلوي بيتخفي كخاصية نافذة، وشريط التنقل بيتخفي
+      // بالرايات القديمة من غير طلب الوضع الغامر من النظام. لما بنطلب الغمر عبر
+      // WindowInsetsController أندرويد بيفتح شرحه «Viewing full screen» فوق أول
+      // تلت الشاشة، وده بالظبط مكان زراير خروج/تلاوة/⋮ بتاعة المصحف.
+      w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+      if (decor != null) {
+        decor.setSystemUiVisibility(
+            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        );
       }
     } else {
-      View decor = w.getDecorView();
-      if (decor != null) {
-        if (on) {
-          decor.setSystemUiVisibility(
-              View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                  | View.SYSTEM_UI_FLAG_FULLSCREEN
-                  | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                  | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-                  | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                  | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-          );
-        } else {
-          decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
-        }
+      w.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+      if (decor != null) decor.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+      if (Build.VERSION.SDK_INT >= 30) {
+        WindowInsetsController ctrl = w.getInsetsController();
+        if (ctrl != null) ctrl.show(WindowInsets.Type.statusBars() | WindowInsets.Type.navigationBars());
       }
     }
   }

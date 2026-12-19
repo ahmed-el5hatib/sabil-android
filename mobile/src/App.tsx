@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { PlaylistItem } from '@core/src/shared/playlists'
-import type { AdhkarCategory, AppState, Channel, DuaCategory, PlaybackPosition, Settings, WirdDay } from '@core/src/shared/types'
+import type { AdhkarCategory, AppState, Channel, DuaCategory, LibraryBookId, PlaybackPosition, Settings, WirdDay } from '@core/src/shared/types'
 import seriesData from '@core/src/shared/content/series.json'
 import { loadWorshipStore } from '@core/src/shared/worship'
 import { syncDeviceAlarms } from '@core/src/renderer/src/lib/adhan-engine'
@@ -125,6 +125,11 @@ export default function App(): React.JSX.Element {
     const sub = new URLSearchParams(window.location.search).get('sub')
     return sub && VALID_SALATI_SUBS.has(sub) ? (sub as SalatiSub) : undefined
   })
+  // رابط زي sabil://library?book=qisas-anbiya بيفتح الكتاب على طول بدل ما المكتبة
+  // تبدأ بالبخاري. المكتبة نفسها اللي بتتحقق من الاسم، فالجاي هنا مجرد نص.
+  const [libraryBook, setLibraryBook] = useState<string | null>(() =>
+    new URLSearchParams(window.location.search).get('book')
+  )
   const [queue, setQueue] = useState<Track[]>([])
   const [playing, setPlaying] = useState(0)
   const [playerMinimized, setPlayerMinimized] = useState(false)
@@ -239,6 +244,8 @@ export default function App(): React.JSX.Element {
         const nextTab = params.get('tab')
         const nextSub = params.get('sub')
         const nextPage = Number(params.get('page'))
+        const nextBook = params.get('book')
+        if (nextBook) setLibraryBook(nextBook)
         if (Number.isFinite(nextPage) && nextPage >= 1 && nextPage <= 604) {
           setStartPage(Math.round(nextPage))
         }
@@ -468,7 +475,13 @@ export default function App(): React.JSX.Element {
     }
     if (tab === 'adhkar') return <Adhkari categories={adhkar} />
     if (tab === 'duas') return <Duas categories={duas} initialCategory={focusDuaCat} />
-    if (tab === 'library') return <Library />
+    if (tab === 'library')
+      return (
+        <Library
+          key={libraryBook ?? 'library'}
+          initialBook={(libraryBook ?? undefined) as LibraryBookId | undefined}
+        />
+      )
     if (tab === 'downloads') return <Downloads onPlay={play} />
     if (tab === 'settings') {
       return (
