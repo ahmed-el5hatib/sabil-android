@@ -11,7 +11,8 @@ export const RECITERS: Reciter[] = (recitersData.reciters as Reciter[]).filter((
 export const SURA_NAMES = suraNames as Array<{ n: number; name: string; ayahs: number }>
 
 export function suraTrack(reciter: Reciter, sura: { n: number; name: string; ayahs: number }): Track {
-  const url = `${reciter.surahBase}${String(sura.n).padStart(3, '0')}.mp3`
+  const name = reciter.surahPattern === 'plain' ? String(sura.n) : String(sura.n).padStart(3, '0')
+  const url = `${reciter.surahBase}${name}.mp3`
   return {
     kind: 'audio',
     id: `audio:${url}`,

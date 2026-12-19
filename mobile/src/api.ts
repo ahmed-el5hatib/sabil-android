@@ -501,7 +501,8 @@ const api = {
     if (!reciter || !reciter.surahBase) throw new Error('قارئ غير متاح للتشغيل هنا.')
     const suraMeta = quranData.suras[sura - 1]
     const suraName = suraMeta?.name ?? `سورة ${sura}`
-    const remote = `${reciter.surahBase}${String(sura).padStart(3, '0')}.mp3`
+    const fileName = reciter.surahPattern === 'plain' ? String(sura) : String(sura).padStart(3, '0')
+    const remote = `${reciter.surahBase}${fileName}.mp3`
     const mockTrack = { kind: 'audio' as const, title: suraName, subtitle: reciter.name, url: remote }
     const hasLocal = isDownloaded(mockTrack)
     const url = hasLocal ? (localPath(mockTrack) ?? remote) : remote
@@ -513,7 +514,8 @@ const api = {
     if (!reciter || !reciter.surahBase) throw new Error('التنزيل مش متاح للقارئ ده.')
     const suraMeta = quranData.suras[sura - 1]
     const suraName = suraMeta?.name ?? `سورة ${sura}`
-    const remote = `${reciter.surahBase}${String(sura).padStart(3, '0')}.mp3`
+    const fileName = reciter.surahPattern === 'plain' ? String(sura) : String(sura).padStart(3, '0')
+    const remote = `${reciter.surahBase}${fileName}.mp3`
     downloadDirect(remote, `${suraName} - ${reciter.name}.mp3`, suraName, reciter.name)
     return { kind: 'surah' as const, files: 1 }
   },
