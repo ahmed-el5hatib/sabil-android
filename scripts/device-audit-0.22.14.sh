@@ -4,10 +4,10 @@
 # Runs on the mobile-verify workflow with inputs:
 #   ref=audit/0.22.14  apk_url=<published 0.22.14 apk>  script_path=scripts/device-audit-0.22.14.sh
 #
-# Covers: install & launch of the previous build, the self-update check on it,
-# in-place upgrade to 0.22.14 with no uninstall, every screen, the mushaf pages
-# that the print calibration still fails, an offline launch, the permission set,
-# the app size and the signing certificate. Evidence stays in *.png / *.txt / *.xml.
+# Covers: install & launch of the previous build, the app's own update check on
+# it, in-place upgrade to 0.22.14 with no uninstall, every screen, the mushaf
+# pages the print calibration still misses, an offline launch, the permission
+# set, the app size and the signing certificate. Evidence stays in *.png/*.txt/*.xml.
 set -u
 
 PKG=app.sabil.mobile
@@ -15,11 +15,7 @@ OLD_URL="https://github.com/ahmed-el5hatib/sabil-android/releases/download/v0.22
 NEW_APK=/tmp/sabil.apk
 FAILED=""
 
-fail() {
-  echo "!! FAILED: $*"
-  FAILED="$FAILED\n- $*"
-}
-
+fail() { echo "!! FAILED: $*"; FAILED="$FAILED\n- $*"; }
 shot() { adb exec-out screencap -p > "$1" || fail "screenshot $1"; echo "shot $1"; }
 
 open() {
@@ -36,19 +32,34 @@ dump_ui() { # $1 = label
   adb shell cat /sdcard/ui.xml > "ui-$1.xml" 2>/dev/null || true
 }
 
-tap_text() { # $1 = exact text of a clickable node
-  local b x1 y1 x2 y2
-  b=$(grep -o "text=\"$1\"[^>]*bounds=\"[^\"]*\"" "ui-tap.xml" | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | head -1)
-  if [ -z "$b" ]; then
-    echo "!! node not found: $1"
-    return 1
+# The system notification-permission dialog is drawn over the WebView and hides
+# every app node from uiautomator; grant it up front and dismiss any that shows.
+grant() { adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || true; }
+
+dismiss_dialog() {
+  dump_ui probe
+  if grep -q 'text="ALLOW"' ui-probe.xml; then
+    b=$(grep -o 'text="ALLOW"[^>]*bounds="[^"]*"' ui-probe.xml | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | head -1)
+    x=$(echo "$b" | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\].*/\1/')
+    y=$(echo "$b" | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\].*/\2/')
+    X=$(echo "$b" | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\].*/\3/')
+    Y=$(echo "$b" | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\].*/\4/')
+    echo "dismissing system dialog"
+    adb shell input tap $(( (x+X)/2 )) $(( (y+Y)/2 )) > /dev/null 2>&1 || true
+    sleep 2
   fi
-  x1=$(echo "$b" | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\].*/\1/')
-  y1=$(echo "$b" | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\].*/\2/')
-  x2=$(echo "$b" | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\].*/\3/')
-  y2=$(echo "$b" | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\].*/\4/')
-  echo "tap $1 at $(( (x1+x2)/2 )),$(( (y1+y2)/2 ))"
-  adb shell input tap $(( (x1+x2)/2 )) $(( (y1+y2)/2 )) || return 1
+}
+
+tap_text() { # $1 = exact text of a node
+  local b x y X Y
+  b=$(grep -o "text=\"$1\"[^>]*bounds=\"[^\"]*\"" "ui-tap.xml" | grep -o 'bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' | head -1)
+  [ -z "$b" ] && return 1
+  x=$(echo "$b" | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\].*/\1/')
+  y=$(echo "$b" | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\].*/\2/')
+  X=$(echo "$b" | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\].*/\3/')
+  Y=$(echo "$b" | sed -E 's/.*\[([0-9]+),([0-9]+)\]\[([0-9]+),([0-9]+)\].*/\4/')
+  echo "tap $1 at $(( (x+X)/2 )),$(( (y+Y)/2 ))"
+  adb shell input tap $(( (x+X)/2 )) $(( (y+Y)/2 )) || return 1
 }
 
 adb wait-for-device
@@ -67,18 +78,25 @@ if adb install /tmp/old.apk > 02-old-install.txt 2>&1; then
 else
   fail "0.22.13 would not install"; cat 02-old-install.txt
 fi
+grant
 ver | tee 03-old-version.txt
 open "tab=home"; sleep 15; shot 04-old-home.png
+dismiss_dialog
 
 # --------------------------------------------- 2. self-update check on 0.22.13
 echo "== 2. the app's own update check, run on 0.22.13 =="
-open "tab=settings"; sleep 12; shot 05-old-settings.png
-# the update card sits low on the settings page: scroll it into view first
-for i in 1 2 3; do adb shell input swipe 540 1700 540 600 300 > /dev/null 2>&1; sleep 2; done
-sleep 2; shot 05b-old-settings-scrolled.png
-dump_ui tap
-if tap_text "تحقق من التحديث"; then
-  sleep 18
+open "tab=settings"; sleep 14; dismiss_dialog; shot 05-old-settings.png
+found=0
+for attempt in 1 2 3 4; do
+  dump_ui tap
+  if grep -q 'تحقق من التحديث' ui-tap.xml; then found=1; break; fi
+  # not in the tree yet: scroll the page up a little inside the content area
+  adb shell input swipe 540 1400 540 700 400 > /dev/null 2>&1 || true
+  sleep 3
+done
+if [ "$found" = 1 ] && tap_text "تحقق من التحديث"; then
+  sleep 20
+  dismiss_dialog
   dump_ui after-check
   grep -o 'text="[^"]*"' ui-after-check.xml | sed 's/text="//;s/"$//' > 06-update-check-text.txt
   shot 07-update-check.png
@@ -89,6 +107,7 @@ if tap_text "تحقق من التحديث"; then
   fi
 else
   fail "could not find the update-check button on Settings"
+  grep -o 'text="[^"]*"' ui-tap.xml | sed 's/text="//;s/"$//' > 06-update-check-text.txt
 fi
 
 # ------------------------------------------------- 3. in-place upgrade, no uninstall
@@ -98,16 +117,30 @@ if adb install -r "$NEW_APK" > 08-upgrade.txt 2>&1; then
 else
   fail "0.22.14 would not install over 0.22.13"; cat 08-upgrade.txt
 fi
+grant
 ver | tee 09-new-version.txt
 grep -q 'versionName=0.22.14' 09-new-version.txt || fail "installed build is not 0.22.14"
 
-# certificate of both apks: the updater installs the release asset, so the two
-# must be signed by the same key or an in-place update is impossible
-for f in /tmp/old.apk "$NEW_APK"; do
-  unzip -p "$f" 'META-INF/*.RSA' 2>/dev/null | sha256sum | sed "s|-|$f|"
-done | tee 10-signing-certs.txt
-[ "$(awk 'NR==1{print $1}' 10-signing-certs.txt)" = "$(awk 'NR==2{print $1}' 10-signing-certs.txt)" ] \
-  || fail "the two APKs are not signed by the same certificate"
+# signing certificates: Android refuses an in-place update across keys, so this
+# is the same requirement the in-app updater's install step has to meet.
+APKSIGNER=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/apksigner 2>/dev/null | tail -1)
+{
+  for f in /tmp/old.apk "$NEW_APK"; do
+    echo "-- $f"
+    if [ -n "$APKSIGNER" ]; then
+      "$APKSIGNER" verify --print-certs "$f" 2>&1 | grep -i 'SHA-256 digest\|Signer #1 certificate DN'
+    else
+      unzip -l "$f" | grep -i 'META-INF/.*\(RSA\|DSA\|EC\)$'
+    fi
+  done
+} | tee 10-signing-certs.txt
+if [ -n "$APKSIGNER" ]; then
+  a=$(grep -c 'SHA-256 digest' 10-signing-certs.txt)
+  [ "$a" -ge 2 ] || fail "apksigner did not report a certificate for both apks"
+  d1=$(grep 'SHA-256 digest' 10-signing-certs.txt | awk 'NR==1{print $NF}')
+  d2=$(grep 'SHA-256 digest' 10-signing-certs.txt | awk 'NR==2{print $NF}')
+  [ "$d1" = "$d2" ] && echo "same signing certificate on both" || fail "the two APKs are not signed by the same certificate"
+fi
 
 # ------------------------------------------------------------- 4. every screen
 echo "== 4. screens =="
@@ -125,6 +158,7 @@ for entry in \
 do
   file="${entry%%:*}"; query="${entry#*:}"
   open "$query"; sleep 14
+  dismiss_dialog
   shot "$file"
   dump_ui "${file%.png}"
 done
