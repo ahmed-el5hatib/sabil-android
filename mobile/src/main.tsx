@@ -4,6 +4,7 @@ import '@core/src/renderer/src/styles.css'
 import './mobile.css'
 import App from './App'
 import { installSabilApi } from './api'
+import { preloadQcfGeom } from './qcf4-pages-fetch'
 import { prefetchAll } from '@core/src/renderer/src/lib/qcf4-fonts'
 
 installSabilApi()
@@ -32,8 +33,18 @@ function startFontPrefetch(): void {
 
 window.setTimeout(startFontPrefetch, 3000)
 
-createRoot(document.getElementById('root') as HTMLElement).render(
-  <StrictMode>
-    <App />
-  </StrictMode>
-)
+const boot = (): void => {
+  createRoot(document.getElementById('root') as HTMLElement).render(
+    <StrictMode>
+      <App />
+    </StrictMode>
+  )
+}
+
+// هندسة الطبعة قبل أول رسم. من غير كده الصفحة اللي بتفتح ممكن ترسم قبل وصول
+// lines.json فالهندسة ما تتطبقش، فتطلع مرة صح ومرة غلط. مهلة ٣ ثواني عشان
+// التطبيق ما يعلّقش لو الملفات مش موجودة.
+void Promise.race([
+  preloadQcfGeom(),
+  new Promise<void>((resolve) => window.setTimeout(resolve, 3000))
+]).finally(boot)
