@@ -129,9 +129,11 @@ public class MainActivity extends Activity {
     settings.setAllowContentAccess(false);
     settings.setSupportZoom(false);
     settings.setBuiltInZoomControls(false);
-    // بنحترم مقاس خط النظام: setTextZoom(100) كان بيلغي إعداد المستخدم
-    // فمحدش يقدر يكبّر الواجهة. القيمة 0 = نسبة النظام زي ما هي.
-    settings.setTextZoom(0);
+    // مقاس خط النظام: WebView بيفترض ١٠٠٪ وما بيتبعش إعداد المستخدم لوحده،
+    // فبنحسبها من fontScale. الصفر مش قيمة صالحة (المدى ١..١٠٠٠) وبيخلي كل
+    // النص يتّرسم بحجم صفر، فالصفحة بتطلع من غير كلام خالص.
+    float fontScale = getResources().getConfiguration().fontScale;
+    settings.setTextZoom(fontScale > 0f ? Math.round(100f * fontScale) : 100);
     settings.setMediaPlaybackRequiresUserGesture(false);
     settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
 
