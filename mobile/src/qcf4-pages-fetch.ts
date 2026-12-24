@@ -107,7 +107,11 @@ export function qcfLines(page: number): number[][] | null {
  * المطلوب (ih) وهندسة السطور بعد التصحيح. الصفحات اللي مش هنا بتفضل على
  * lines.json. الملف بيتنسخ في www/qcf4/inkfix.json.
  */
-export type QcfInkFix = { ih?: number; rows: number[][] }
+// النوع من الكور نفسه: الحقول بتزيد مع كل جولة معايرة (dy/dx/dw/dl/fs/pdt…)،
+// ونسخة محلية قديمة بتكسر التايب تشيك وبتخفي حقول جديدة.
+import type { QcfInkFix } from '@core/src/renderer/src/lib/qcf4-pages'
+
+export type { QcfInkFix }
 
 let inkFix: Record<string, QcfInkFix> | null = null
 let inkFixStarted = false

@@ -735,6 +735,7 @@ export default function App(): React.JSX.Element {
           onPlay={playDesktopTrack}
           onPlayQueue={playDesktopQueue}
           onOpenChannel={() => setTab('lessons')}
+          onOpenAdhkari={() => setTab('adhkar')}
           onOpenPage={(page) => {
             setStartPage(page)
             setTab('mushaf')
