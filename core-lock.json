@@ -1,6 +1,6 @@
 {
   "repo": "https://github.com/ahmed-el5hatib/sabil-app.git",
-  "commit": "834e3176522dc1460ca6c43767b877d1dc2a967f",
+  "commit": "487bb593c0efe6dd9d68a199e768d1ed14d8b391",
   "files": {
     "src/renderer/src/components/DownloadTray.tsx": "ba29206c0f919b7217321d2c428b1e36804312c39526db86547db3dbe4cf62b2",
     "src/renderer/src/components/EmptyState.tsx": "8fffd748be489d312868f33fc8541c293b4d8c99cd79845295d0ea1e057861b1",
@@ -47,7 +47,7 @@
     "src/shared/stats.ts": "073eb0b856633f6a6a30b84a5ea35181a9acede6cfc06f54260cc7eeef719881",
     "src/shared/types.ts": "045db6bcd8b0438f0afa7b02bf3b8ac3d3d8b5d0ed39655e2042da2f39b2bd12",
     "src/shared/wird.ts": "ef19963e0fbbc565a31abe454dbb077d439327a358ffc445246f580503f11253",
-    "src/shared/worship.ts": "488e2c0ed30ef5ae94dc0184782ed286c4cb804c8568fe612ec930b8c75b25ef",
+    "src/shared/worship.ts": "34b67df0119c22f7de7186fba73ec9f54441df857bd549cc55023e087ef32eeb",
     "src/shared/content/adhkar.json": "338253b505e5d848a3ce0dbdc5ca2f9b22e1aa8ce312b607ddddc5a6b0f85255",
     "src/shared/content/channels.json": "cd1b9095de0aee1dc2a59b8690b8c4c00f2b18296ad1b47332fbe1a0445e7aec",
     "src/shared/content/duas.json": "24816088c4d9a48fe55c418b19c44a42596b847f05458c2a380372021c737639",
@@ -73,7 +73,7 @@
     "src/renderer/src/lib/qcf4-pages.ts": "3293405c0225f726987a9547fcbd55c1c99c6b5c94e7ebc91cab9fd32bd15fde",
     "src/renderer/src/lib/qcf4-fonts.ts": "9e5e10259b3382a08f835c5dc70b9e27c37747f09ef2fac853d3417db4c95299",
     "src/renderer/src/lib/mushaf-spread.ts": "7407a4e08c6460ceb2c8308c069680c4df6c82dd5be22d6a223a1f390ba3d546",
-    "src/renderer/src/components/QcfPage.tsx": "9ed5a6b9b4235ac07b2d634fbfbcd175cc84a8e8401962b98d5236d45c16ecb5",
+    "src/renderer/src/components/QcfPage.tsx": "74a241dc9a8cd564b5fe3075661822d1f4305f07e5f58feff429c383ff885a2f",
     "src/shared/qcf4.ts": "a17680914f0e474331b2942e5e91d8a4afc86011b3f2fea178ddc97dcc055603",
     "src/renderer/src/lib/format.ts": "4d71e3512270f86fd09b6eaa0195f719b46b7b7b40651026cbf44d5c73400db6",
     "src/renderer/src/styles.css": "b892d921d03116be6dd27faabbd5cee5b58023c1a1aa050195c88b1cbe33591c",
