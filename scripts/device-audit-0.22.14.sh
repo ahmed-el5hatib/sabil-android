@@ -11,7 +11,7 @@
 set -u
 
 PKG=app.sabil.mobile
-OLD_URL="https://github.com/ahmed-el5hatib/sabil-android/releases/download/v0.22.13/Sabil-0.22.13.apk"
+OLD_URL="https://github.com/ahmed-el5hatib/sabil-android/releases/download/v0.22.15/Sabil-0.22.15.apk"
 NEW_APK=/tmp/sabil.apk
 FAILED=""
 
@@ -69,14 +69,14 @@ adb wait-for-device
 } | tee 00-device.txt
 
 # ---------------------------------------------------------------- 1. old build
-echo "== 1. install the previous release 0.22.13 =="
+echo "== 1. install the previous release 0.22.15 =="
 curl -sSL -o /tmp/old.apk "$OLD_URL" || fail "download 0.22.13"
 ls -l /tmp/old.apk | tee 01-old-apk-size.txt
 adb uninstall "$PKG" > /dev/null 2>&1 || true
 if adb install /tmp/old.apk > 02-old-install.txt 2>&1; then
-  echo "install 0.22.13: Success"
+  echo "install 0.22.15: Success"
 else
-  fail "0.22.13 would not install"; cat 02-old-install.txt
+  fail "0.22.15 would not install"; cat 02-old-install.txt
 fi
 grant
 ver | tee 03-old-version.txt
@@ -126,15 +126,15 @@ else
 fi
 
 # ------------------------------------------------- 3. in-place upgrade, no uninstall
-echo "== 3. install 0.22.14 over 0.22.13 with no uninstall =="
+echo "== 3. install the new build over 0.22.15 with no uninstall =="
 if adb install -r "$NEW_APK" > 08-upgrade.txt 2>&1; then
   echo "upgrade: Success (no uninstall)"
 else
-  fail "0.22.14 would not install over 0.22.13"; cat 08-upgrade.txt
+  fail "the new build would not install over 0.22.15"; cat 08-upgrade.txt
 fi
 grant
 ver | tee 09-new-version.txt
-grep -q 'versionName=0.22.14' 09-new-version.txt || fail "installed build is not 0.22.14"
+grep -q 'versionName=0.22.16' 09-new-version.txt || fail "installed build is not 0.22.16"
 
 # signing certificates: Android refuses an in-place update across keys, so this
 # is the same requirement the in-app updater's install step has to meet.
@@ -180,8 +180,10 @@ done
 
 # --------------------------------------------------------- 5. the mushaf pages
 echo "== 5. mushaf pages (pass + the pages the print calibration still misses) =="
-for p in 1 2 50 294 299 388 587 604; do
-  open "tab=mushaf&page=$p"; sleep 16
+# 1 and 294 are ordinary pages; 604, 603, 602, 596 and 587 carry more than one
+# surah band, which is what the band and basmala placement has to get right.
+for p in 1 294 587 596 602 603 604; do
+  open "tab=mushaf&page=$p"; sleep 18
   shot "30-mushaf-page-$p.png"
 done
 
