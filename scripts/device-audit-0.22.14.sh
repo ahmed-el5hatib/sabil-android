@@ -182,7 +182,7 @@ done
 echo "== 5. mushaf pages (pass + the pages the print calibration still misses) =="
 # 1 and 294 are ordinary pages; 604, 603, 602, 596 and 587 carry more than one
 # surah band, which is what the band and basmala placement has to get right.
-for p in 1 2 294 587 596 602 603 604; do
+for p in 1 2 50 100 294 587 596 602 603 604; do
   open "tab=mushaf&page=$p"; sleep 18
   shot "30-mushaf-page-$p.png"
 done
