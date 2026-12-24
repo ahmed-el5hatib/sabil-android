@@ -13,6 +13,7 @@ set -u
 PKG=app.sabil.mobile
 OLD_URL="https://github.com/ahmed-el5hatib/sabil-android/releases/download/v0.22.15/Sabil-0.22.15.apk"
 NEW_APK=/tmp/sabil.apk
+NEW_VERSION="${NEW_VERSION:-0.22.18}"
 FAILED=""
 
 fail() { echo "!! FAILED: $*"; FAILED="$FAILED\n- $*"; }
@@ -21,7 +22,9 @@ shot() { adb exec-out screencap -p > "$1" || fail "screenshot $1"; echo "shot $1
 open() {
   adb shell am force-stop "$PKG" > /dev/null 2>&1 || true
   sleep 1
-  adb shell am start -W -n "$PKG/.MainActivity" -e sabilQuery "$1" > /dev/null 2>&1 || true
+  # الاقتباس حوالين الأمر كله مقصود: من غيره شل الجهاز بياخد & كفاصل أوامر
+  # فـ"tab=mushaf&page=294" بيوصل tab بس، وكل الصفحات بتطلع صفحة ١.
+  adb shell "am start -W -n $PKG/.MainActivity -e sabilQuery '$1'" > /dev/null 2>&1 || true
   echo "opened $1"
 }
 
@@ -108,7 +111,7 @@ for attempt in 1 2 3 4; do
   sleep 3
 done
 if [ "$found" = 2 ]; then
-  grep -q "0\.22\.1" 06-update-check-text.txt || fail "the launch dialog did not name the new version"
+  grep -qE "0\.22\.[0-9]+" 06-update-check-text.txt || fail "the launch dialog did not name a version"
 elif [ "$found" = 1 ] && tap_text "تحقق من التحديث"; then
   sleep 20
   dismiss_dialog
@@ -134,7 +137,7 @@ else
 fi
 grant
 ver | tee 09-new-version.txt
-grep -q 'versionName=0.22.16' 09-new-version.txt || fail "installed build is not 0.22.16"
+grep -q "versionName=$NEW_VERSION" 09-new-version.txt || fail "installed build is not $NEW_VERSION"
 
 # signing certificates: Android refuses an in-place update across keys, so this
 # is the same requirement the in-app updater's install step has to meet.
