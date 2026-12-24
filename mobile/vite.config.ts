@@ -23,7 +23,7 @@ const copyQcfPages = () => ({
       n++
     }
     // حدود كتلة النص لصفحات رأس السورة: جنب الصفحات عشان تتقرأ من الجهاز.
-    for (const extra of ['frames.json', 'blocks.json', 'lines.json']) {
+    for (const extra of ['frames.json', 'blocks.json', 'lines.json', 'inkfix.json']) {
       const f = path.join(path.dirname(pagesSrc), extra)
       if (fs.existsSync(f)) fs.copyFileSync(f, path.join(path.dirname(out), extra))
     }

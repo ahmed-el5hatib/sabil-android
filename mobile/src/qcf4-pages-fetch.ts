@@ -103,7 +103,34 @@ export function qcfLines(page: number): number[][] | null {
 }
 
 /**
- * تحميل هندسة الطبعة (frames/blocks/lines) قبل أول رسم.
+ * تصحيح الحبر المقيس من بره التطبيق (inkfix.json): لكل صفحة ارتفاع حبر السطر
+ * المطلوب (ih) وهندسة السطور بعد التصحيح. الصفحات اللي مش هنا بتفضل على
+ * lines.json. الملف بيتنسخ في www/qcf4/inkfix.json.
+ */
+export type QcfInkFix = { ih?: number; rows: number[][] }
+
+let inkFix: Record<string, QcfInkFix> | null = null
+let inkFixStarted = false
+
+export function qcfInkFix(page: number): QcfInkFix | null {
+  if (!inkFix && !inkFixStarted) {
+    inkFixStarted = true
+    void fetch(new URL('qcf4/inkfix.json', document.baseURI))
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data === 'object') {
+          inkFix = data as Record<string, QcfInkFix>
+          window.dispatchEvent(new Event('qcf4-blocks'))
+        }
+      })
+      .catch(() => undefined)
+  }
+  if (!inkFix) return null
+  return inkFix[String(page)] ?? null
+}
+
+/**
+ * تحميل هندسة الطبعة (frames/blocks/lines/inkfix) قبل أول رسم.
  *
  * الملفات كانت بتتحمّل عند أول طلب، فلو وصلت بعد ما الضبط استقر الرسم بيفضل
  * على الافتراضي: نفس الصفحة بتطلع مرة صح ومرة غلط. بنستناها مرة واحدة قبل ما
@@ -126,14 +153,17 @@ export function preloadQcfGeom(): Promise<void> {
   geomReady = Promise.all([
     load('qcf4/frames.json'),
     load('qcf4/blocks.json'),
-    load('qcf4/lines.json')
-  ]).then(([f, b, l]) => {
+    load('qcf4/lines.json'),
+    load('qcf4/inkfix.json')
+  ]).then(([f, b, l, i]) => {
     if (f) frames = f as Record<string, number[]>
     if (b) blocks = b as Record<string, number[]>
     if (l) lineRows = l as Record<string, number[][]>
+    if (i) inkFix = i as Record<string, QcfInkFix>
     framesStarted = true
     blocksStarted = true
     lineRowsStarted = true
+    inkFixStarted = true
   })
   return geomReady
 }
