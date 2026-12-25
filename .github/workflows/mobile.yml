@@ -57,7 +57,9 @@ jobs:
       - name: attach the apk to a release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # الإصدار لازم يتسجّل باسم صاحب الحساب مش github-actions[bot]، عشان
+          # الإصدارات تتحسب في نشاطه. لو الـsecret مش موجود بيرجع للتوكن الافتراضي.
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || secrets.GITHUB_TOKEN }}
         run: |
           set -e
           TAG="${GITHUB_REF#refs/tags/}"
