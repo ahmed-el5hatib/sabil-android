@@ -13,7 +13,7 @@ set -u
 PKG=app.sabil.mobile
 OLD_URL="https://github.com/ahmed-el5hatib/sabil-android/releases/download/v0.22.15/Sabil-0.22.15.apk"
 NEW_APK=/tmp/sabil.apk
-NEW_VERSION="${NEW_VERSION:-0.22.21}"
+NEW_VERSION="${NEW_VERSION:-0.22.23}"
 FAILED=""
 
 fail() { echo "!! FAILED: $*"; FAILED="$FAILED\n- $*"; }
