@@ -16,6 +16,12 @@ open() {
 }
 
 adb wait-for-device
+# the workflow only downloads the published apk when apk_url is set; install it here
+if [ -f /tmp/sabil.apk ]; then
+  adb install -r /tmp/sabil.apk > 08-install.txt 2>&1 && echo "install: Success" || { fail "install of /tmp/sabil.apk"; cat 08-install.txt; }
+else
+  fail "no /tmp/sabil.apk to install"
+fi
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || true
 {
   echo "device: $(adb shell getprop ro.product.model) / Android $(adb shell getprop ro.build.version.release)"
