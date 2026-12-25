@@ -13,7 +13,7 @@ set -u
 PKG=app.sabil.mobile
 OLD_URL="https://github.com/ahmed-el5hatib/sabil-android/releases/download/v0.22.15/Sabil-0.22.15.apk"
 NEW_APK=/tmp/sabil.apk
-NEW_VERSION="${NEW_VERSION:-0.22.19}"
+NEW_VERSION="${NEW_VERSION:-0.22.20}"
 FAILED=""
 
 fail() { echo "!! FAILED: $*"; FAILED="$FAILED\n- $*"; }
@@ -190,6 +190,26 @@ dismiss_dialog
 shot 21-salati-counters.png
 dump_ui 21-salati-counters
 grep -o 'text="[^"]*"' ui-21-salati-counters.xml 2>/dev/null | sed 's/text="//;s/"$//' > 21-salati-text.txt || true
+
+# ------------------------------------------- 4c. home wird counter + version
+# عدّاد الورد على الرئيسية ورقم النسخة من جوه الإعدادات.
+echo "== 4c. home wird counter =="
+open "tab=home"; sleep 16
+shot 22-home-wird.png
+dump_ui 22-home-wird
+grep -o 'text="[^"]*"' ui-22-home-wird.xml 2>/dev/null | sed 's/text="//;s/"$//' > 22-home-wird-text.txt || true
+
+echo "== 4d. version, scrolled to the bottom of settings =="
+open "tab=settings"; sleep 16
+for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  adb shell input swipe 540 1900 540 500 250 > /dev/null 2>&1 || true
+  sleep 1
+done
+sleep 2
+shot 23-version.png
+dump_ui 23-version
+grep -o 'text="[^"]*"' ui-23-version.xml 2>/dev/null | sed 's/text="//;s/"$//' > 23-version-text.txt || true
+grep -q "$NEW_VERSION" 23-version-text.txt || echo "note: $NEW_VERSION not in the settings text dump (diagnostics card may sit higher)"
 
 # --------------------------------------------------------- 5. the mushaf pages
 echo "== 5. mushaf pages (pass + the pages the print calibration still misses) =="
