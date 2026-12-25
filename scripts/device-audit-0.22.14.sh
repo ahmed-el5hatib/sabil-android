@@ -13,7 +13,7 @@ set -u
 PKG=app.sabil.mobile
 OLD_URL="https://github.com/ahmed-el5hatib/sabil-android/releases/download/v0.22.15/Sabil-0.22.15.apk"
 NEW_APK=/tmp/sabil.apk
-NEW_VERSION="${NEW_VERSION:-0.22.18}"
+NEW_VERSION="${NEW_VERSION:-0.22.19}"
 FAILED=""
 
 fail() { echo "!! FAILED: $*"; FAILED="$FAILED\n- $*"; }
@@ -165,6 +165,7 @@ echo "== 4. screens =="
 for entry in \
   "11-home.png:tab=home" \
   "12-mushaf.png:tab=mushaf" \
+  "12b-salati.png:tab=salati" \
   "13-lessons.png:tab=lessons" \
   "14-recitations.png:tab=recitations" \
   "15-wird.png:tab=wird" \
@@ -180,6 +181,15 @@ do
   shot "$file"
   dump_ui "${file%.png}"
 done
+
+# ------------------------------------------------------ 4b. salati counters
+# الفريش إنستول لازم يبان فيه عدّاد الفرائض «٠ من ٥» جوه تبويب صلاتي.
+echo "== 4b. salati counters (fresh install, zero prayers logged) =="
+open "tab=salati"; sleep 16
+dismiss_dialog
+shot 21-salati-counters.png
+dump_ui 21-salati-counters
+grep -o 'text="[^"]*"' ui-21-salati-counters.xml 2>/dev/null | sed 's/text="//;s/"$//' > 21-salati-text.txt || true
 
 # --------------------------------------------------------- 5. the mushaf pages
 echo "== 5. mushaf pages (pass + the pages the print calibration still misses) =="
