@@ -13,7 +13,7 @@ set -u
 PKG=app.sabil.mobile
 OLD_URL="https://github.com/ahmed-el5hatib/sabil-android/releases/download/v0.22.15/Sabil-0.22.15.apk"
 NEW_APK=/tmp/sabil.apk
-NEW_VERSION="${NEW_VERSION:-0.22.20}"
+NEW_VERSION="${NEW_VERSION:-0.22.21}"
 FAILED=""
 
 fail() { echo "!! FAILED: $*"; FAILED="$FAILED\n- $*"; }
@@ -210,6 +210,35 @@ shot 23-version.png
 dump_ui 23-version
 grep -o 'text="[^"]*"' ui-23-version.xml 2>/dev/null | sed 's/text="//;s/"$//' > 23-version-text.txt || true
 grep -q "$NEW_VERSION" 23-version-text.txt || echo "note: $NEW_VERSION not in the settings text dump (diagnostics card may sit higher)"
+
+# --------------------------------------------- 4e. ساعة المدينة مش ساعة الجهاز
+# نفس شاشة صلاتي مرتين: مرة والجهاز على UTC ومرة على طوكيو. «الصلاة القادمة»
+# والعدّاد لازم يفضلوا زي ما هما لأنهم بيتحسبوا بتوقيت المدينة (القاهرة).
+echo "== 4e. city clock vs device clock =="
+adb shell settings put global auto_time_zone 0 > /dev/null 2>&1 || true
+adb shell setprop persist.sys.timezone UTC > /dev/null 2>&1 || true
+sleep 2
+echo "device tz now: $(adb shell getprop persist.sys.timezone)"
+open "tab=salati"; sleep 16
+shot 24-tz-utc.png
+dump_ui 24-tz-utc
+grep -o 'text="[^"]*"' ui-24-tz-utc.xml 2>/dev/null | sed 's/text="//;s/"$//' > 24-tz-utc.txt || true
+
+adb shell setprop persist.sys.timezone Asia/Tokyo > /dev/null 2>&1 || true
+sleep 2
+echo "device tz now: $(adb shell getprop persist.sys.timezone)"
+open "tab=salati"; sleep 16
+shot 25-tz-tokyo.png
+dump_ui 25-tz-tokyo
+grep -o 'text="[^"]*"' ui-25-tz-tokyo.xml 2>/dev/null | sed 's/text="//;s/"$//' > 25-tz-tokyo.txt || true
+
+{
+  echo "-- next prayer under UTC:"
+  grep -n -A3 "الصلاة القادمة" 24-tz-utc.txt | head -8
+  echo "-- next prayer under Asia/Tokyo:"
+  grep -n -A3 "الصلاة القادمة" 25-tz-tokyo.txt | head -8
+} | tee 26-tz-compare.txt
+adb shell setprop persist.sys.timezone UTC > /dev/null 2>&1 || true
 
 # --------------------------------------------------------- 5. the mushaf pages
 echo "== 5. mushaf pages (pass + the pages the print calibration still misses) =="
