@@ -69,8 +69,11 @@ jobs:
             echo "tag $TAG is version $VER, project is $CURRENT: building only, not publishing"
             exit 0
           fi
+          CORE="$(node -p "require('./core-lock.json').commit")"
           {
             echo "نسخة أندرويد من سبيل $VER."
+            echo ""
+            echo "الكور المثبّت: \`$CORE\` (\`core-lock.json\`)."
             echo ""
             echo "الملف Sabil-$VER.apk بيتثبت على الموبايل على طول (لازم تسمح بالتثبيت من مصدر مش معروف مرة واحدة)."
             echo ""
