@@ -294,3 +294,21 @@ ends its ink at 95.93% of the page while our frame line sits at 95.5%, so the pr
 ends, not text in the wrong place. Closing it means moving the frame line, which re-cuts the frame against the
 print on all 604 pages to satisfy one edge. Decision: leave it. Left edge is inside the frame in every cell.
 This supersedes the earlier note about the same overhang; do not reopen.
+
+## 26 Dec 10:41 — published v0.22.40, verified on the release asset itself
+Clean build: core 0c48fa8 (all QCFDBG stripped), and8 main 0e7f908, version 0.22.40, tag v0.22.40.
+Release https://github.com/ahmed-el5hatib/sabil-android/releases/tag/v0.22.40 (draft=false, author
+ahmed-el5hatib, asset Sabil-0.22.40.apk 28 MB, notes print core 0c48fa8).
+Evidence runs install the RELEASE ASSET (mobile-verify apk_url input), not an artifact:
+  51923279725 (scripts/mushaf-604-100.sh): versionName 0.22.40, p100 frame 192..888 ink 197..896,
+    p604 frame 192..888 ink 204..896. Screenshots byte-identical (md5 f05f4769 / 1089d1d3) to the
+    same script run on the main-branch artifact, so the released binary renders what was verified.
+  51923268812 (scripts/mushaf-matrix.sh): all 13 cells, numbers identical to 0.22.39:
+    100% on x3 192..888 / ink 197..896 ; 100% off x2 69..1011 / ink 74..1019
+    140% on 72..1032 / 79..1040 ; 140% off 72..1032 / 78..1040 ; 140% on2 72..1032 / 79..1040
+    restart on/off 72..1032 ; p604@140% 72..1035 / 88..1040 ; p1 72..1032 / 168..944
+  logcat dumps in the matrix run contain zero QCFDBG lines (instrument gone from the shipped binary).
+OPEN, pre-existing, not from this change: page 604 at 100% — the last line (مِنَ الْجِنَّةِ وَالنَّاسِ) crosses
+the frame's bottom border. Border rows 1866..1869, glyph bottoms 1886 (~20px below). The 100% page box is
+unchanged by 182e2ee (279x558 before and after), so this predates the zoom fix. Crop: /downloads/evrel/crop-604-border.png.
+Next: font path under block/throttle, and desktop/web parity from core 0c48fa8.
