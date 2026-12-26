@@ -1,6 +1,6 @@
 {
   "repo": "https://github.com/ahmed-el5hatib/sabil-app.git",
-  "commit": "f01f360b42cf5cc48bcf8e8519666bca554f5796",
+  "commit": "d01e347e9e3a017b9a485e75e159bf56f8641952",
   "files": {
     "src/renderer/src/components/DownloadTray.tsx": "ba29206c0f919b7217321d2c428b1e36804312c39526db86547db3dbe4cf62b2",
     "src/renderer/src/components/EmptyState.tsx": "8fffd748be489d312868f33fc8541c293b4d8c99cd79845295d0ea1e057861b1",
@@ -73,7 +73,7 @@
     "src/renderer/src/lib/qcf4-pages.ts": "10e3ea3492b17e37ff6e02bf0ace4aac464ee4330a90ae45be9f6c2d717501a1",
     "src/renderer/src/lib/qcf4-fonts.ts": "9e5e10259b3382a08f835c5dc70b9e27c37747f09ef2fac853d3417db4c95299",
     "src/renderer/src/lib/mushaf-spread.ts": "7407a4e08c6460ceb2c8308c069680c4df6c82dd5be22d6a223a1f390ba3d546",
-    "src/renderer/src/components/QcfPage.tsx": "49ce93160b3fa97cf632937daf77a9d720377f09daa152a83f52d26f3e532140",
+    "src/renderer/src/components/QcfPage.tsx": "6a15a0bc5603e45e9b0375fd24ec852433d48944ccaf7bdd586bce72a128b769",
     "src/shared/qcf4.ts": "a17680914f0e474331b2942e5e91d8a4afc86011b3f2fea178ddc97dcc055603",
     "src/renderer/src/lib/format.ts": "9d1a957dc06114bbed5f1a7e135313e40d95fb6936be80a94cd88ce26a66a9a0",
     "src/renderer/src/styles.css": "6452bab09913361fcee86f21d97464a723c733917ee37d1e665950ea262c6398",
