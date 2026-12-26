@@ -18,6 +18,10 @@ on:
         description: Install this published APK instead of building one
         required: false
         default: ''
+      run_id:
+        description: Install the APK artifact from this mobile.yml run id (no release involved)
+        required: false
+        default: ''
       script_path:
         description: Which drive script to run on the device
         required: false
@@ -41,7 +45,7 @@ jobs:
           java-version: '17'
 
       - name: sync & verify single-source core
-        if: inputs.apk_url == ''
+        if: inputs.apk_url == '' && inputs.run_id == ''
         run: |
           node scripts/sync-core.mjs
           node scripts/sync-core.mjs --check
@@ -61,15 +65,27 @@ jobs:
             echo "::warning::device-check build only: throwaway key, never publish this APK"
           fi
 
-      - name: fetch the published apk
-        if: inputs.apk_url != ''
+      - name: fetch the apk under test
+        if: inputs.apk_url != '' || inputs.run_id != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          curl -sSL "${{ inputs.apk_url }}" -o /tmp/sabil.apk
+          set -e
+          if [ -n "${{ inputs.run_id }}" ]; then
+            # من غير release: بناخد artifact من run بناء سابق. الإصدار العام
+            # بيتفتح لوحده لما الـtag يتعمل، فده المسار الآمن للاختبار.
+            gh run download "${{ inputs.run_id }}" -R "${{ github.repository }}" -n sabil-android -D /tmp/artifact
+            APK=$(find /tmp/artifact -name '*.apk' | head -1)
+            [ -n "$APK" ] || { echo "::error::no apk in the artifact"; exit 1; }
+            cp "$APK" /tmp/sabil.apk
+          else
+            curl -sSL "${{ inputs.apk_url }}" -o /tmp/sabil.apk
+          fi
           ls -l /tmp/sabil.apk
           unzip -l /tmp/sabil.apk | grep -E 'assets/www/index.html|classes.dex'
 
       - name: build the apk
-        if: inputs.apk_url == ''
+        if: inputs.apk_url == '' && inputs.run_id == ''
         env:
           SABIL_KEYSTORE: ${{ github.workspace }}/mobile/android/keystore/sabil.jks
           SABIL_KEYSTORE_PASSWORD: ${{ secrets.SABIL_KEYSTORE_PASSWORD }}
