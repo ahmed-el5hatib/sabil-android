@@ -6,6 +6,7 @@ PKG=app.sabil.mobile
 FAILED=""
 fail() { echo "!! FAILED: $*"; FAILED="$FAILED\n- $*"; }
 shot() { adb exec-out screencap -p > "$1" || fail "screenshot $1"; echo "shot $1"; }
+lg() { adb logcat -d -s Sabil > "${1%.png}-logcat.txt" 2>&1 || fail "logcat $1"; }
 dbl() { adb shell "input tap 540 1200; input tap 540 1200"; sleep 5; }
 open() {
   adb shell am force-stop "$PKG" > /dev/null 2>&1 || true
@@ -22,7 +23,7 @@ sleep 3
 
 open "tab=mushaf&page=100"; sleep 26
 shot 01-p100-100-on.png
-dbl; shot 02-p100-100-off.png
+dbl; shot 02-p100-100-off.png; lg 02-p100-100-off.png
 dbl; shot 03-p100-100-on2.png
 dbl; shot 04-p100-100-off2.png
 dbl; shot 05-p100-100-on3.png
@@ -31,8 +32,8 @@ dbl; shot 05-p100-100-on3.png
 adb shell input tap 144 311 > /dev/null 2>&1; sleep 3
 for i in 1 2 3 4; do adb shell input tap 537 599 > /dev/null 2>&1; sleep 1; done
 adb shell input tap 100 267 > /dev/null 2>&1; sleep 6
-shot 06-p100-140-on.png
-dbl; shot 07-p100-140-off.png
+shot 06-p100-140-on.png; lg 06-p100-140-on.png
+dbl; shot 07-p100-140-off.png; lg 07-p100-140-off.png
 dbl; shot 08-p100-140-on2.png
 
 # إعادة تشغيل والتكبير محفوظ
