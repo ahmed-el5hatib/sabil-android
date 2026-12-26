@@ -12,3 +12,17 @@ The real deviation on band pages is TEXT SIZE: across the settled sweep, header-
 (min 11.11, max 15.56) while band pages range 11.41 to 27.3, median 14.73. Page 600 renders at 11.75, about 23%
 smaller than the rest of the book. The print uses one size, so this is the fidelity gap on band pages.
 DOM sweep numbers for the end pages (41.5/35.7/24.3/19.2) are retired artefacts.
+
+## 26 Dec 15:42 — the 600 contradiction: rendering is deterministic; the LOG is not
+Determinism run (branch diag/page600, 3 cold launches of page 600): run1.png, run2.png, run3.png are
+BYTE-IDENTICAL (md5 16e7c2051331590a79cfdc5c8d765172). The rendered page is deterministic.
+The logged tail is not: run1's last QCFP600 is pass 2 with size 14.48 / frameH 499.9; run2 and run3 end on pass 3
+with size 11.75 / frameH 405.4 — and all three produce the same pixels. Cause: the fit returns early when the
+fitKey is already cached, so the final state need not be logged; the last logged pass can be an intermediate one.
+That single fact explains every contradictory number today (the 41.5px end-page overflows, the 14.48 vs 11.75).
+Pixel measurement of page 600 across three different captures (0.22.47 release, its +50s shot, and the diag build):
+frame rows 469..1842, ink bottom 1826, air 16 device px (~5.7 CSS px) in ALL of them. Identical.
+So: page 600 is inside its frame with air, deterministically. My 15:27 reading that the border runs through the
+descenders was a misread of a 2x-scaled crop.
+Rule from today: QCFSWEEP/QCFP600 tails are not evidence of the rendered state; screenshots (md5-compared) are.
+Next real item remains text size on band pages (11.41-27.3 vs 15.24 on header-free).
