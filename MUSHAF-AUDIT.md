@@ -83,3 +83,22 @@ Confirmed by arithmetic: 585 -> 254/282.2*15.2 = 13.7 (measured 14.09), 600 -> 1
 77 -> 14.8 (measured 14.97). Not a band property: no-header page 100 sits at 250.7, band pages 208/305 at 250,
 while 585 and 600 are the long ones. So the class is "pages with a long widest line", not "band pages".
 Fix belongs to glyph advances / line width, not to when the fit runs. NOT implemented.
+
+## 26 Dec 16:38 — font-ready hypothesis REFUTED; print comparison gives the answer
+Font readiness (branch diag/page600, core d62b4ff, QCFFINAL + QCFFONT): for 585/600/208/100 the widest-line width
+BEFORE and AFTER document.fonts.ready is identical (209.2/209.2, 257.5/257.5, 257/257), fontsStatus "loaded",
+famReady true. So the measurement is not taken against a fallback font. Hypothesis dead.
+Also observed: every page logs QCFFINAL twice, at pageH 453 (frameW 206) and at pageH 558 (frameW 254) — the page
+is laid out twice per open, and the 558 state is the one on screen. That explains the earlier two-state logs.
+Print comparison (lines.json vs our measured widest at 15.2px, as fractions of the frame; print ink box = 0.912):
+  page 100: print 0.999 | ours 0.987 -> ours 1.2% NARROWER than print
+  page 208: print 1.001 | ours 0.987 -> 1.4% narrower
+  page 305: print 0.999 | ours 0.984 -> 1.5% narrower
+  page 551: print 1.001 | ours 1.015 -> 1.4% wider
+  page  77: print 0.999 | ours 1.027 -> 2.8% wider
+  page 603: print 0.999 | ours 1.017 -> 1.8% wider
+  page 600: print 1.001 | ours 1.064 -> 6.3% wider
+  page 585: print 1.017 | ours 1.111 -> 9.4% wider
+So the print fills its block on every page (0.911-0.928 of the page), while our per-page QCF fonts render the same
+lines up to 9% wider on some pages. The fit shrinks to fit, which is correct behaviour given a too-wide font.
+The defect is in the per-page font advance widths vs the print, not in the fit, not in timing, not in readiness.
