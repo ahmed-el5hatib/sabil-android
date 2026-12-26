@@ -20,7 +20,7 @@ shot 20-before.png
 adb shell input tap 144 311 > /dev/null 2>&1 || true
 sleep 3
 shot 21-settings.png
-for i in 1 2 3 4; do adb shell input tap 375 599 > /dev/null 2>&1 || true; sleep 1; done
+for i in 1 2 3 4; do adb shell input tap 537 599 > /dev/null 2>&1 || true; sleep 1; done
 sleep 3
 shot 22-zoomed-settings.png
 adb shell input tap 100 267 > /dev/null 2>&1 || true   # «اقفل»
