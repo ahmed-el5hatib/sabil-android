@@ -404,3 +404,15 @@ Verification on the 0.22.47 build (run 51933590382 artifact):
 Band-class numbers from the identical-layout 0.22.44 sweep: 31 -> 7 crossings, median -3.2 -> -7.1.
 Open and reported: 7 band pages still cross, 4 of them the multi-band end pages (600 41.5, 595 35.7, 586 24.3,
 594 19.2) — block pitch, not frame; one time-boxed cycle did not solve it, released as-is and told main plainly.
+
+## 26 Dec 15:26 — CORRECTION: the end pages are mostly inside; the sweep overstated them
+Visual check on the shipped 0.22.47 APK (script scripts/mushaf-endpages.sh, run 51953404938: open, +50s, hud
+toggle, toggle back, for 600/595/305):
+  604 at 100%: last line inside, border 1889 / ink 1886 (already verified from the release APK)
+  595: last line clearly inside with air
+  305: last line inside, tight
+  600: last line TOUCHES the bottom border (border ~1810, glyph bottoms ~1815) — no air
+The DOM sweep numbers (600 41.5px, 595 35.7, 586 24.3, 594 19.2) are word-BOX numbers and are inflated by the
+logging race already documented; they are not visual facts. Real open item: page 600 loses ~10px of air vs web
+(web reports 10.5px inside). Cold-font theory refuted: the +50s shot is identical to the open shot on all three
+pages; the hud toggle does change the frame (600 -> 609..2099) but the toggle-back returns to the same state.
