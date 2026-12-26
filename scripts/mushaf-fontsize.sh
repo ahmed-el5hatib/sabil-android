@@ -17,6 +17,7 @@ adb install -r /tmp/sabil.apk > 01-install.txt 2>&1 || fail "install"
 adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || true
 adb shell dumpsys package "$PKG" | grep -E 'versionName' | head -1 | tee 02-version.txt
 adb shell svc wifi enable > /dev/null 2>&1 || true
+adb logcat -c > /dev/null 2>&1 || true
 sleep 3
 for p in 100 600 603 305 551 585 77 208; do
   open "tab=mushaf&page=$p"; sleep 24
@@ -25,6 +26,8 @@ for p in 100 600 603 305 551 585 77 208; do
   shot "p$p-2.png"
 done
 md5sum p*.png | tee 90-md5.txt
+adb logcat -d -s Sabil > passes.txt 2>&1 || fail "logcat"
+grep -c QCFPASS passes.txt | sed 's/^/QCFPASS lines: /'
 echo -e "failures:$FAILED" | tee 99-failures.txt
 [ -z "$FAILED" ] && echo "all steps ran"
 exit 0
