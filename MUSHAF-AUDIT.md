@@ -312,3 +312,14 @@ OPEN, pre-existing, not from this change: page 604 at 100% — the last line (م
 the frame's bottom border. Border rows 1866..1869, glyph bottoms 1886 (~20px below). The 100% page box is
 unchanged by 182e2ee (279x558 before and after), so this predates the zoom fix. Crop: /downloads/evrel/crop-604-border.png.
 Next: font path under block/throttle, and desktop/web parity from core 0c48fa8.
+
+## 26 Dec 10:53 — full 604-page sweep (instrument core 6af0bf5, build 0.22.41 a07ccfb)
+Instrument: after fit+geometry, log `QCFSWEEP {page, frame:[w,h], ink:[w,h], d:{left,right,top,bottom}, size}` where
+d = frame edge minus ink edge in page CSS px (positive = ink inside). Script scripts/mushaf-sweep.sh installs once,
+opens page 1, taps the next-page button (113,2062) 620 times, dumps logcat. Run 51924404981.
+Inset facts from the geom log (100%, page 279x558): side inset 12.6 = 2.25% of page HEIGHT; top 70.9 = 12.7% of
+height; bottom 71.4 = 12.8%. Print's side margin is 4.72% of WIDTH, so our side inset only matches while the page
+keeps the 1:2 print shape.
+Font-path test on the release APK (run 51923961461): harness failure — `adb root`/remount refused on this image, so
+the /etc/hosts blocks for cdn.jsdelivr.net and raw.githubusercontent.com never applied. 99-failures lists both.
+Blocked/offline font paths remain UNTESTED; need private DNS or a proxy instead of /etc/hosts.
