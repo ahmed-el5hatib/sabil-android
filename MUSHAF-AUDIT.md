@@ -323,3 +323,21 @@ keeps the 1:2 print shape.
 Font-path test on the release APK (run 51923961461): harness failure — `adb root`/remount refused on this image, so
 the /etc/hosts blocks for cdn.jsdelivr.net and raw.githubusercontent.com never applied. 99-failures lists both.
 Blocked/offline font paths remain UNTESTED; need private DNS or a proxy instead of /etc/hosts.
+
+## 26 Dec 11:15 — full sweep result: 86 pages cross the bottom border, all of them surah-header pages
+Sweep run 51924404981 (script scripts/mushaf-sweep.sh, instrument core 6af0bf5, build 0.22.41). Log holds 602 of
+604 pages (1 and 2 unmeasured — rendered before the log buffer caught up), pages 3..604 with no gaps or repeats.
+Per-page CSV: sweep-604.csv (page, ol/or/ot/ob = overflow outside the frame on each edge in page CSS px,
+fw/fh frame size, size font, heads = surah headers, lines).
+Baselines across 602 pages (median): right 3.15 outside, top 8.55 outside (font box ascent), bottom 3.2 inside,
+left 0.34 inside. Word boxes, not glyph pixels — the top/right baseline is the font's own box.
+Findings:
+- right: 601/602 pages, uniform 3.15 px (~9 device px) — the accepted print overhang. 3 pages worse by >2.5 (272, 284, 156).
+- top: 58 pages worse than baseline by >2.5, worst 16.2 — all with zero surah headers.
+- left: 3 pages, max 2.3 (332, 596, 604).
+- bottom: 86 pages cross the frame. Worst 19.1 (537, 404, 305, 574, 523...). Full list in the message of 11:15.
+  Class: 86/86 have >=1 surah header (83 with one, 1 with two, 2 with three incl. 604). Of 98 header pages, 86 fail
+  and 12 pass. All 506 no-header pages are clean on the bottom edge.
+Visually confirmed page 537: the border runs through the last line. Evidence /downloads/ev240/page-537.png,
+crop-537-bottom.png.
+Next: vertical fix on the header class, checked against sweep-604.csv (the 86 must go to zero and the 506 must not move).
