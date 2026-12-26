@@ -84,6 +84,21 @@ Confirmed by arithmetic: 585 -> 254/282.2*15.2 = 13.7 (measured 14.09), 600 -> 1
 while 585 and 600 are the long ones. So the class is "pages with a long widest line", not "band pages".
 Fix belongs to glyph advances / line width, not to when the fit runs. NOT implemented.
 
+# HEADLINE FINDING (26 Dec) — read this first
+The Mushaf's text-size variation across pages is caused by the per-page QCF font files, not by the fit, the
+timing, or font loading.
+- The print fills its ink box on every page compared: widest line = 0.911-0.928 of page width.
+- Ours at a fixed 15.2px, as a fraction of the frame: 100 0.987, 208 0.987, 305 0.984, 551 1.015, 77 1.027,
+  603 1.017, 600 1.064, 585 1.111.
+- So our per-page fonts are up to 9.4% wider than the print on some pages. The fit shrinks each page until its
+  longest line fits (13.7-15.3px), which is correct behaviour given a too-wide font. The size spread is a symptom.
+- Refuted on the way, each by test not argument: stale frame after fit (settle probe: moved=false), scrollbar,
+  page shape at zoom (real, fixed in 0.22.40), timing/settled stage (settled-fit build: byte-identical output),
+  font readiness (identical widths before/after document.fonts.ready).
+- RULE: a log tail is a locator, never a finding. Only an md5-compared screenshot, or a single read taken after
+  everything has settled, counts as evidence.
+Plan for per-page advance calibration: ADVANCE-CALIBRATION-PLAN.md (not started).
+
 ## 26 Dec 16:38 — font-ready hypothesis REFUTED; print comparison gives the answer
 Font readiness (branch diag/page600, core d62b4ff, QCFFINAL + QCFFONT): for 585/600/208/100 the widest-line width
 BEFORE and AFTER document.fonts.ready is identical (209.2/209.2, 257.5/257.5, 257/257), fontsStatus "loaded",
