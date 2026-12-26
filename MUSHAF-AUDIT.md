@@ -392,3 +392,15 @@ log keyed to the DOM's own page.
 Band residue = separate finding: 7 pages, 4 of them the multi-band short pages at the end (600, 595, 586, 594),
 block runs to 96% of page height. Pitch problem, untouched.
 Commits for desktop/web: core 2d429df (core main, and8 e2fab9b / 0.22.46). Control on branches only.
+
+## 26 Dec 12:25 — published v0.22.47
+Core 0a8d70a (band-page frame fix, all diagnostics stripped), and8 main dffb439, version 0.22.47, tag v0.22.47.
+Release https://github.com/ahmed-el5hatib/sabil-android/releases/tag/v0.22.47 — draft false, author ahmed-el5hatib,
+asset Sabil-0.22.47.apk 28 MB, notes print core 0a8d70a.
+Verification on the 0.22.47 build (run 51933590382 artifact):
+- 13-cell matrix (run 51933688793): identical to 0.22.40 on every cell.
+- page 100 at 100%: frame 192..888, ink 197..896 (inside left, 8 device px right = accepted print overhang)
+- page 604 at 100%: frame rows 560..1889, ink bottom 1886 -> INSIDE. Was 1869/1886 before (crossing).
+Band-class numbers from the identical-layout 0.22.44 sweep: 31 -> 7 crossings, median -3.2 -> -7.1.
+Open and reported: 7 band pages still cross, 4 of them the multi-band end pages (600 41.5, 595 35.7, 586 24.3,
+594 19.2) — block pitch, not frame; one time-boxed cycle did not solve it, released as-is and told main plainly.
