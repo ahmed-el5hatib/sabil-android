@@ -21,11 +21,14 @@ adb exec-out screencap -p > 03-page1.png
 # زر "التالية" في شريط التحكم السفلي (RTL: على الشمال)
 for i in $(seq 1 620); do
   adb shell input tap 113 2062 > /dev/null 2>&1
-  sleep 1.2
+  sleep 1.8
 done
 sleep 3
 adb logcat -d -s Sabil > sweep-logcat.txt 2>&1 || fail "logcat"
 grep -c 'QCFSWEEP' sweep-logcat.txt | sed 's/^/QCFSWEEP lines: /'
+PAGES=$(grep -o '"page":[0-9]*' sweep-logcat.txt | sort -u | wc -l)
+echo "distinct pages: $PAGES"
+[ "$PAGES" -ge 600 ] || fail "coverage: only $PAGES pages logged"
 adb exec-out screencap -p > 90-last.png
 echo -e "failures:$FAILED" | tee 99-failures.txt
 [ -z "$FAILED" ] && echo "all steps ran"
