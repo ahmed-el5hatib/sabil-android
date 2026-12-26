@@ -26,3 +26,13 @@ So: page 600 is inside its frame with air, deterministically. My 15:27 reading t
 descenders was a misread of a 2x-scaled crop.
 Rule from today: QCFSWEEP/QCFP600 tails are not evidence of the rendered state; screenshots (md5-compared) are.
 Next real item remains text size on band pages (11.41-27.3 vs 15.24 on header-free).
+
+## 26 Dec 15:45 — font size on band pages: numbers exist but the instrument that produced them is discredited
+The settled sweep reports band-page sizes 11.41..27.3 vs 15.24 on header-free pages. But that sweep's per-page
+numbers are log tails, and today proved log tails are not rendered state (page 600: identical screenshots with a
+logged size of 14.48 in one run and 11.75 in two others). So the size spread is a LEAD, not a finding, until it is
+measured off pixels on one stage.
+What IS solid: page 600 renders inside its frame, deterministically (3 cold launches, md5 16e7c20...).
+Next cycle: measure rendered line pitch / glyph height on 600, 603 and 100 from md5-compared screenshots on the
+same build and stage. If the sizes differ, find where the fit's target diverges for band pages, then bring the
+change and the reason to main (core change, needs routing).
