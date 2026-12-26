@@ -117,3 +117,10 @@ Print comparison (lines.json vs our measured widest at 15.2px, as fractions of t
 So the print fills its block on every page (0.911-0.928 of the page), while our per-page QCF fonts render the same
 lines up to 9% wider on some pages. The fit shrinks to fit, which is correct behaviour given a too-wide font.
 The defect is in the per-page font advance widths vs the print, not in the fit, not in timing, not in readiness.
+
+## 27 Dec 00:16 — v0.22.47 release notes corrected
+The Android release body did NOT contain the four-end-pages claim (that was in the desktop notes). It was generic.
+Rewrote the body only (no tag move, no commit, no rebuild): what changed (band-page frame on the measured block,
+31 -> 7 pages with the last line past the bottom border, 604 inside with air at 100% and at zoom, paper keeps the
+print ratio at zoom), plus one honest open item: text size varies 13.7-15.3 because the per-page QCF font advances
+differ from the print (up to ~9%), the fit shrinks to fit the frame, and it is under investigation with no change made.
