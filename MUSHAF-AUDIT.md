@@ -231,3 +231,66 @@ QcfPage.tsx fit path:
 Open question to answer from fit-exit: is `frame.width` smaller than the visible reading area when controls are
 hidden (fit uses a stale/short width → font too big → ink spills both sides), or is page.width > frame.width with
 geometry computed from page.clientWidth? Compare frame[2] and page[2] in the log against ink extents.
+
+## 26 Dec 10:21 — 0.22.37 matrix: the frame is what breaks at 140%, not the fit
+Build: main 8796040 → run 51920111091 → matrix run 51920228841 (mobile-verify, artifact path, version 0.22.37,
+core b682ab4). All 13 steps ran, no failures. Frame vs ink, device px (frame = golden border columns, ink = glyph
+columns, /tmp/m2.py):
+  100% on      frame 192..888   ink 197..896    ink inside
+  100% off     frame  69..1011  ink  74..1019   ink inside
+  100% on2/off2/on3 identical (stable)
+  140% on      frame  72..1032  ink  79..1040   ink 8px past right
+  140% off     frame  89..1015  ink  78..1040   ink 11px past left, 25px past right   <-- the failing cell
+  140% on2     frame  72..1032  ink  79..1040
+  restart 100  frame  72..1032  ink  79..1040
+  restart off  frame  89..1015  ink  78..1040
+  p604 140%    frame  72..1036  ink  87..1040   ink 4px past right
+  p1           frame  72..1032  ink 169..943   inside
+New instrument `QCFDBG settle` (900ms after the fit, logs frame rect before/after): moved:false, dx/dw/dy/dh = 0
+in BOTH 140% states. So the frame does NOT move after the fit — the stale-frame idea is dead, and so is the
+scrollbar-gutter theory.
+
+What the settle log does show, in page CSS px (device = 2.8125×):
+  140% off, last fit:  frame 32.5..369.3 (336.8)   firstLine 34..367.8  (fit put it INSIDE the frame)
+  140% off, settle:    frame 32.5..369.3 (336.8)   firstLine 25.9..378.6 (352.7)  <-- applyLineGeom moved it OUT
+Cause: applyLineGeom rewrites every line from the print rows, as fractions of the PAGE width (pageW =
+pageEl.clientWidth, 274.6 CSS → 384.4 after the 1.4 transform). The print's ink box is 0.913 of the page. Our
+frame at 100% is 0.91 of the page (matches the print, cell is clean); at 140% the frame is 0.876 of the page, so
+print-fraction geometry is 3.7% wider than the frame on each side. The fit computes correct frame-relative
+geometry, then applyLineGeom overwrites it — which is why the extra re-fit in 0.22.36 changed nothing.
+Next change: make applyLineGeom map the print's ink box onto the FRAME box (same as the fit does) instead of the
+page box, so ink stays frame-relative at every zoom. At 100% frame≈print box, so that cell should not move;
+verify on the matrix, not on reasoning.
+
+## 26 Dec 10:32 — 0.22.39: the shape was the bug. 140%-hidden cell now matches 140%-visible
+Diagnosis (0.22.38 geom log, CSS px, no transform anywhere):
+  100%            page 279x558   pad 70.9/12.6   frame 253.8 (0.91 of page)
+  140% showing    page 384x781   pad 99.3/17.6   frame 348.8 (0.908)
+  140% hidden     page 384x1056  pad 134.2/23.8  frame 336.5 (0.876)   <-- page lost the print aspect
+Side inset is 2.25% of page HEIGHT in all three states, so the frame is a fixed fraction of the page's own
+box; the page box is what changed shape. Cause: `pageW = min(hostW, hostH*PAGE_RATIO) * zoom` then CSS
+`max-width:100%` clamps the rendered width to hostW while the px height stays computed from the unclamped
+width (377*1.4=528 wide -> 1056 tall, clamped to 384 wide). Only bites when zoomed width > reading area.
+Fix (core 182e2ee): `pageW = min(hostW, min(hostW, hostH*PAGE_RATIO)*zoom)`, `pageH = pageW/PAGE_RATIO`.
+
+Matrix on 0.22.39 (run 51921622208, version on device 0.22.39, all steps ran):
+  100% on/off/on2/off2/on3: frame 192..888 / 69..1011, ink 197..896 / 74..1019  (identical to 0.22.37)
+  140% on    frame 72..1032  ink 79..1040   (right overhang 8)
+  140% off   frame 72..1032  ink 78..1040   (right overhang 8)   <-- was frame 89..1015: 11px left + 25px right
+  140% on2   frame 72..1032  ink 79..1040
+  restart on/off: same as on/off
+  p604 140%  frame 72..1035  ink 88..1040   (right overhang 5)
+  p1         frame 72..1032  ink 168..944   (inside)
+Remaining deviation, uniform at every zoom: ink right edge 8 device px past the frame (0.7% of page width).
+Reference light/p<N>.png ink ends at 95.93% while our frame line is at 95.5%, i.e. the print itself overhangs
+by 0.43% (4.6px at 1080). So ~3px of the 8 is ours. Left side is inside everywhere.
+TODO before any release: strip QCFDBG (layout-enter, ro, fit-enter, fit-exit, settle, geom) from QcfPage.tsx.
+
+## 26 Dec — right-edge overhang: considered, deliberately not changed
+Every cell's ink ends 8 device px past the frame line (0.7% of page width): 8 at 100% (ink 896 vs frame 888),
+8 at 140% (1040 vs 1032), 5 on p604. The reference (SakinaDevGroup/mushaf-madani-cdn 7679356, light/p<N>.png)
+ends its ink at 95.93% of the page while our frame line sits at 95.5%, so the print itself overhangs that line by
+0.43% (4.6px at 1080). ~3px of our 8 is ours: it is the frame line drawn marginally inside where the source ink
+ends, not text in the wrong place. Closing it means moving the frame line, which re-cuts the frame against the
+print on all 604 pages to satisfy one edge. Decision: leave it. Left edge is inside the frame in every cell.
+This supersedes the earlier note about the same overhang; do not reopen.
