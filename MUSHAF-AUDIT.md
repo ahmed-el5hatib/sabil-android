@@ -376,3 +376,19 @@ screenshots (604 crossing again) and refused to cut its release. Fixed:
 - Nothing published from the control; no tag for 0.22.45; feed still 0.22.40.
 Rule for next time: control/measurement builds go on a branch and are built from a branch push or an artifact,
 never as main head. Main is the line the desktop and web editions consume.
+
+## 26 Dec 12:16 — settled sweep, fix vs control (attribution done)
+Control 0.22.45 (core d01e347, fix reverted, settled log): 600 pages.
+  band 92 pages: 31 crossing, median ob -3.18, worst 598 (39.2), 600 (38.9), 359 (17.4), 553 (17.3), 255 (17.1)
+  header-free 506: 11 crossing, worst 559 (24.3), 519 (17.0), 552 (16.8), 588 (16.5), 565 (16.2)
+Fix 0.22.44 (core f01f360): 599 pages (missing 1, 2, 591, 596, 602).
+  band 92: 7 crossing, median ob -7.14, worst 600 (41.5), 595 (35.7), 586 (24.3), 594 (19.2), 305 (12.4), 551 (7.2)
+  header-free 506: 5 crossing, worst 468 (2.8), 519 (1.4), 565 (1.2), 406 (0.9), 524 (0.7)
+Conclusion: band crossings 31 -> 7, median 4px more air; header-free not damaged (11 -> 5, worst 24.3 -> 2.8).
+Instrument limit: page-by-page identity NOT achievable — 73 header-free pages differ >1px between the two runs,
+max 100-166px, on an identical code path. The log fires 900ms after a fit and a page turn inside that window logs
+the wrong DOM under the right page number. Class counts are consistent across runs; per-page identity needs the
+log keyed to the DOM's own page.
+Band residue = separate finding: 7 pages, 4 of them the multi-band short pages at the end (600, 595, 586, 594),
+block runs to 96% of page height. Pitch problem, untouched.
+Commits for desktop/web: core 2d429df (core main, and8 e2fab9b / 0.22.46). Control on branches only.
