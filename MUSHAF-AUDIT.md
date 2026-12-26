@@ -36,3 +36,18 @@ What IS solid: page 600 renders inside its frame, deterministically (3 cold laun
 Next cycle: measure rendered line pitch / glyph height on 600, 603 and 100 from md5-compared screenshots on the
 same build and stage. If the sizes differ, find where the fit's target diverges for band pages, then bring the
 change and the reason to main (core change, needs routing).
+
+## 26 Dec 16:05 — WHY the font size varies: the fit runs against two different page widths
+Pixel measurement first (0.22.47 release APK, 8 pages, each shot twice, md5 identical per page): median per-line
+ink height in device px — 100: 52.5, 77: 53.0, 208: 53.5, 551: 53.0, 305: 50.0, 585: 45.0, 603: 47.0, 600: 44.0.
+So the spread is real and page-specific: 600 is ~16% smaller than 100, 603 ~10%, while 77/208/551 match 100.
+Then the fit log (branch diag/page600, core de7ca3f, QCFPASS per pass: page, size, applied, inner, widest, ceiling,
+frameH). In every pass applied == inner/widest, and the pages split into TWO states:
+  state A: inner 250.8, frameH 413-519  -> applied 15.12-15.30   (pageH ~558)
+  state B: inner 203.1, frameH 357-441  -> applied 11.41-12.36   (pageH ~441)
+Page 100 only ever fitted in state A. Pages 600/603/585/77/208/305 fitted in BOTH, and for 600/603/585 the last
+pass was state B, which is what those pages render at.
+State B is a page 117px shorter (441 vs 558) — the stage measured during/ before the hud padding settles. So the
+font size spread is not a band-page property at all: it is whichever stage height the last fit pass happened to see.
+Fix direction (core, needs routing): make the fit run once the stage height is stable — transitionend on
+.mushaf-full-stage plus a short settle check — instead of fitting during the padding transition. Not implemented.
