@@ -356,3 +356,13 @@ outside the block on both ends (hasBand), header-free pages keep their old expre
   pages (125 of 506 "moved" >0.5px). Moved into the 900ms settle probe; sweep-604.csv from 0.22.41 is therefore
   a class-level baseline, not a page-identity baseline. Re-baseline from the settled sweep.
 Sweep of 0.22.44: run 51929184668.
+
+## 26 Dec 11:53 — 0.22.44 (fix) vs 0.22.45 (control), settled instrument
+0.22.44 (core f01f360): band pages 73 -> 8 of 96 crossing the bottom, median band page 4.3px inside.
+Worst residue: 151 (16.7), 418 (12.4), 305 (9.9), 77 (8.8) — the pitch residue, left alone by design.
+But that run logged only 549/604 pages and, with settled logging, 43 pages cross the bottom of which 35 are
+header-free (up to 5.7px). The 0.22.41 baseline logged mid-cycle, so it cannot attribute those 35 either way.
+Control build 0.22.45 (core d01e347): old frame behaviour restored, settled QCFSWEEP kept. Same sweep script
+(1.8s dwell, coverage gate >=600 pages). Sweeps: 51930839844 (0.22.44) and the control.
+Attribution rule for next run: a header-free page that differs between fix and control is caused by the change;
+a page that crosses in BOTH is pre-existing.
