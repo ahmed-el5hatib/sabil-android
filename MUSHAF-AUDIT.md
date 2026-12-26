@@ -366,3 +366,13 @@ Control build 0.22.45 (core d01e347): old frame behaviour restored, settled QCFS
 (1.8s dwell, coverage gate >=600 pages). Sweeps: 51930839844 (0.22.44) and the control.
 Attribution rule for next run: a header-free page that differs between fix and control is caused by the change;
 a page that crosses in BOTH is pre-existing.
+
+## 26 Dec 12:06 — main restored, control moved to branches (incident: control was main head)
+The control commit d01e347 (frame behaviour reverted) sat on core main for ~13 minutes. Desktop caught it from CI
+screenshots (604 crossing again) and refused to cut its release. Fixed:
+- core main = 2d429df (fix restored; control reverted out) — this is the commit desktop/web build from.
+- and8 main = e2fab9b, version 0.22.46, core-lock -> 2d429df.
+- control branches: core control/frame-old @ d01e347, and8 control/0.22.45 @ 495f471.
+- Nothing published from the control; no tag for 0.22.45; feed still 0.22.40.
+Rule for next time: control/measurement builds go on a branch and are built from a branch push or an artifact,
+never as main head. Main is the line the desktop and web editions consume.
