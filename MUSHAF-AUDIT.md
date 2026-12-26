@@ -341,3 +341,18 @@ Findings:
 Visually confirmed page 537: the border runs through the last line. Evidence /downloads/ev240/page-537.png,
 crop-537-bottom.png.
 Next: vertical fix on the header class, checked against sweep-604.csv (the 86 must go to zero and the 506 must not move).
+
+## 26 Dec 11:37 — band-page frame fix, first two builds
+Cause B confirmed by measurement: print block (blocks.json) vs our block, fractions of page height.
+  100 (no header): print 13.06..86.85 h73.79 | ours 11.53..85.65 h74.11  -> agree within 0.5%; top overshoot is the word box.
+  537 (1 header): print 9.44..90.09 h80.65 | ours 16.05..90.13 h74.08   -> our block is SHORTER, same bottom.
+  604 (3 headers): print 5.65..96.57 h90.92 | ours 12.06..87.44 h75.38
+Frame inner box on 1-header pages was the fixed 13.1/13.3 margins = 13.1..86.7, i.e. inside the print's own ink box.
+Fix: `blk` (qcfBlock) now used for every full page including band pages; band pages get 1.2% page-height air
+outside the block on both ends (hasBand), header-free pages keep their old expression untouched.
+- 0.22.43 (core c1fb73b) had the bottom padding sign wrong (added the air instead of subtracting): 86 -> 73 pages
+  still crossing, worst 19.1 -> 10.2. Fixed in f01f360.
+- Instrument: QCFSWEEP was logging mid-fit, so per-page numbers jittered up to 3.2px between runs on untouched
+  pages (125 of 506 "moved" >0.5px). Moved into the 900ms settle probe; sweep-604.csv from 0.22.41 is therefore
+  a class-level baseline, not a page-identity baseline. Re-baseline from the settled sweep.
+Sweep of 0.22.44: run 51929184668.
