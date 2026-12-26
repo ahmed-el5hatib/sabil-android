@@ -51,3 +51,17 @@ State B is a page 117px shorter (441 vs 558) — the stage measured during/ befo
 font size spread is not a band-page property at all: it is whichever stage height the last fit pass happened to see.
 Fix direction (core, needs routing): make the fit run once the stage height is stable — transitionend on
 .mushaf-full-stage plus a short settle check — instead of fitting during the padding transition. Not implemented.
+
+## 26 Dec 16:19 — settled-fit implemented and REFUTED: output is byte-identical
+Branch fix/settled-fit (core f0c1abd, and8 7682982 + 5dd8767, version 0.22.48) adds a rAF poll that waits for the
+host's content height to stop changing (3 stable frames, capped at 120) and then calls layout() once.
+Same 8 pages, same script, same shots twice each. Result: md5 IDENTICAL to 0.22.47 (p100 f05f4769..., p600 16e7c20...)
+and identical ink heights (100: 52.5, 77: 53.0, 208: 53.5, 551: 53.0, 305: 50.0, 585: 45.0, 603: 47.0, 600: 44.0).
+So the two fit states in the log (inner 250.8 vs 203.1) are NOT a transient that changes the render: the rendered
+page is the same with and without the settled fit. The timing hypothesis is refuted.
+What remains true: the spread is real and reproducible (600 is 16% smaller than 100). The likely mechanism now is
+content-driven: the fit sets the size so the page's widest line equals the frame width, so a page whose longest
+print line is long relative to our glyph advances gets a smaller size. Next measurement: per page, natural width of
+the widest line at a fixed 15.2px vs the frame width — if band pages' lines are systematically wider, that is the
+mechanism and the fix belongs to the glyph advance widths, not to when the fit runs.
+Do not merge fix/settled-fit; it is a no-op.
