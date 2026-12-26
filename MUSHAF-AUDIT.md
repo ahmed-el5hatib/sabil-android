@@ -65,3 +65,21 @@ print line is long relative to our glyph advances gets a smaller size. Next meas
 the widest line at a fixed 15.2px vs the frame width — if band pages' lines are systematically wider, that is the
 mechanism and the fix belongs to the glyph advance widths, not to when the fit runs.
 Do not merge fix/settled-fit; it is a no-op.
+
+## 26 Dec 16:30 — content hypothesis CONFIRMED (settled read, not a log tail)
+One-shot read 2.5s after mount (QCFFINAL: font, frameW, widest line, frameH, pageH). pageH = 558 on every page,
+so the paper is the same size everywhere and the two-state fit log was indeed a transient that never reaches the
+screen (consistent with the byte-identical settled-fit result).
+  page  77: font 14.97  frameW 254.0  widest 257.0  -> widest@15.2 = 260.9
+  page 551: font 15.18  frameW 254.0  widest 257.5  -> 257.8
+  page 585: font 14.09  frameW 254.0  widest 261.6  -> 282.2
+  page 600: font 14.48  frameW 254.0  widest 257.5  -> 270.3
+  page 603: font 15.12  frameW 254.0  widest 257.0  -> 258.4
+  page 208/305: read caught the page pre-fit (font 26.0, widest 429) — widest@15.2 = 250.8 / 249.9
+  page 100: no read this run.
+Mechanism: the fit sets size = frameW / (widest per unit size). frameW is 254 on every page. widest@15.2 ranges
+250 to 282 depending on the page, so pages whose longest line is longer at the book size shrink to 13.7-15.2.
+Confirmed by arithmetic: 585 -> 254/282.2*15.2 = 13.7 (measured 14.09), 600 -> 14.3 (measured 14.48),
+77 -> 14.8 (measured 14.97). Not a band property: no-header page 100 sits at 250.7, band pages 208/305 at 250,
+while 585 and 600 are the long ones. So the class is "pages with a long widest line", not "band pages".
+Fix belongs to glyph advances / line width, not to when the fit runs. NOT implemented.
