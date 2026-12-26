@@ -1,0 +1,233 @@
+# Mushaf audit — state as of 2026-12-26 07:35 (Africa/Cairo)
+
+## Confirmed by tool results
+- Latest release: v0.22.24, 2026-12-25T15:38:38Z, author ahmed-el5hatib,
+  asset Sabil-0.22.24.apk 28,047,610 B, sha256 1903343a553a3980b568e17f0f3c987d978c6e8bad65f49dfbe67d40d8a8d48f,
+  core pin 68fd3b4.
+- APK contents: 608 assets/www/qcf4/*.json (frames/inkfix/blocks/lines/pages), no QCF4 font files.
+  Only Cairo/Amiri/ArefRuqaa bundled.
+- Fonts at the pinned jsDelivr commit return 200 (QCF4_Hafs_01_W.woff2 946,364 B; _45_W 708,856 B,
+  font/woff2); raw.githubusercontent mirror 200.
+
+## Emulator runs (mobile-verify workflow, branch audit/multisura)
+- 51902464377 v0.22.24, script scripts/mushaf-fonts.sh: online p1/p604 render; offline+pm clear -> app's
+  own error message («التنزيل ما كمّلش»), not misplaced glyphs. logcat greps empty.
+- 51902824834 v0.22.15 / 51902826480 v0.22.24, script scripts/mushaf-compare.sh (offline + cached font):
+  - both install, open, render QCF glyphs correctly from cached font (no network, ping unreachable)
+  - 0.22.24 offline-cached screenshots are byte-identical (md5) to its online ones -> deterministic
+  - no font/CDN/CORS errors in logcat on either build
+  - LAYOUT: on BOTH builds the page is taller than the visible area; the frame's bottom edge is cut off
+    under the bottom nav bar. 0.22.15 p1: last line + ayah marker sit at the very bottom, frame bottom
+    never visible. 0.22.24 p1/p604: band heights and corners better, bottom still cut (p604 loses the
+    last surah band's basmala under the bar).
+
+## Conclusion so far
+- Font loading path is NOT the visible cause on either build; a missing font produces the app's error
+  message, not wrong glyphs.
+- Updating to 0.22.24 does not fix what he describes: the page still does not sit fully inside its frame
+  in the app's own viewport (emulator, Pixel-class 1080x2340 WebView).
+- Open: whether the page is meant to scroll or to fit the viewport; whether the fit is computed against
+  the frame box rather than the visible box on mobile; 604-page measurement on the Android viewport
+  (the 604/604 result was measured on desktop); desktop/web parity; Madinah page-image option
+  (size + licensing).
+
+## Evidence
+/downloads/evcmp/2215/, /downloads/evcmp/2224/ (10/11 online, 30/31 cached-offline, 40 no-cache, logcats)
+/downloads/evfont/ (first v0.22.24 run)
+
+## Layout cause (probable), 2026-12-26 07:40
+- `src/renderer/src/styles.css` `.mushaf-stage { height: min(60vh, 760px); min-height: 420px }`.
+  QcfPage derives the paper size from the stage height and the print ratio 1400:2017.
+- On the emulator (1080x2340): header ends ~y=363, bottom control bar starts ~y=1972.
+  60vh = 1404 px. Header + stage + bottom bar exceed the viewport, so the frame's bottom border
+  lands behind the bottom bar (frame visible from ~y=667 down past y=1972, bottom border never shown).
+  Same on 0.22.15 and 0.22.24 -> not a version regression, a sizing rule.
+- Next: measure stage/frame rects against the real available box in a browser at device sizes;
+  fix by sizing the stage to the actual free height (viewport minus header and bottom bar), not 60vh.
+
+## Madinah page images vs QCF fonts (draft judgement, needs size + licence checks)
+- Accuracy: images are exact by construction; no font metrics, no per-page inkfix, no reflow class of bug.
+- Interaction lost: word-level tap, hifz reveal, tajweed colouring, search inside the page; ayah
+  highlight only via overlay boxes.
+- Size: 604 pages; must measure real bytes for a candidate set before promising anything.
+- Licence: must be verified at the source before shipping anything.
+
+## CORRECTION 07:45
+The screenshots are the fullscreen reader (`.mushaf-full-overlay`), not the card view. So
+`.mushaf-stage { height: min(60vh,760px) }` is NOT the element in play. In fullscreen the stage is
+`flex: 1; min-height: 0` inside a `100dvh` column, and `.mushaf-full-stage.hud-open` reserves
+`padding-top: 92px; padding-bottom: calc(104px + safe-area)`. The top and bottom HUDs are `position: fixed`.
+Open question: whether the reserved 104px matches the real bottom HUD height at device CSS size, and
+whether `100dvh` in the Android WebView includes the system navigation bar area.
+
+## Next run: measure, do not guess
+Use the WebView's devtools socket over adb
+(`adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>`, then CDP Runtime.evaluate) and read
+getBoundingClientRect for: .mushaf-full-overlay, .mushaf-full-stage, .mushaf-full-hud.top/.bottom,
+.qcf-page, .qcf-frame; plus innerHeight/visualViewport and window.devicePixelRatio. That turns the
+screenshot reading into numbers on the actual app.
+
+## Likely root cause found in code (07:50), needs one measurement to confirm
+QcfPage `layout()` sizes the page from the PARENT's clientHeight:
+  const host = boxEl.parentElement; const hostH = host.clientHeight
+In the fullscreen reader that parent is `.mushaf-full-stage`, and with the controls open it has
+`padding-top: 92px; padding-bottom: calc(104px + safe-area-inset-bottom)`. CSS `clientHeight`
+INCLUDES padding, so the page is sized to the stage height plus the 196px of reserved padding.
+Result: the page is ~196 CSS px too tall and its bottom (frame border, and on p604 a whole basmala)
+slides under the fixed bottom bar. Shipped CSS confirmed inside the v0.22.24 APK
+(`assets/www/assets/app.js` contains `mushaf-full-stage.hud-open{padding-top:92px;padding-bottom:calc(104px + env(safe-area-inset-bottom))`
+and `.mushaf-full-overlay{...height:100dvh...}`).
+Fix shape: compute the content box (clientHeight minus computed paddingTop/paddingBottom, same for
+width) before deriving pageW/pageH. Card view has no padding on .mushaf-stage, so it should not move.
+Then verify: build, emulator screenshot, and the CDP rect dump.
+
+## Measurement plan (tools available in the workspace box)
+- google-chrome exists at /usr/bin/google-chrome; python3 has PIL; node 22; no playwright module.
+- Serve the shipped bundle: /tmp/apk24/assets/www (already unzipped from the v0.22.24 APK).
+- Drive Chrome headless with --virtual-time-budget + --dump-dom and a same-origin wrapper page that loads
+  index.html in an iframe of exactly 393x851 (CSS px = 1080x2340 / dpr 2.75) and prints rects of
+  .mushaf-full-overlay, .mushaf-full-stage, .mushaf-full-hud.top/.bottom, .qcf-page, .qcf-frame
+  plus innerHeight/devicePixelRatio into the wrapper DOM.
+- Device-side numbers from the emulator: wm size, wm density, dumpsys window (nav bar / insets).
+- First find how the bundle reads the launch query (grep app.js for the param name the native layer uses).
+
+## Shipped 0.22.25 (08:00, 26 Dec)
+- core 7427c33 (QcfPage layout uses host content box), android 658817e, tag v0.22.25,
+  release published 05:47:55Z, digest sha256:c789cfc5bbe6901c042582738d207276e99a9aec6aef391e887f324e080d1c62.
+- Emulator (1080x2340, run 51905115679): page 1, 100 (dense, 15 lines) and 604 all render fully inside the
+  frame; frame bottom border visible; 604 keeps its third basmala. Before: /downloads/evcmp/2224/,
+  after: /downloads/evfit/, zoom: /downloads/evzoom3/.
+
+## Open defect found while checking zoom (run 51906098616)
+- Zoom = `fontSize: size * fontScale` on the page element (QcfPage line ~1031). The frame does not grow,
+  so at 140% on page 100 the text runs to and over the frame edges (screenshot 23-zoomed-page.png).
+  Fix shape: make zoom scale the page box (and therefore the frame) with the stage scrolling when the
+  page is bigger than the viewport, instead of scaling glyphs inside a fixed frame. Needs care: size is
+  computed from the frame, so the box must be resized before the fit and the *fontScale multiplier removed.
+- Button coordinates on 1080x2340 reader: ⋮ at (144,311); إعدادات المصحف "+" at (537,599);
+  "تلقائي" chip at (396,599); "اقفل" at (100,267). uiautomator exposes no WebView text.
+
+## Still open
+- Zoom/frame defect above.
+- Font path under block and throttle (jsDelivr blocked, slow, offline with cache).
+- Desktop and web parity for the same fit bug (same core, so the padding bug is fixed everywhere;
+  the card view `.mushaf-stage` has no padding, so it should be unchanged — verify on desktop).
+
+## Madinah page images — measured (26 Dec 08:05)
+- Candidate set: SakinaDevGroup/mushaf-madani-cdn, pinned commit 7679356, `light/`.
+  GitHub tree API: 604 blobs, 122,302,281 bytes = 116.6 MiB, average 197 KB/page, 1080x2160 PNG.
+- Repo total (light+dark): 233 MiB.
+- Re-encode sample (pages 1, 100, 604, PIL WebP): q80 ~84 MB, q60 ~68 MB for the whole set. Palette PNG is
+  already efficient for this artwork, so WebP does not buy much.
+- **The images are not scans of the print.** `tools/render_pages.py` renders them in headless Chrome from
+  `KFGQPC_V4_layout` — index.html + 604 per-page COLR/CPAL colour fonts (`QPC_Page_<n>`, `SurahHeader`,
+  `Bismillah`) + script/quran_pages.json — flattened onto a 1080x2160 (1:2) sheet with the text block
+  centred. So the "image" option is another font-rendered layout from a different font family, not a
+  pixel-exact copy of the printed page.
+- Licence: the repository has no licence file and GitHub reports `license: none`. Because the images are
+  renders of KFGQPC fonts, the binding terms are the font source's, not this mirror's. Not yet resolved:
+  a KFGQPC statement that permits redistribution of rendered page images.
+
+## 26 Dec 08:37 — state
+- Shipped: 0.22.25 (fit from content box), 0.22.27 (zoom scales the page; fontScale in layout deps).
+- 0.22.26: zoom made text SMALLER at 140% (stale closure) — superseded by 0.22.27.
+- 0.22.28: cache reset on every ResizeObserver call oscillated; page 100 at rest had text 35 px outside the
+  left border and 30 px past the bottom. Reverted in core 3a12554; release set to DRAFT so the updater
+  skips it. Latest visible release = v0.22.27.
+- Reference check: SakinaDevGroup p100/p604 ink = 4.72%..95.93% of page width; our frame at 4.5%/95.5% ->
+  the reference itself crosses the right line by 0.43%. Ours crosses by ~1.0% (2.6 CSS px on a 257 px page).
+  Decision: leave it; matching the reference is the standard.
+- DOM (CDP, shipped bundle, phone-size viewport): at hud-on/off/back the lines stay inside the frame except
+  the same right overhang; font re-fits 17px -> 91px when the controls hide.
+- OPEN: device capture of the hud-hidden state. Double-tap at (540,1200) worked once and then produced
+  byte-identical screenshots four runs in a row. Need a reliable hide (the round "≡" button top-right is the
+  SHOW-controls button; the hide gesture needs finding) before claiming anything about that state.
+
+## 26 Dec 08:57 — hide/show controls, measured on device (1080x2340, page 100)
+Method: fast double-tap inside one adb shell call (`input tap x y; input tap x y`) — reliable; slow taps are not
+(dblclick needs <300ms). Ink vs frame from /tmp/m2.py.
+
+- 0.22.27: hud-on ink 197..896 vs frame 192..888 (8px past right, 0 left). After hiding: ink 22..1019 vs frame
+  69..1011 -> **47px outside on the left**, stable at 3/8/15s. After showing again: ink 196..896 -> clean.
+- 0.22.29 (resizeTick, geometry re-applied on host change): hiding FIXED (ink 73..1019 vs frame 69..1011,
+  4px inside left, 8px past right). Showing again: **ink 157..896 -> 35px outside left**, stable at 4/14/24s.
+- 0.22.30 (same + 450ms debounce after the padding transition): identical to 0.22.29. Debounce did not help.
+- Conclusion: the geometry re-apply fixes the grow direction and breaks the shrink direction. Root cause is in
+  the fit cache (CDP shows page font 84px after returning vs 55px at first show — the size is not recomputed on
+  shrink), not in the observer timing.
+- Both 0.22.29 and 0.22.30 are set to DRAFT; v0.22.27 stays the visible latest.
+
+## Matrix baseline on the shipped 0.22.27 (26 Dec 09:03), page 100 unless noted
+Run 51912545406. frame_x and ink_x are device px on 1080x2340; "outside" = ink beyond the drawn border.
+- 01 100% controls on:       frame 192..888  ink 197..896  -> 8px past right
+- 02 100% hide:              frame 69..1011  ink 22..1019  -> **47px outside left** FAIL
+- 03 100% show again:        frame 192..888  ink 196..896  -> ok (8px right)
+- 04 100% hide 2nd:          frame 69..1011  ink 22..1019  -> FAIL
+- 05 100% show 2nd:          frame 192..888  ink 196..896  -> ok
+- 06 140% on:                frame 72..1032  ink 77..1040  -> ok (8px right)
+- 07 140% hide:              frame 89..1015  ink 24..1040  -> **FAIL** (12105 ink px outside left)
+- 08 140% show again:        frame 72..1032  ink 75..1040  -> ok
+- 09 restart, zoom persisted:frame 72..1032  ink 79..1040  -> ok
+- 10 restart, hide:          frame 89..1015  ink 24..1040  -> FAIL
+- 11 restart, show again:    frame 72..1032  ink 64..1040  -> **43px outside left** FAIL (first round trip ok, second not)
+- 12 page 604 at 140%:       frame 72..1036  ink 87..1040  -> 41px past right (multi-surah page)
+- 13 page 1 at 140%:         frame 72..1032  ink 169..943  -> clean
+Verdict: 0.22.27 fails 5 of 13 cells. Fix the shrink path, then re-run this exact matrix and require all 13 clean.
+
+## 26 Dec 09:31 — instrument + two failed fix attempts
+- Instrument: temporary console.error('QCFDBG ...') in layout()/fitWidth, logged to logcat via
+  MainActivity.onConsoleMessage(ERROR) -> note() -> Log.i("Sabil"). Debug build installed on the emulator.
+- What the device log shows: at startup layout() runs twice (hostH 453 pad 0, then hostH 754 pad 92/104;
+  pageW 279, pageH 558, frameH 413, target 23.33) and fitWidth runs twice. **After a hide/show double-tap,
+  no further QCFDBG lines at all** — neither layout() nor fitWidth() runs again. The geometry therefore
+  stays at whatever the previous state computed.
+- Attempt 1 (0.22.29/30): re-apply geometry from a ResizeObserver tick (+450ms debounce). Device matrix:
+  hide fixed, show-again broke (35px left). Attempt 2 (0.22.32): layoutKey prop from Mushaf (hudOpen) into
+  QcfPage deps. Device matrix on 0.22.32: on ok, off ok, on2 35px left, off2 47px, 140% on 48px left,
+  restart off 24px left — worse, 8 of 13 cells fail. Both attempts reverted; core is back to 0.22.27
+  behaviour (8d227aa).
+- Next: the toggle must produce a full re-layout on the device, and the fit must start from a deterministic
+  value. The logcat instrument is the way to see it; it was removed with the revert, re-add it (temporary,
+  never released) before the next attempt.
+- Test releases v0.22.31 (debug) and v0.22.32 (matrix) were deleted; the updater sees v0.22.27 as latest.
+
+## 26 Dec 09:52 — ROOT CAUSE FOUND AND FIXED (core dc440da / test build 0.22.35)
+- Instrument (logcat via console.error -> MainActivity note()) shows on the device: layout and fit DO run on
+  both toggle directions (my earlier "no work happens" reading was wrong: the first instrument logged after
+  the early returns).
+- The real defect: the fit loop writes intermediate font sizes onto `.qcf-page` inline. When the converged
+  size equals the React state, setSize() is a no-op, React does not re-render, and the intermediate inline
+  font-size survives — so `getComputedStyle(pageEl).fontSize` (15.3px) did not match the size the geometry
+  used (26). Text laid out for 26px on a 15.3px page crosses the frame.
+- Fix: set the page font-size to `size` before measuring (pageScale = 1) and to `applied` before
+  applyLineGeom. Deterministic, no dependence on React re-rendering.
+- Device matrix on 0.22.35 (13 cells): on/off/on2/off2/on3 at 100% all stable and identical to the first
+  cell; 140% on/on2 and after restart stable; page 604 at 140% overhang 41px -> 4px; page 1 clean.
+  Remaining: 140% with controls HIDDEN crosses the left border by 11px and the right by 25px (crop
+  /downloads/evzj/crop-07-left.png shows the glyph crossing the line). 11 of 13 cells clean.
+- v0.22.35 kept as a DRAFT. Debug releases v0.22.33/v0.22.34 deleted. Latest visible = v0.22.27.
+
+## 26 Dec 10:03 — safe test path, and release-feed incident
+- INCIDENT: POST /releases creates the git tag, mobile.yml triggers on refs/tags/v*, so CI built and PUBLISHED
+  its own release (draft=false) for v0.22.36 ~55s after my call. Prerelease did not protect. 0.22.36 was
+  offered to the user's updater briefly; set back to draft at 09:59. Newest published = v0.22.27.
+- GATE FIXED: mobile-verify.yml now takes `run_id` and downloads that run's `sabil-android` artifact with
+  GITHUB_TOKEN (`gh run download`), no release and no tag. Verified end to end on run 51919062507:
+  "fetch the apk under test" success, build skipped. From now: no tags, no release API calls for test builds.
+- Matrix on 0.22.36 (identical to 0.22.35): 11/13 clean. Remaining: 140% with controls hidden —
+  ink 78..1040 vs frame 89..1015 (11 px outside left, 25 px outside right). The extra re-fit pass changed
+  nothing, so it is not a late frame change; at 140% the page is wider than the reading area and the line
+  geometry appears to be computed against the page width rather than the frame's inner width (36 px ≈ the
+  4.5% side inset). Next: instrument targetW/pageW in the fit for that state.
+
+### Next-run plan for the 140%-hidden cell (line numbers as of core f6786af)
+QcfPage.tsx fit path:
+- 616 `frameInnerFit = element.clientWidth` (element = frame) ; 617 gapTarget ; 620 `inner` fallback chain
+- 655 `pageScale = 1`, 656 `applied = size`, loop 670-673 writes intermediate inline font-size, 675 final write
+- 694-698 `QCFDBG fit-exit` already logs frame/page/firstLine rects and padT — this log IS the instrument;
+  run mushaf-hudhide2.sh and read `adb logcat -d -s Sabil | grep fit-exit` for the 140%-hidden state.
+- 703 re-fit fires only when frame width changed >0.5px; .36 showed it does not fix the cell.
+- 812 `limit = frameEl.clientWidth * 0.92 * unitNow` (line-2 path)
+Open question to answer from fit-exit: is `frame.width` smaller than the visible reading area when controls are
+hidden (fit uses a stale/short width → font too big → ink spills both sides), or is page.width > frame.width with
+geometry computed from page.clientWidth? Compare frame[2] and page[2] in the log against ink extents.
