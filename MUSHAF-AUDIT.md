@@ -164,3 +164,32 @@ measurement headlessly with the web renderer, which already loads these fonts.
      web at 15.2px: widest 0.812 of page (ratio to print 1.119)
    So a scalar derived from the web would over-correct Android by about 10%. Either the web measured at a size other
    than 15.2, or the two renderers lay the same QCF fonts out differently. This must be resolved before advance.json.
+
+## 27 Dec 12:33 — the 10% web/Android gap was a unit, not a renderer (ratio test)
+Method check first: the device instrument is advance boxes, same as the web — QcfPage.tsx:284-303 sets each line to
+width:fit-content and centre, forces page font-size 15.2px, unions getBoundingClientRect of the word elements, and
+divides by the page container clientWidth. Not ink extent. So no part of the difference was method.
+Ratio test (device scalar / web scalar, documented filter on both sides: print row width >= 0.85, band and basmala
+rows excluded), 30 pages, page 604 excluded (5 filtered rows on device, no web scalar):
+  median 0.9294   min 0.9294   max 0.9295   spread 0.02%   outside 2% of median: 0 of 30
+0.9294 = 279/300 to within 0.06%: it is the page-width ratio (Android normalised by 279, web by 300), so the two
+renderers agree to 0.02% on every page in the sample. Web book data converts to Android by x 0.9294.
+Correction recorded: the 257.0 CSS px previously quoted for page 100 came from a run with inconsistent
+normalisation (257.0/254 frameW against pageW 279). It is withdrawn as a level reference. From the web data page 100
+widest = 0.830 of 300 = 249.0px at 15.2px = 0.8925 of a 279 page, scalar 1.0341. Page 100 is not in the device
+sample, so it is unconfirmed on device.
+advance.json generated (web scalar x 0.9294): 599 pages, skipped 1, 2, 602, 603, 604 (fewer than 5 text rows).
+Range 0.9803..1.0597, median 1.0299. Not committed: the renderer has no advance consumer yet.
+
+## 27 Dec 12:33 — page 572 root cause and fix (branch, pending device proof)
+The generator (scripts/qcf4-line-geometry.py) drops ink bands shorter than 35% of the median band height. Page 572's
+surah header is a thin band that fragmented into 4, 8 and 7 rows, all dropped, leaving 14 bands against 15 lines ->
+'count-mismatch' -> page excluded from lines.json -> applyLineGeom got rows = null -> the page rendered with no print
+row geometry at all.
+Fix: after the solid-band filter, if the count is short and there is a cluster of dropped bands above the first solid
+band, merge that cluster into one band and use it. Regenerated 572 reproduces the row shape of page 128 (header
+0.1431 vs 0.1440, basmala 0.2194 vs 0.2185 with identical extent 0.1093-0.8907, first text line 0.2833 vs 0.2824),
+and the 15 row centres were checked against the print pixels in an overlay (all 15 on their rows).
+lines.json now has all 604 keys. Core fix/qcf4-page572 (5665197), Android fix/qcf4-page572 (8e73117). Device runs
+52095483209 (branch build) and 52095481015 (v0.22.47 APK) screenshot pages 571 and 572; the md5 comparison is the
+only thing that will make this a finding.
