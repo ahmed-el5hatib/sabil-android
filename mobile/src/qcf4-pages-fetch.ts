@@ -134,6 +134,36 @@ export function qcfInkFix(page: number): QcfInkFix | null {
 }
 
 /**
+ * معامل تقدّم الحروف لكل صفحة (advance.json): عرض الطبعة ÷ عرض نصنا عند
+ * ١٥٫٢px، مقيس على الويب ومصحّح بمعامل الجهاز ٠٫٩٢٩٤. الملف بيتنسخ في
+ * www/qcf4/advance.json.
+ */
+export const ADVANCE_MEDIAN = 1.0299
+export const ADVANCE_REF_FONT_PX = 15.2
+export const ADVANCE_REF_PAGE_W = 279
+
+let advanceRows: Record<string, number> | null = null
+let advanceStarted = false
+
+export function qcfAdvance(page: number): number | null {
+  if (!advanceRows && !advanceStarted) {
+    advanceStarted = true
+    void fetch(new URL('qcf4/advance.json', document.baseURI))
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && typeof data === 'object') {
+          advanceRows = data as Record<string, number>
+          window.dispatchEvent(new Event('qcf4-blocks'))
+        }
+      })
+      .catch(() => undefined)
+  }
+  if (!advanceRows) return null
+  const v = advanceRows[String(page)]
+  return typeof v === 'number' ? v : null
+}
+
+/**
  * تحميل هندسة الطبعة (frames/blocks/lines/inkfix) قبل أول رسم.
  *
  * الملفات كانت بتتحمّل عند أول طلب، فلو وصلت بعد ما الضبط استقر الرسم بيفضل
@@ -158,16 +188,19 @@ export function preloadQcfGeom(): Promise<void> {
     load('qcf4/frames.json'),
     load('qcf4/blocks.json'),
     load('qcf4/lines.json'),
-    load('qcf4/inkfix.json')
-  ]).then(([f, b, l, i]) => {
+    load('qcf4/inkfix.json'),
+    load('qcf4/advance.json')
+  ]).then(([f, b, l, i, a]) => {
     if (f) frames = f as Record<string, number[]>
     if (b) blocks = b as Record<string, number[]>
     if (l) lineRows = l as Record<string, number[][]>
     if (i) inkFix = i as Record<string, QcfInkFix>
+    if (a) advanceRows = a as Record<string, number>
     framesStarted = true
     blocksStarted = true
     lineRowsStarted = true
     inkFixStarted = true
+    advanceStarted = true
   })
   return geomReady
 }
