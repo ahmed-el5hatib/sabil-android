@@ -252,3 +252,19 @@ overstating on 576; the likely cause is a stale word rect from the pre-settle la
 214.1 and 269.2 page widths on one open). Not established yet.
 Open: per-column measurement against the border line for those five; the 604-page sweep with the page-box probe
 (run 52101979678). applyLineGeom untouched on main's instruction.
+
+## 27 Dec 13:40 — the cap: correct, but it switches the calibration off, and why
+Parent rule applied: size = min(clamped scalar, the largest size at which the widest line still fits). Branch
+fix/size-cap (core 5b8edd3, Android b7ff6b3). Run 52102709316, eight pages:
+  446 16.39 -> 15.35 (left spill 13.7 -> 0.0), 371 15.50 (11.5 -> 0.7), 507 15.60 (9.1 -> 1.2), 576 15.09 (18.8 -> 3.9),
+  274 16.40 (8.1 -> 0.7), 577 14.92, 600 15.54, 100 16.42. 446's picture is clean: no clipped letters, header box whole.
+md5: 446 b6a456c6 (clipped) -> 2a275d95 (clean); 576 b687e1f1 -> 468c2917.
+COST: size spread 14.92-16.42 on the sample = 10.0%; modelled over 604 = 9.85%, past the 7% line.
+CAUSE, structural: the cap binds on every page, not only the 56 clamped ones - in all 8 sampled pages the scalar wants
+more than the fit allows, and the model says 602 of 602. With the cap the calibration is inert by construction and the
+sizes are today's. The print block is 0.912 of the page (lines.json rows 0.048-0.960) while our frame element is 0.903
+and the drawn border is inside that, so a print-true render cannot sit inside the frame on any page. The two consistent
+options: widen the frame/border to the print block (spread stays ~4%), or keep the text inside (spread ~10%, no
+calibration). Reported to main as a decision, not chosen here.
+Vertical untouched: 446 9.9 px and 507 7.5 px above the frame top, identical before and after - separate correction.
+Note: 576 was proposed as a control that must not change; it is fit-limited too, so it changed (16.39 -> 15.09).
