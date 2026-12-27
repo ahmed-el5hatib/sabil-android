@@ -193,3 +193,16 @@ and the 15 row centres were checked against the print pixels in an overlay (all 
 lines.json now has all 604 keys. Core fix/qcf4-page572 (5665197), Android fix/qcf4-page572 (8e73117). Device runs
 52095483209 (branch build) and 52095481015 (v0.22.47 APK) screenshot pages 571 and 572; the md5 comparison is the
 only thing that will make this a finding.
+
+## 27 Dec 12:36 — page 572 device evidence (md5-compared)
+Runs 52095483209 (branch fix/qcf4-page572 build) and 52095481015 (v0.22.47 APK), both green, both screenshotting
+571 and 572:
+  p571 control: bfb2e6ebc8d28645e94c94d90eafbbeb in BOTH runs - identical, so the change is scoped to 572.
+  p572: 0f81caa24b037a7687d263c079cb95e5 before, e1ced6635a27b1e430a5b2a06b7174cb after - different, so the page now
+  receives its row geometry and renders through applyLineGeom instead of the generic fit.
+LIMITATION, stated rather than papered over: the per-row match to the print was NOT measured on the device
+screenshot. My screenshot row-fraction extractor kept locking onto the app chrome or the header ornament box instead
+of the paper box, so no number from it is reported. Row-level match rests on the data (15 rows, overlay checked on
+the print pixels, shape identical to page 128) and on page-level visual inspection of the two screenshots.
+Both builds report versionName 0.22.47 (the branch does not bump the version); they are told apart by behaviour,
+which is why the 571 control matters.
