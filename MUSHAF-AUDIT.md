@@ -351,3 +351,17 @@ e63c3dd1a3c97e0ebec762cf13e657e75ce794fdc4080248f4af55bd1368e80a. Confirmed insi
 first real render.
 Open: device confirmation of the spread and of zoom (the test build covers both), and whether spread-sizing merges
 after that confirmation.
+
+## 27 Dec 17:58-18:00 — single-page mode is byte-identical across the spread fix (web build)
+The one item left open from the spread work: does single-page mode move. Checked in the web build, since the emulator is
+still dead. Same widget tree, same viewport, same page, two bundles:
+  pre-fix  : main 7185396, core synced at 4928f83 (Mushaf.tsx has no wrapper)
+  post-fix : test/spread-0.22.49 5d4ecd4, core synced at a6a86a3 (wrapper present)
+Viewport 900x1457, page 446, full-screen reader, single page (spreadActive false: 0 .mushaf-spread, 0 halves in both).
+  screenshot md5 identical: 297f0d94729b3dc9ad35b8dcabed2df7 in both
+  page box 728.5x1457, aspect 0.500, fitted size 15.34 px - identical
+  frame 668.11x1237.2 at 119.25,98.5 - identical; ink 117.75..788.75 x 161.69..1289.14 - identical
+So in the web build the spread branch changes nothing outside two-page mode. This is the web build, not the APK on a
+device; the device confirmation is what the parked test build is for.
+Parked on 27 Dec: the user is on his paper work and asked for nothing app-related now, so the phone test waits and
+fix/spread-sizing stays unmerged. The 0.22.49-test pre-release remains available for when he picks it up.
