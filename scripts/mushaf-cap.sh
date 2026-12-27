@@ -20,7 +20,7 @@ adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS > /dev/null 2>&1
 adb shell dumpsys package "$PKG" | grep -E 'versionName' | head -1 | tee 02-version.txt
 adb logcat -c > /dev/null 2>&1 || true
 sleep 3
-for p in 446 576 371 507 274 577 600 100; do
+for p in 446 576 371 507 274 577 600 100 593 567; do
   open "$p"; sleep 6
   shot "p$p.png"; echo "shot $p"
 done
