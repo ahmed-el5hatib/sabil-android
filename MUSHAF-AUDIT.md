@@ -322,3 +322,32 @@ emulator boot step with "Unable to connect to adb daemon on port 5037", exit 127
 clean each time. The spread fix is built and typechecked but NOT verified on device.
 Zoom still unverified: no harness in either checkout, adb cannot pinch (a one-finger swipe gives a byte-identical
 screenshot), so it needs the user's manual check.
+
+## 27 Dec 17:00-17:28 — web render of the spread, merge, 0.22.48, and the test build
+Web build fallback for the spread (the CI emulator never came up): built the mobile web bundle on fix/spread-sizing
+(vite, outDir android/app/src/main/assets/www), served it locally, drove it with headless Chrome over CDP at a
+2340x1080 window (viewport 2340x937), full-screen mushaf, page 446, two-page mode.
+  halves: two .mushaf-spread-page boxes 1165x937 each, at x=0 and x=1175
+  pages: 468.5x937 on both, aspect 0.500 on both, fitted size 15.34 px on both (matches the device probe for 446)
+  frame: 430.7 px wide on both (= 0.919 of page width); per-page height follows blocks.json (446 [0.1278, 0.9037] band
+  page, 447 [0.1296, 0.8648])
+  ink: pixel bounding box inside each page box; nothing outside except the settings gear button
+  screenshot /downloads/web-spread-446-wide.png, md5 ab21cb6d501e4bb25e6cde435bfdc3e4
+This is the web build of the same widget tree, not the APK on a device: it establishes the layout fix, not the Android
+result. Single-page mode could not be exercised in the web build (the app restores two-page mode in a wide viewport even
+on a fresh profile).
+A 4th CI run (52126878226) failed identically at adb, so retrying stopped.
+Merge order, settled by the core pins: frame-block first, spread after, never the reverse - 4928f83 is an ancestor of
+a6a86a3, so landing spread first and frame-block after would move core-lock backwards and drop the spread fix.
+Shipped: fix/frame-block merged into main (merge e9a800c), version 0.22.48 (7185396), tag v0.22.48. Release
+https://github.com/ahmed-el5hatib/sabil-android/releases/tag/v0.22.48, APK 28,047,708 bytes, sha256
+182114c61deeb914135d15c3a7ab3cce5bb0bbbfef49bd5ff589bad97827f42e. Release body replaced with the measured notes and the
+line naming pages 1, 2, 177, 534, 591 as not measured; it states no spread change.
+fix/spread-sizing rebased onto main (3313f83), the duplicated mobile fetch-loader commit collapsed as expected.
+Test build for the device check: branch test/spread-0.22.49 (5d4ecd4), version 0.22.49-test / versionCode 2249, tag
+v0.22.49-test, pre-release. APK 28,047,708 bytes, sha256
+e63c3dd1a3c97e0ebec762cf13e657e75ce794fdc4080248f4af55bd1368e80a. Confirmed inside the APK: manifest versionName
+0.22.49-test, and .mushaf-spread-page in assets/www/assets/app.js. Not verified on any device - the user's phone is the
+first real render.
+Open: device confirmation of the spread and of zoom (the test build covers both), and whether spread-sizing merges
+after that confirmation.
