@@ -206,3 +206,25 @@ of the paper box, so no number from it is reported. Row-level match rests on the
 the print pixels, shape identical to page 128) and on page-level visual inspection of the two screenshots.
 Both builds report versionName 0.22.47 (the branch does not bump the version); they are told apart by behaviour,
 which is why the 571 control matters.
+
+## 27 Dec 12:33-12:54 — advance calibration applied (option a), and what the device said
+Decision: per-page font size, no horizontal scaling (glyph distortion in Arabic joins). Clamp band +/-2% around the median
+scalar 1.0299; 602/603/604 given the median scalar so all 604 pages are on one rule.
+Predicted rendered size from the scalars: 15.34-15.97 px, spread 4.08% (today 13.7-15.3 = 11.7%). 57 of 602 pages hit the
+clamp; biggest corrections 585, 577, 592, 446, 583.
+First build FAILED and the step is on the record: APK build, vite transform, MISSING_EXPORT for the three constants -
+the Android app aliases ../lib/qcf4-pages to mobile/src/qcf4-pages-fetch.ts, a fetch loader in the Android repo that is
+not part of the core sync. Fixed there (exports, qcfAdvance, preload, and advance.json copied into www/qcf4).
+Device run 52097114821 with a QCFFIT probe proved the calibration was INERT: five pages with different scalars all
+rendered at exactly 16.39 (the frame ceiling for a 13-row page) and page 100 at 16.79. Cause: geometry loads by fetch on
+Android, so the first fit caches its result under fitKey while qcfAdvance is still null, and the re-fit after the file
+arrives returns the cached scale. Fixed by putting the scalar into fitKey (core 3fbe511). The core-only static import
+hid this completely - a change that typechecks and builds can still never reach the screen.
+The before/after md5s from 52096534164 are therefore NOT evidence of the calibration and are recorded as withdrawn.
+Second instrument error, caught by reading all four QCFFIT records instead of the last: QCFFIT logs after applyLineGeom,
+which writes line widths from the print rows, so its "natural" width and zero gaps measure the geometry pass, not the fit
+and not the justification. The apparent horizontal overflow (natural 275.4 vs frameW 269.2 on 577) is withdrawn until the
+probe logs both before and after the geometry pass. Also recorded: the page lays out twice per open, at frameW 214.1 and
+269.2, and the size differs with it, so any size number must name its layout.
+State: core feat/qcf4-advance 3fbe511, Android feat/qcf4-advance (core-lock 3fbe511), run 52097863038 in flight.
+Nothing merged or released.
