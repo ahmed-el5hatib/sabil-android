@@ -124,3 +124,13 @@ Rewrote the body only (no tag move, no commit, no rebuild): what changed (band-p
 31 -> 7 pages with the last line past the bottom border, 604 inside with air at 100% and at zoom, paper keeps the
 print ratio at zoom), plus one honest open item: text size varies 13.7-15.3 because the per-page QCF font advances
 differ from the print (up to ~9%), the fit shrinks to fit the frame, and it is under investigation with no change made.
+
+## 27 Dec 11:36 — advance sample, first attempt VOID (measured the line box, not the text)
+Instrument QCFFIXED: at 2.6s after mount, clear inline geometry on every line, set the page font-size to 15.2px,
+measure each line's word-union width as a fraction of page width. Run 52087217871, 32 pages.
+It produced numbers, and they were wrong: every line on every page measured ~0.899-0.93 of the page width, including
+page 604's short rows which the print has at 0.18 and 0.5. Cause: `.qcf-line` is width:100% with
+justify-content: space-between, so the union of its word rects is the line box, not the text. The four pages that
+"failed" (221, 604, 600, 1) were the only ones where the print's rows are short enough for the difference to show.
+Fixed in core 69c3100: width fit-content + justify-content center before measuring. Re-run 52089231845.
+Nothing from the first run is reported as a finding.
