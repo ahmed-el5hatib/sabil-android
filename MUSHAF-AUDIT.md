@@ -134,3 +134,19 @@ justify-content: space-between, so the union of its word rects is the line box, 
 "failed" (221, 604, 600, 1) were the only ones where the print's rows are short enough for the difference to show.
 Fixed in core 69c3100: width fit-content + justify-content center before measuring. Re-run 52089231845.
 Nothing from the first run is reported as a finding.
+
+## 27 Dec 11:53 — advance sample, corrected run (31 pages) — numbers
+Instrument QCFFIXED v2 (core 69c3100): natural text width per row at 15.2px (fit-content + centre, so it is the text
+and not the line box). Run 52089231845, 32 requested, 31 logged.
+Analysis on text rows only (print row width > 0.85, which drops bands and basmalas):
+  best single scalar per page: 0.9943 .. 1.0410 (our glyphs are 0.6% wide to 4% narrow vs the print)
+  worst-row residual after that scalar: median 1.35%, max 3.03% (page 600)
+  median per-row residual: 0.74%
+  pages within 0.5% with one scalar: 0 of 30 (per-row would be exact by construction)
+Page 604 dropped from the analysis: only 5 text rows (short surahs), band/basmala rows are not text rows and need
+their own handling. Pages 221/600 needed the filter; without it their band rows look like 250% errors.
+LIMITATION of this sample: it is every 20th page plus 600 and 604, so it MISSED the known extreme pages
+(585, 603, 77, 100, 208, 305, 551). The scalar range above therefore understates the real spread.
+Cost estimate for the full book: ~150 pages per 60-min device job => 4 runs to measure 604 pages, plus one cycle to
+generate/apply advance.json and one to verify = ~6 cycles on device. One cycle if the web agent runs the same
+measurement headlessly with the web renderer, which already loads these fonts.
