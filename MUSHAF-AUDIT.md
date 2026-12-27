@@ -268,3 +268,19 @@ options: widen the frame/border to the print block (spread stays ~4%), or keep t
 calibration). Reported to main as a decision, not chosen here.
 Vertical untouched: 446 9.9 px and 507 7.5 px above the frame top, identical before and after - separate correction.
 Note: 576 was proposed as a control that must not change; it is fit-limited too, so it changed (16.39 -> 15.09).
+
+## 27 Dec 13:50-14:00 — the size contradiction, solved: the app's font is absolute
+QCFFIT2 (run 52103955559): the fit measures the TEXT, not the line box - widest and widest-with-fit-content are identical on every
+pass (426.2/426.2, 469.1/469.1, 273.0/273.0). It converges in one step to widest == frame inner (ratio 1.0000-1.0007).
+Ref-15.2 measurement in the same page load (run 52104463334): ref152 is the same absolute px at pageW 238 and pageW 298
+(446: 266.4 both, 577: 274.1 both, 100: 249.0 both). So the app's font size is ABSOLUTE, it does not scale with the page.
+And the fit's number is a real font size: ref152 x fit/15.2 lands on frameW exactly (446 272.9 vs 273.1).
+ROOT CAUSE of the whole 4-10% contradiction: I had set the calibration level to (15.2/279) x pageW, assuming the app scaled
+its font with the page as the web measurement setup did. It does not. At pageW 298 that made the base 16.24 instead of 15.2,
+inflating every scalar size by 6.8%, which is why the scalar always sat above the fit and the cap bound on every page.
+Fixed: base = absolute 15.2 (core a9d3282), with the +/-2% clamp and the cap by the fit.
+Result (run 52104899545, 8 probe pages): sizes 15.14-15.94 = 5.28% spread (was 10.3% with the wrong base, 11.7% on v0.22.47).
+Cap binds on 1 page of 8 (576, by 0.2 px). Ink vs the frame: left 0.0-3.4, right 0.0-0.2; vs the page box 0.0 on every side.
+Vertical unchanged: 446 8.4 px, 507 6.0 px above the frame top (frame top 0.131 -> 0.124 took 446 from 9.9 to 8.4).
+md5: 446 172b37bc, 100 e79f7cab, 600 49d38d19. Open: full-book sweep on this branch, the vertical item, and the spread/zoom/
+tap checks which all sit on the same geometry.
