@@ -228,3 +228,27 @@ probe logs both before and after the geometry pass. Also recorded: the page lays
 269.2, and the size differs with it, so any size number must name its layout.
 State: core feat/qcf4-advance 3fbe511, Android feat/qcf4-advance (core-lock 3fbe511), run 52097863038 in flight.
 Nothing merged or released.
+
+## 27 Dec 13:06-13:34 — calibration verified on device, control comparison, and the unit error
+Calibration landed once the page's scalar went into fitKey. Run 52097863038, pageW 298: band 16.39-17.06, pages
+577/585/586/592/600 clamp to 16.39, page 100 sits at 16.79 inside the band. Earlier "inert" call was wrong: I compared
+16.39 against a band computed on pageW 279 when the device page is 298.
+Space cost (computed from the scalars and word counts, not from columnGap - applyLineGeom zeroes columnGap, so the
+spaces come from justify-content space-between): only page 240 is clamped down, needing 0.29-0.34 px extra per gap;
+56 pages are clamped up and lose 0.66-0.73 px per gap. Nowhere near the 15% threshold.
+Control comparison, same 72 pages, same probe, control = main + probe only (control/adv-probe, core f6132d3, run
+52100892536) vs feat (run 52099497370):
+  above frame top: control 6 pages (446 453 496 507 572 582, worst 67.7 px on 572) -> after 5 pages (446 453 507 572
+  582, worst 9.9). No new crossings; 496 improved out; 572 67.7 -> 2.8 (the 572 fix). The four that remain are
+  identical to the decimal before and after.
+  below frame bottom: 0 in both.
+  left spill: median 0.7 -> 2.3, max 4.9 -> 18.8 (576). Right: unchanged, median 2.9 max 7.0.
+  size: control 14.92-16.88 (13.1%) -> after 16.39-17.05 (4.0%).
+UNIT ERROR, corrected: the probe's numbers are CSS px (getBoundingClientRect), not device px. The claim "nothing
+crosses the page border, closest approach 19 device px" was therefore wrong and is withdrawn. Screenshots of 446, 371,
+507, 274, 576 (run 52102019074, md5s in the report) show the text running up to the drawn border and touching it on
+some lines, but not crossing it by anything like the 33 device px that 18.8 CSS px would be. The rect measure is
+overstating on 576; the likely cause is a stale word rect from the pre-settle layout (the same double layout that logs
+214.1 and 269.2 page widths on one open). Not established yet.
+Open: per-column measurement against the border line for those five; the 604-page sweep with the page-box probe
+(run 52101979678). applyLineGeom untouched on main's instruction.
