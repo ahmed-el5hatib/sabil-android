@@ -284,3 +284,23 @@ Cap binds on 1 page of 8 (576, by 0.2 px). Ink vs the frame: left 0.0-3.4, right
 Vertical unchanged: 446 8.4 px, 507 6.0 px above the frame top (frame top 0.131 -> 0.124 took 446 from 9.9 to 8.4).
 md5: 446 172b37bc, 100 e79f7cab, 600 49d38d19. Open: full-book sweep on this branch, the vertical item, and the spread/zoom/
 tap checks which all sit on the same geometry.
+
+## 27 Dec 14:46-15:02 — full-book sweep, band fix, 593, and what cannot be checked here
+Sweep on a9d3282 (run 52105260667), 510 of 604 pages before the job's time ran out: size 15.14-15.97 = 5.48% spread;
+cap binds on 1 page; worst-record-per-page gave 35 pages with ink above the frame top, 0 below, 1 page (593) outside
+the page box. The per-page-maximum overcounts because the probe logs every layout the app passes through on open -
+the same page logs 0.0 and 8.7 in different records. Steady-state has to be read from a dedicated run.
+Band/vertical FIX (core d78ce02): on a surah-header page the frame's top padding was blk[0] - 1.2% air, but blk[0] is
+the TEXT block top and the surah band is drawn above it, so the band stuck out of the frame. Now the top clears the
+band itself (blk[0] - 0.0552 x bh - 0.004). Run 52110882300: 446 8.4 -> 0.0, 507 6.0 -> 0.0, every probe page 0.0,
+sizes unchanged (5.28%).
+593 (run 52111437703): size 15.34 (own scalar 15.10, fit 15.63), ink 0.0 outside the page box on every side, outT 0.0.
+The 19.3 px was a transient record. A page-box guard was added anyway (core 4928f83): a page is raised to the band edge
+only while its ink stays inside the page box, otherwise it keeps its own scalar. It does not fire on any page today.
+Geometry checks: tap-to-highlight CLEAN (page 446, tap 540,1000 -> sheet names سورة الصافات آية ٧ and the highlight sits
+on the line under the tap). Two-page spread NOT CHECKED: the "صفحتين" toggle changes state (md5 differs) but the layout
+stays single in portrait, and user_rotation 1 did not take on the emulator (cur=1080x2340 inside the run). Zoom NOT
+CHECKED: no harness in either checkout (only player-matrix.sh, the audio matrix), and adb cannot pinch - the
+one-finger swipe gave a byte-identical screenshot, which is the correct thing to report.
+Open: 604 sweep on d78ce02/4928f83 with the missing pages, spread and zoom (both need a wide device profile or a manual
+screenshot from the user), then main's release decision.
