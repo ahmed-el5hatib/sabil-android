@@ -150,3 +150,17 @@ LIMITATION of this sample: it is every 20th page plus 600 and 604, so it MISSED 
 Cost estimate for the full book: ~150 pages per 60-min device job => 4 runs to measure 604 pages, plus one cycle to
 generate/apply advance.json and one to verify = ~6 cycles on device. One cycle if the web agent runs the same
 measurement headlessly with the web renderer, which already loads these fonts.
+
+## 27 Dec 12:26 — full-book web data received: two problems before it can be used
+1. adv-analyze.py fixed: it now implements the documented filter (print row width >= 0.85). Before the fix it
+   produced 21.92% spread / 25.80% worst row; after it, 8.11% / 4.66% on the same data — matching the web side.
+2. Page 572 is genuinely missing from lines.json (603 keys; blocks.json has all 604, inkfix has 572, pages/572.json
+   exists). The generator scripts/qcf4-line-geometry.py deliberately skips pages that fail its quality checks, so
+   572 was excluded rather than mis-keyed. Consequence in the app: applyLineGeom gets rows = null for 572 and
+   returns before positioning any line, so that page renders without the print's row geometry. Separate defect.
+3. The web data disagrees with the Android device measurement by ~10% on the same page:
+     page 100, print widest row 0.909 of page width
+     Android at 15.2px: widest 257.0 CSS on frameW 254, pageW 279 -> 0.898 of page (ratio to print 1.012)
+     web at 15.2px: widest 0.812 of page (ratio to print 1.119)
+   So a scalar derived from the web would over-correct Android by about 10%. Either the web measured at a size other
+   than 15.2, or the two renderers lay the same QCF fonts out differently. This must be resolved before advance.json.
