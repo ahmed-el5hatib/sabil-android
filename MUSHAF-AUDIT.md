@@ -304,3 +304,21 @@ CHECKED: no harness in either checkout (only player-matrix.sh, the audio matrix)
 one-finger swipe gave a byte-identical screenshot, which is the correct thing to report.
 Open: 604 sweep on d78ce02/4928f83 with the missing pages, spread and zoom (both need a wide device profile or a manual
 screenshot from the user), then main's release decision.
+
+## 27 Dec 15:43-16:52 — book-wide numbers, spread fix, and a CI blocker
+Three sweeps merged (runs 52117456582 pages 1-302, 52117462899 pages 303-604, 52121712406 the 151 missing pages),
+599 of 604 pages at the settled layout (missing 1, 2 - the 8-line Fatiha pages on the short-page path - and 177, 534,
+591, lost to run timing). Book-wide on fix/frame-block:
+  rendered size 15.14-15.97 px, spread 5.48%, median 15.65
+  cap binds on 1 page; clamp binds on 369 of 453 in the first pass (the +/-2% band is narrower than the scalar spread)
+  ink outside the page box: 0 pages. Above the frame top: 0. Below the bottom: 0.
+  worst horizontal: left 4.4 px (585), right 3.7 px (284)
+Spread layout: the two pages each measured from the SAME host (the .mushaf-spread container), so both computed their
+size from the full container and the flex row squeezed them - 199 px boxes in a 2340 px window with the height unused.
+Fixed on branch fix/spread-sizing (core a6a86a3, Android 784f413) by giving each page its own wrapper
+(.mushaf-spread-page, flex 1 1 0, height 100%), so each sizes from half the width and the full height. Single-page mode
+does not take that path. VERIFICATION BLOCKED: three runs (52125062101, 52125305988, 52125552224) all failed at the
+emulator boot step with "Unable to connect to adb daemon on port 5037", exit 127, with KVM present and the APK building
+clean each time. The spread fix is built and typechecked but NOT verified on device.
+Zoom still unverified: no harness in either checkout, adb cannot pinch (a one-finger swipe gives a byte-identical
+screenshot), so it needs the user's manual check.
