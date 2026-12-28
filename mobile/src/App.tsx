@@ -122,6 +122,8 @@ export default function App(): React.JSX.Element {
     if (asked === 'about') return 'settings'
     return asked && VALID_TABS.has(asked) ? (asked as Tab) : 'home'
   })
+  // الفئة اللي تتفتح في الأذكار لما تيجي من تاب تاني (بعد الصلاة من صلاتي، أو من الرئيسية)
+  const [adhkarCategory, setAdhkarCategory] = useState<string | null>(null)
   const [salatiSubTab, setSalatiSubTab] = useState<SalatiSub | undefined>(() => {
     const sub = new URLSearchParams(window.location.search).get('sub')
     return sub && VALID_SALATI_SUBS.has(sub) ? (sub as SalatiSub) : undefined
@@ -393,7 +395,10 @@ export default function App(): React.JSX.Element {
           settings={state.settings}
           onSettings={(patch) => void patchSettings(patch)}
           onOpenMushaf={() => setTab('mushaf')}
-          onOpenAdhkari={() => setTab('adhkar')}
+          onOpenAdhkari={(category) => {
+            setAdhkarCategory(category ?? null)
+            setTab('adhkar')
+          }}
           onOpenWird={() => setTab('wird')}
           initialSubTab={salatiSubTab}
         />
@@ -475,7 +480,13 @@ export default function App(): React.JSX.Element {
       )
     }
     if (tab === 'adhkar')
-      return <Adhkari categories={adhkar} cityTimeZone={cityTimeZoneFor(state.settings)} />
+      return (
+        <Adhkari
+          categories={adhkar}
+          initialCategory={adhkarCategory ?? undefined}
+          cityTimeZone={cityTimeZoneFor(state.settings)}
+        />
+      )
     if (tab === 'duas') return <Duas categories={duas} initialCategory={focusDuaCat} />
     if (tab === 'library')
       return (
@@ -504,7 +515,10 @@ export default function App(): React.JSX.Element {
         onToggleFavorite={(item) => void toggleFavorite(item)}
         onSettings={(patch) => void patchSettings(patch)}
         onOpenWird={() => setTab('wird')}
-        onOpenAdhkari={() => setTab('adhkar')}
+        onOpenAdhkari={(category) => {
+          setAdhkarCategory(category ?? null)
+          setTab('adhkar')
+        }}
         onOpenSalati={(sub) => {
           if (sub) setSalatiSubTab(sub)
           setTab('salati')
