@@ -389,3 +389,22 @@ versionName 0.22.50, and app.js carries 8 occurrences of cityTimeZone against 7 
 Adhkari prop. Not messaged to the user: Sabil output is parked while he is on his paper.
 Open observation, not clock-related: desktop also passes initialCategory={adhkarCategory} to Adhkari, Android does not,
 so a remembered adhkar category is honoured on desktop but not on Android.
+
+## 28 Dec 08:10-08:17 — adhkar initial category: Android now honours the request (0.22.51)
+Desktop passes initialCategory={adhkarCategory ?? undefined} to Adhkari, where adhkarCategory is set by onOpenAdhkari(category)
+from Salati ('after-prayer', the post-prayer button) and from a Landing nudge (a.categoryId). It is session state, not a
+stored preference: Adhkari persists only the adhkar log and the tasbih store, never the active category.
+Android dropped the argument at both call sites (onOpenAdhkari={() => setTab('adhkar')}) and passed no initialCategory, so
+Adhkari always fell through to the clock default and the request was silently discarded. Fixed in mobile/src/App.tsx:
+added the adhkarCategory state, forwarded the category from Salati and Landing, and passed initialCategory to Adhkari.
+Commit 7404a17, merged 6aad024, released 0.22.51.
+Precedence: Adhkari's own initializer is initialCategory && categories.some(...) ? initialCategory : defaultCategoryForHour(...),
+so the requested category wins over the clock default by construction, in the shared component both editions use.
+Log day keys re-checked after the change: loadAdhkarLog and loadTasbih still key on dateKey(new Date(), cityTimeZone) ->
+cityDayKey, i.e. the city day. The category is not part of either key, so 0.22.50's city-day behaviour is unchanged.
+Verified in the shipped APK: manifest versionName 0.22.51, and app.js has 4 occurrences of initialCategory: against 3 in
+0.22.50 - the extra one is the Adhkari call site. Release https://github.com/ahmed-el5hatib/sabil-android/releases/tag/v0.22.51,
+APK 28,051,804 bytes, sha256 c5310f4e22a2c76b27289e3f813094ce6986350ba0e61e90f5e2f21bce46fc24.
+Runtime attempt in the web build (Honolulu device clock, Cairo city, clicking the landing adhkar nudge): both the pre-change
+and post-change bundles opened on «أذكار الصباح», so that click did not discriminate and is not evidence either way; the
+claim rests on the prop wiring plus the shared precedence rule. Not device-verified.
