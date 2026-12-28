@@ -723,6 +723,7 @@ export default function App(): React.JSX.Element {
         <Player
           queue={queue}
           index={playing}
+          cityTimeZone={cityTimeZoneFor(state.settings)}
           defaultAudioOnly={state.settings.audioOnly}
           volume={state.settings.volume}
           minimized={playerMinimized}
