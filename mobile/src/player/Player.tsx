@@ -10,6 +10,7 @@ import { Num } from '@core/src/renderer/src/components/Num'
 import Thumb from '@core/src/renderer/src/components/Thumb'
 import type { PlaylistItem } from '@core/src/shared/playlists'
 import { recordListenSeconds } from '@core/src/shared/stats'
+import { dateKey } from '@core/src/shared/wird'
 import { clearPlaybackPosition, savePlaybackPosition } from '../api'
 import { downloadTrack, isDownloaded, localPath } from '../downloads'
 import { trackKey, type Track } from './types'
@@ -27,6 +28,8 @@ interface Props {
   onMinimize: () => void
   onExpand: () => void
   onClose: () => void
+  /** توقيت مدينة المستخدم: دقايق السماع بتتسجّل على يوم المدينة مش يوم الجهاز */
+  cityTimeZone?: string
 }
 
 interface NativeState {
@@ -91,7 +94,8 @@ export default function Player({
   onVolumeChange,
   onMinimize,
   onExpand,
-  onClose
+  onClose,
+  cityTimeZone
 }: Props): React.JSX.Element {
   const track = queue[index]
   const native = window.SabilNative
@@ -412,9 +416,12 @@ export default function Player({
   // Record active listening time for the local 28-day Worship & Learning Insights dashboard.
   useEffect(() => {
     if (!playing) return
-    const timer = window.setInterval(() => recordListenSeconds(15), 15_000)
+    const timer = window.setInterval(
+      () => recordListenSeconds(dateKey(new Date(), cityTimeZone), 15),
+      15_000
+    )
     return () => window.clearInterval(timer)
-  }, [playing])
+  }, [playing, cityTimeZone])
   const positionSec = engine === 'embed' ? ytPosSec : (state?.position ?? 0) / 1000
   const durationSec =
     engine === 'embed'
