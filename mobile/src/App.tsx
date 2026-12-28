@@ -3,6 +3,7 @@ import type { PlaylistItem } from '@core/src/shared/playlists'
 import type { AdhkarCategory, AppState, Channel, DuaCategory, LibraryBookId, PlaybackPosition, Settings, WirdDay } from '@core/src/shared/types'
 import seriesData from '@core/src/shared/content/series.json'
 import { loadWorshipStore } from '@core/src/shared/worship'
+import { cityTimeZoneFor } from '@core/src/shared/prayer'
 import { syncDeviceAlarms } from '@core/src/renderer/src/lib/adhan-engine'
 import Adhkari from '@core/src/renderer/src/components/Adhkari'
 import Duas from '@core/src/renderer/src/components/Duas'
@@ -473,7 +474,8 @@ export default function App(): React.JSX.Element {
         />
       )
     }
-    if (tab === 'adhkar') return <Adhkari categories={adhkar} />
+    if (tab === 'adhkar')
+      return <Adhkari categories={adhkar} cityTimeZone={cityTimeZoneFor(state.settings)} />
     if (tab === 'duas') return <Duas categories={duas} initialCategory={focusDuaCat} />
     if (tab === 'library')
       return (
