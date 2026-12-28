@@ -365,3 +365,27 @@ So in the web build the spread branch changes nothing outside two-page mode. Thi
 device; the device confirmation is what the parked test build is for.
 Parked on 27 Dec: the user is on his paper work and asked for nothing app-related now, so the phone test waits and
 fix/spread-sizing stays unmerged. The 0.22.49-test pre-release remains available for when he picks it up.
+
+## 28 Dec 08:02-08:09 — parity with desktop 0.49.71: city clock in adhkar and worship log
+Desktop fixed two places where the device clock was used instead of the city clock (core commit 77a199d, shipped in
+v0.49.71). Checked the Android edition for both.
+1. Default adhkar category + greeting line (Adhkari.tsx). Android DID read the device clock: mobile/src/App.tsx rendered
+   <Adhkari categories={adhkar} /> with no cityTimeZone, so defaultCategoryForHour() and timeGreeting() both used
+   new Date().getHours() on the device. Desktop passes cityTimeZone={cityTimeZoneFor(state.settings)}. Fixed by passing
+   the same prop; commit 01529a7, merged d243d63.
+2. Worship-log window 7/30/90/all (PrayerHistory via Salati). Android was ALREADY correct and needed nothing: Salati
+   computes cityTz = cityTimeZoneFor(settings) itself (core Salati.tsx:210) and passes cityTimeZone to PrayerHistory
+   (core Salati.tsx:884), which builds the window from cityWallDate(new Date(), cityTimeZone). Same core component as
+   desktop, so the two editions agree by construction.
+Clock rule, identical in both editions because it is the shared function: city set -> city timezone wins; GPS location
+with no city -> no timeZone, so the device clock wins; no city at all -> PRAYER_CITIES[0], Cairo.
+Runtime check in the web build of the same widget tree, device clock pinned to Pacific/Honolulu (20:00) with the city
+set to Cairo (08:06): before the fix the default category was «أذكار المساء» (device clock), after it «أذكار الصباح»
+(city clock). Screenshots /tmp/adh_pre.png (md5 147fe95a57ca4364624ab355f334bc3d) and /tmp/adh_fix.png (md5
+83b37a51b2d1a00ade5e7c2e1da93c15). Not a device check.
+Shipped as 0.22.50: https://github.com/ahmed-el5hatib/sabil-android/releases/tag/v0.22.50, APK 28,051,804 bytes,
+sha256 ce6beed8db062a3667b646d077d6f9e701449a6523a5c6d3b8eae94e6a5e59e6. Confirmed in the shipped bundle: manifest
+versionName 0.22.50, and app.js carries 8 occurrences of cityTimeZone against 7 in 0.22.48 - the extra one is the new
+Adhkari prop. Not messaged to the user: Sabil output is parked while he is on his paper.
+Open observation, not clock-related: desktop also passes initialCategory={adhkarCategory} to Adhkari, Android does not,
+so a remembered adhkar category is honoured on desktop but not on Android.
