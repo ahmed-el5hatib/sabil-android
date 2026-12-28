@@ -408,3 +408,21 @@ APK 28,051,804 bytes, sha256 c5310f4e22a2c76b27289e3f813094ce6986350ba0e61e90f5e
 Runtime attempt in the web build (Honolulu device clock, Cairo city, clicking the landing adhkar nudge): both the pre-change
 and post-change bundles opened on «أذكار الصباح», so that click did not discriminate and is not evidence either way; the
 claim rests on the prop wiring plus the shared precedence rule. Not device-verified.
+
+## 28 Dec 12:27-12:31 — write-path day fix shipped: Android pin moved to desktop 0.49.72 (0.22.52)
+Shared fix (sabil-app): stats.ts recorders take the day explicitly and throw on anything that is not YYYY-MM-DD
+(requireDay), computeWorshipSummary takes the city timezone and builds the 28-day window from cityWallDate once, keying
+each cell with cityDayKey. Branch fix/stats-city-day cc28f02 + 7b0c365. The desktop agent then landed 060883a (Adhkari x2,
+Duas, Player + prop) and released 0.49.72 at 328535d.
+Android pin moved to 328535d via sync-core --update (705 files), and the Android Player line went in the same commit:
+mobile/src/player/Player.tsx takes cityTimeZone and calls recordListenSeconds(dateKey(new Date(), cityTimeZone), 15),
+mobile/src/App.tsx passes cityTimeZone={cityTimeZoneFor(state.settings)}. Commit 474623f, merged into main 06eb8ad (that
+commit concluded the merge, so it carries the merge parents and the version bump).
+Release 0.22.52: https://github.com/ahmed-el5hatib/sabil-android/releases/tag/v0.22.52, APK 28,047,610 bytes, sha256
+0391bc0e6d53971b58a99c2b7f0b4c3dbb40107e69f41638ffa29de4cf8791d0. Verified in the file: manifest versionName 0.22.52,
+and the new guard string «يوم غير صالح» present in app.js (absent in 0.22.51), initialCategory still 4 occurrences.
+The two-midnights defect, stated correctly: writes and the summary/heatmap were on the device day, the log window and the
+adhkar counters on the city day - two different midnights, nothing on screen saying which was right. Now all on the city's.
+Not device-verified. Sabil output stays parked (the user is on another project).
+Note: two fetches in this worktree failed with "inflate: data stream error" on a remote pack during the release; a later
+fetch succeeded and git fsck shows only dangling objects, so nothing local is corrupt.
