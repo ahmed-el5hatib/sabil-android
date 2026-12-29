@@ -1,6 +1,6 @@
 {
   "repo": "https://github.com/ahmed-el5hatib/sabil-app.git",
-  "commit": "328535d5fe5f933c80402ff03f4023975b98cbbe",
+  "commit": "cf8bc0de5c0ff4ea0f8101d601291231db0bc689",
   "files": {
     "src/renderer/src/components/DownloadTray.tsx": "ba29206c0f919b7217321d2c428b1e36804312c39526db86547db3dbe4cf62b2",
     "src/renderer/src/components/EmptyState.tsx": "8fffd748be489d312868f33fc8541c293b4d8c99cd79845295d0ea1e057861b1",
@@ -47,7 +47,7 @@
     "src/shared/stats.ts": "52c1afd4fd5495acfffedad2cab9a0ddfe5bf2e03b756cc82a0afc2c2aa4fcd3",
     "src/shared/types.ts": "045db6bcd8b0438f0afa7b02bf3b8ac3d3d8b5d0ed39655e2042da2f39b2bd12",
     "src/shared/wird.ts": "73051c007951b5426913f142268ffe7dd6ea718b372a1c735553d479604608f0",
-    "src/shared/worship.ts": "319934d53d9b084e1436c0faaebba444fa03e91ca44451d53ac9f722a466fb4c",
+    "src/shared/worship.ts": "a9e63e8ea23a7ddbbeb204b656bf01647de8ff91ef0b3d583a19289326af0e86",
     "src/shared/content/adhkar.json": "338253b505e5d848a3ce0dbdc5ca2f9b22e1aa8ce312b607ddddc5a6b0f85255",
     "src/shared/content/channels.json": "cd1b9095de0aee1dc2a59b8690b8c4c00f2b18296ad1b47332fbe1a0445e7aec",
     "src/shared/content/duas.json": "24816088c4d9a48fe55c418b19c44a42596b847f05458c2a380372021c737639",
