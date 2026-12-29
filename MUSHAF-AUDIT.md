@@ -426,3 +426,17 @@ adhkar counters on the city day - two different midnights, nothing on screen say
 Not device-verified. Sabil output stays parked (the user is on another project).
 Note: two fetches in this worktree failed with "inflate: data stream error" on a remote pack during the release; a later
 fetch succeeded and git fsck shows only dangling objects, so nothing local is corrupt.
+
+## 29 Dec 06:40-06:44 — city midnight exported for the desktop widget, and a DST bug in it
+Desktop needed the city's midnight instead of its own inverse of cityWallDate, for the adhan widget (syncDeviceAlarms in
+src/renderer/src/lib/adhan-engine.ts reads todayKey, dayStartMs/tomorrowStartMs and toHijriDate off the device clock, so a
+phone in another timezone shows the wrong day's prayers and the wrong Hijri date). sabil-app main cf8bc0d:
+- exported cityDayStartMs(cityDay, timeZone);
+- added cityDayStartInstant(now, timeZone) -> { dayKey, dayStartMs, nextDayStartMs }, tomorrow computed from the next city
+  wall day, never +86400000;
+- tests/city-day-start.test.mjs (Cairo/Honolulu split at 22:30Z, and the London 2027-03-28 23-hour day).
+Bug found while exporting: cityDayStartMs subtracted the offset at 12:00 on the day from midnight, which is wrong on a DST
+transition day - London 28 Mar 2027 came out as 2027-03-27T23:00:00Z instead of 00:00Z, an hour early, so
+buildUpcomingAlarms scheduled that day's alarms an hour early, on Android too. Fixed by solving for the instant whose city
+wall clock reads 00:00, iterating the offset at the candidate instant until it settles; non-DST days unchanged.
+Suite 194/194. Not released to Android yet - that needs a pin move past 328535d, which is the parent's decision.
