@@ -440,3 +440,17 @@ transition day - London 28 Mar 2027 came out as 2027-03-27T23:00:00Z instead of 
 buildUpcomingAlarms scheduled that day's alarms an hour early, on Android too. Fixed by solving for the instant whose city
 wall clock reads 00:00, iterating the offset at the candidate instant until it settles; non-DST days unchanged.
 Suite 194/194. Not released to Android yet - that needs a pin move past 328535d, which is the parent's decision.
+
+## 29 Dec 06:45-06:52 — Android pin moved to cf8bc0d, 0.22.53 shipped the DST fix
+core-lock.json now pins cf8bc0de5c0ff4ea0f8101d601291231db0bc689 (sabil-app main: the cityDayStartMs export,
+cityDayStartInstant, and the DST-correct midnight). Sync verified 705 files; the CI "sync & verify single-source core"
+step passes, which is what guarantees the APK carries that exact core.
+Release 0.22.53: https://github.com/ahmed-el5hatib/sabil-android/releases/tag/v0.22.53, Sabil-0.22.53.apk, 28,047,610
+bytes, sha256 cc922e347e203778e2193c200e6887b0417eb2c8c0189ada9b3e3807560b702c. Verified in the file: manifest
+versionName 0.22.53, and the web bundle differs byte-wise from 0.22.52 while still carrying the stats guard string.
+User-visible change: on a DST transition day the city day was computed an hour off, so alarms fired an hour early or late.
+Ordinary days are unchanged. No mushaf or adhkar change in this release.
+Not device-verified. Sabil output stays parked; versions to surface when he picks it up: 0.22.50 (city clock in adhkar),
+0.22.51 (requested adhkar category), 0.22.52 (city day for all activity counters and the heatmap), 0.22.53 (DST day).
+Note: the audit worktree's git fetch keeps failing on one remote pack ("inflate: data stream error"); merges are concluded
+manually there and every push succeeds. Worth a re-clone if it spreads.
