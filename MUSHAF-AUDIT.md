@@ -454,3 +454,19 @@ Not device-verified. Sabil output stays parked; versions to surface when he pick
 0.22.51 (requested adhkar category), 0.22.52 (city day for all activity counters and the heatmap), 0.22.53 (DST day).
 Note: the audit worktree's git fetch keeps failing on one remote pack ("inflate: data stream error"); merges are concluded
 manually there and every push succeeds. Worth a re-clone if it spreads.
+
+## 30 Dec 09:16-09:29 — four Android screens were still on the device day (0.22.54)
+Method: diffed the props passed to every shared component between desktop App.tsx and Android App.tsx, then checked each
+component's own use of cityTimeZone.
+Found: Mushaf, Duas, Home and Library never received cityTimeZone on Android, so the core components fell back to the device
+day. That made 0.22.52's headline (page reads and counters on the city day) untrue on Android - the recorders required the
+day, but three of them were handed the device day. Fixed in mobile/src/App.tsx (four prop passes); commit ff1df22, merge
+e72f50b.
+Also found: the wird streak is device-day in BOTH editions (Android mobile/src/api.ts:472/477, desktop
+src/main/index.ts:908/912, both streak(data, dateKey())). Android fixed to dateKey(new Date(), cityTimeZoneFor(loadSettings()));
+the desktop lines are routed to the desktop agent. Desktop App.tsx also lacks cityTimeZone on Home and Library - routed.
+Evidence, same page and same device clock, two bundles: device pinned to Pacific/Honolulu (29 Dec 21:00), city Cairo
+(30 Dec), page 446, activity store read from localStorage - before: days ["2026-12-29"]; after: days ["2026-12-30"].
+Release 0.22.54: https://github.com/ahmed-el5hatib/sabil-android/releases/tag/v0.22.54, APK 28,047,610 bytes, sha256
+08f4070ab5b59db622e9b903479253dd872d5f39bcb3ae658324c94f9b2afae7. Verified: manifest versionName 0.22.54, cityTimeZone
+prop occurrences 18 -> 22. Pin unchanged cf8bc0d. Not device-verified.
