@@ -470,3 +470,14 @@ Evidence, same page and same device clock, two bundles: device pinned to Pacific
 Release 0.22.54: https://github.com/ahmed-el5hatib/sabil-android/releases/tag/v0.22.54, APK 28,047,610 bytes, sha256
 08f4070ab5b59db622e9b903479253dd872d5f39bcb3ae658324c94f9b2afae7. Verified: manifest versionName 0.22.54, cityTimeZone
 prop occurrences 18 -> 22. Pin unchanged cf8bc0d. Not device-verified.
+
+Correction to the entry above, 30 Dec 09:44: the claim that desktop App.tsx lacks cityTimeZone on Home and Library is
+WITHDRAWN. In the tree I actually diffed (328535d) desktop App.tsx has <Home ... cityTimeZone={cityTimeZoneFor(state.settings)}
+at lines 542-549 (the prop on line 548) and <Library cityTimeZone={...} /> on line 591, and 95fd77c ("صلاتي: بطاقة المشاركة
+كمان بتاخد توقيت المدينة") is an ancestor of 328535d. Root cause of the false positive: the comparison script found the end of
+a JSX tag by balancing '<' and '>', and an arrow-function prop (onShare={() => ...}) contains '>' - so the tag was cut short
+at the first arrow prop and everything after it, including cityTimeZone, was invisible. That is why Home showed only the four
+props before onShare. For Library I misread my own output, which had reported desktop Library as ['cityTimeZone'].
+The Android findings stand and were re-checked against the pre-fix commit 42f7fb3 by reading the tags directly: <Mushaf>
+(409-415), <Home> (453-459), <Duas> (490) and <Library> (493-496) all lacked cityTimeZone, and the page-read runtime test
+moved the written day from 2026-12-29 to 2026-12-30 with only the prop changed. 0.22.54 is unaffected.
