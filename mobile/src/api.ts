@@ -86,6 +86,7 @@ import pkg from '../package.json'
 import { downloadDirect, isDownloaded, localPath } from './downloads'
 import { decodeShareCode, encodeShareCode, readJson, writeJson } from './storage'
 import { seriesThumbUrl, videoThumbUrl } from './thumbs'
+import { cityTimeZoneFor } from '@core/src/shared/prayer'
 import {
   buildUserChannel,
   fetchArchiveLessonsMobile,
@@ -468,12 +469,12 @@ const api = {
   // Wird
   wirdLog: async () => {
     const data = loadWirdLog()
-    return { days: data.days, streak: streak(data, dateKey()) }
+    return { days: data.days, streak: streak(data, dateKey(new Date(), cityTimeZoneFor(loadSettings()))) }
   },
   wirdToggle: async (day: string, item: WirdItemKey, done: boolean) => {
     const data = toggleWirdItem(loadWirdLog(), day, item, done)
     writeJson(WIRD_LOG_KEY, data)
-    return { days: data.days, streak: streak(data, dateKey()) }
+    return { days: data.days, streak: streak(data, dateKey(new Date(), cityTimeZoneFor(loadSettings()))) }
   },
 
   // Mushaf (100% offline from single-source @core/src/shared/mushaf.ts + quran.json)
