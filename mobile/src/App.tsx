@@ -408,6 +408,7 @@ export default function App(): React.JSX.Element {
       return (
         <Mushaf
           settings={state.settings}
+          cityTimeZone={cityTimeZoneFor(state.settings)}
           onSettings={(patch) => void patchSettings(patch)}
           startPage={startPage}
           onPlay={playDesktopTrack}
@@ -453,6 +454,7 @@ export default function App(): React.JSX.Element {
         <Home
           wird={wird}
           recent={recent}
+          cityTimeZone={cityTimeZoneFor(state.settings)}
           audioOnly={state.settings.audioOnly}
           onShare={() => void share()}
           onPlay={playDesktopTrack}
@@ -487,12 +489,20 @@ export default function App(): React.JSX.Element {
           cityTimeZone={cityTimeZoneFor(state.settings)}
         />
       )
-    if (tab === 'duas') return <Duas categories={duas} initialCategory={focusDuaCat} />
+    if (tab === 'duas')
+      return (
+        <Duas
+          categories={duas}
+          initialCategory={focusDuaCat}
+          cityTimeZone={cityTimeZoneFor(state.settings)}
+        />
+      )
     if (tab === 'library')
       return (
         <Library
           key={libraryBook ?? 'library'}
           initialBook={(libraryBook ?? undefined) as LibraryBookId | undefined}
+          cityTimeZone={cityTimeZoneFor(state.settings)}
         />
       )
     if (tab === 'downloads') return <Downloads onPlay={play} />
