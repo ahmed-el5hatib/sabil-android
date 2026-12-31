@@ -496,3 +496,20 @@ CORE_FILES in scripts/sync-core.mjs; sync is now 706 files and CI's verify step 
 whitelisted one needs a whitelist edit and nothing warns you.
 Device: dispatched mobile-verify run 52926913481 (mushaf-cap.sh on main). It passed the point where the previous four runs
 died at adb and was still inside the boot/verify step at 09:56 - hopeful, not a result; a wake collects it.
+
+## 31 Dec 10:04-10:12 — device is back: 0.22.55 installs, renders, and the city clock wins on the device
+Run 52926913481 (mobile-verify on main, mushaf-cap.sh): success, 0.22.55 installed (versionName read from the device),
+failures file empty, ten pages captured. Page 446 at 1080x2340 renders correctly - surah band inside the frame, frame on
+the print block, nothing outside the page box; md5 26bb1764d88de289c56e9c2a2d98f600. First device render since 27 Dec.
+Run 52928839402 (check/device-cityday): device timezone forced to Pacific/Honolulu, verified from the device
+("Wed Dec 30 22:10:46 HST 2026", TZ Pacific/Honolulu) while Cairo was 31 Dec 08:10.
+- Adhkar opened on «أذكار الصباح» (md5 e9be153274fb796af4cbd29ea2b79b71). By the device clock it was 22:10 = sleep;
+  morning is only reachable from the city clock.
+- Home showed «الخميس ٢٢ رجب ١٤٤٨ هـ» (md5 8600afd3f30c32a32710827d4c007975). Device day 30 Dec is 21 Rajab; 22 Rajab is
+  the city's 31 Dec.
+So the city clock is proven on the device for 0.22.50 (adhkar default) and the Home Hijri of 0.22.54, on the shipped 0.22.55.
+Trap worth remembering: `adb shell setprop persist.sys.timezone` alone does not move the app's clock - the first attempt
+reported HST from `adb shell date` while the status bar and Hijri were still Cairo, which would have been a false pass.
+scripts/mushaf-cityday.sh now also sends android.intent.action.TIMEZONE_CHANGED and `service call alarm 3`.
+Still not device-verified: counters across a city midnight (write before / read after the boundary), the home-screen widget
+itself, the two-page spread (parked, unmerged) and zoom.
