@@ -31,11 +31,13 @@ adb shell am broadcast -a android.intent.action.TIMEZONE_CHANGED --es time-zone 
 sleep 1
 adb uninstall "$PKG" > /dev/null 2>&1 || true
 if [ -f /tmp/sabil.apk ]; then adb install -r /tmp/sabil.apk > 02-install.txt 2>&1 || fail "install"; else fail "no apk"; fi
+adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || fail "grant notifications"
 adb shell dumpsys package "$PKG" | grep -E 'versionName' | head -1 | tee 03-version.txt
 sleep 2
 # القاهرة ٣١ ديسمبر ٢٣:٥٨ = UTC ٢١:٥٨
 setclock "123121582026.00"
-open "tab=mushaf&page=447"; sleep 20; shot "a-mushaf-before.png"
+open "tab=mushaf&page=447"; sleep 6; adb shell dumpsys window | grep -q "mCurrentFocus.*$PKG" || fail "app not in front before"
+sleep 14; shot "a-mushaf-before.png"
 open "tab=home"; sleep 6; shot "b-home-before.png"; echo "before shot"
 # القاهرة ١ يناير ٠٠:٠٢ = UTC ٢٢:٠٢
 setclock "123122022026.00"
