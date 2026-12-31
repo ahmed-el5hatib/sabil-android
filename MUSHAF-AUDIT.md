@@ -481,3 +481,18 @@ props before onShare. For Library I misread my own output, which had reported de
 The Android findings stand and were re-checked against the pre-fix commit 42f7fb3 by reading the tags directly: <Mushaf>
 (409-415), <Home> (453-459), <Duas> (490) and <Library> (493-496) all lacked cityTimeZone, and the page-read runtime test
 moved the written day from 2026-12-29 to 2026-12-30 with only the prop changed. 0.22.54 is unaffected.
+
+## 31 Dec 09:50-09:56 — widget city day shipped to Android (0.22.55), and a whitelist trap
+Parity check of desktop main against the Android pin: nothing changed in src/shared between cf8bc0d and 7445e4c, but
+6a29955 rewrote the Android widget payload (adhan-engine.ts now delegates to the new widget-summary.ts, using the city day,
+city prayers and city Hijri via cityDayStartInstant). Android's MainActivity.updateWidgetSummary (line 1317) and its
+syncDeviceAlarms call make that path live, so the device-day widget was a real Android defect that the pin predated.
+Pin moved to 7445e4cba3ba4736ffac9ca889e9b594535ea0c4 (desktop 0.49.74). Release 0.22.55:
+https://github.com/ahmed-el5hatib/sabil-android/releases/tag/v0.22.55, APK 28,047,610 bytes, sha256
+599320b4ce8bb7ac242c3028a4c0c7511ea50ff3a336920c6ab50f2a0d6d6a6e. Manifest 0.22.55, bundle differs from 0.22.54.
+Whitelist trap found before it shipped: adhan-engine.ts is synced, widget-summary.ts was not, so the synced core had an
+import to a missing file and the Android build would have failed while sync --check still passed. Added the file to
+CORE_FILES in scripts/sync-core.mjs; sync is now 706 files and CI's verify step passes. A new file imported by a
+whitelisted one needs a whitelist edit and nothing warns you.
+Device: dispatched mobile-verify run 52926913481 (mushaf-cap.sh on main). It passed the point where the previous four runs
+died at adb and was still inside the boot/verify step at 09:56 - hopeful, not a result; a wake collects it.
