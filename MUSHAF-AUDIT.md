@@ -513,3 +513,20 @@ reported HST from `adb shell date` while the status bar and Hijri were still Cai
 scripts/mushaf-cityday.sh now also sends android.intent.action.TIMEZONE_CHANGED and `service call alarm 3`.
 Still not device-verified: counters across a city midnight (write before / read after the boundary), the home-screen widget
 itself, the two-page spread (parked, unmerged) and zoom.
+
+## 31 Dec 11:22-11:30 — city-midnight rollover proven on the device; token rotation scheduled
+Device (run 52939515267, 0.22.55): device TZ UTC, clock moved by hand to 21:58 UTC (Cairo 23:58) and then 22:02 UTC
+(Cairo 00:02), a page read and the home screen captured on each side.
+- Cairo 23:58: «الخميس ٢٢ رجب ١٤٤٨ هـ» + «يوم الخميس» nudge; md5 2b8a5447ca7bf2df0a2e4630ad6e3764
+- Cairo 00:02: «الجمعة ٢٣ رجب ١٤٤٨ هـ» + «يوم الجمعة · سورة الكهف»; md5 eddc6cc5c82493f92fb2c9835dc49323
+The device was on UTC, so a device-clock day would have flipped at 02:00 Cairo; it flipped at the city's midnight. Hijri day,
+weekday and nudge moved together. Not proven: the numeric pages-today counter (below the fold, not scrolled), the home
+widget, the parked spread and zoom.
+Process trap: the first attempt looked like a pass (empty failures file) but the screenshots were the launcher with a
+notification-permission dialog - the app never opened. scripts/mushaf-midnight.sh now grants POST_NOTIFICATIONS and asserts
+the app is in the foreground before the first capture. Lesson: the failures file records what the script checked, not
+whether the screen shows the app.
+Token: the classic PAT in /tmp/ghtoken expires 2027-01-21 23:07:32 UTC (scopes repo, workflow, account ahmed-el5hatib).
+A one-shot wake on 14 Jan 2027 rotates it through the cloud browser (his saved GitHub login + vault password for the
+confirmation step), verifies the new token, deletes the old, and reports both as account actions.
+Parity: sabil-app main unchanged since 7445e4c, so Android is at parity with desktop 0.49.74.
