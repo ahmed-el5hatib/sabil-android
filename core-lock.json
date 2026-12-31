@@ -1,6 +1,6 @@
 {
   "repo": "https://github.com/ahmed-el5hatib/sabil-app.git",
-  "commit": "cf8bc0de5c0ff4ea0f8101d601291231db0bc689",
+  "commit": "7445e4cba3ba4736ffac9ca889e9b594535ea0c4",
   "files": {
     "src/renderer/src/components/DownloadTray.tsx": "ba29206c0f919b7217321d2c428b1e36804312c39526db86547db3dbe4cf62b2",
     "src/renderer/src/components/EmptyState.tsx": "8fffd748be489d312868f33fc8541c293b4d8c99cd79845295d0ea1e057861b1",
@@ -68,7 +68,8 @@
     "src/shared/history.ts": "f5bb0bbc673d51002767016065e12b682aef84c47991879b5567024199ba3b79",
     "src/shared/content/umm-al-qura.ts": "e7f3898d2b53c20f954fa51c3ec60073d49069623e6c1039773d171a2d073456",
     "src/renderer/src/components/PrayerHistory.tsx": "4c6853ad0048eac1aa13eea801afb7e843fff1d90cae9d0d2117dc3ab74aa6d6",
-    "src/renderer/src/lib/adhan-engine.ts": "d193d3590afc6039c9447aa8f7c8e2fb494d3507fc0f570bc69d8bc7af3574f7",
+    "src/renderer/src/lib/adhan-engine.ts": "d0b60421c1e12d4a8480e8b2efbb76ffabbaadd3c9d05763d5ba9214f05b50e7",
+    "src/renderer/src/lib/widget-summary.ts": "e1635e1d7b2c4e6e3c3ed7fda2518960ba8e42f9cffd0dab908caaec5eebcb11",
     "src/renderer/src/lib/arabic.ts": "5488d3e2f97585a397359a705387e4401c2ada9e202ef0a008770832ad9fe008",
     "src/renderer/src/lib/qcf4-pages.ts": "10e3ea3492b17e37ff6e02bf0ace4aac464ee4330a90ae45be9f6c2d717501a1",
     "src/renderer/src/lib/qcf4-fonts.ts": "9e5e10259b3382a08f835c5dc70b9e27c37747f09ef2fac853d3417db4c95299",
