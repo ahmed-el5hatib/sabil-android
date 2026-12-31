@@ -94,6 +94,8 @@ const CORE_FILES = [
   'src/shared/content/umm-al-qura.ts',
   'src/renderer/src/components/PrayerHistory.tsx',
   'src/renderer/src/lib/adhan-engine.ts',
+  // adhan-engine بيستوردها، فلازم تتزامن معاه
+  'src/renderer/src/lib/widget-summary.ts',
   'src/renderer/src/lib/arabic.ts',
   'src/renderer/src/lib/qcf4-pages.ts',
   'src/renderer/src/lib/qcf4-fonts.ts',
