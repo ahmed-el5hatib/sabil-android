@@ -20,8 +20,12 @@ sleep 1
 adb wait-for-device
 adb shell settings put global auto_time_zone 0 > /dev/null 2>&1 || fail "auto_time_zone"
 adb shell setprop persist.sys.timezone Pacific/Honolulu > /dev/null 2>&1 || fail "setprop timezone"
-sleep 2
+# من غير البلاغ ده الودجت والواجهة والنظام بيفضلوا على التوقيت القديم (اتقفش ٣١ ديسمبر)
+adb shell am broadcast -a android.intent.action.TIMEZONE_CHANGED --es time-zone Pacific/Honolulu > /dev/null 2>&1 || fail "tz broadcast"
+adb shell service call alarm 3 s16 Pacific/Honolulu > /dev/null 2>&1 || true
+sleep 3
 adb shell date | tee 01-device-clock.txt
+adb shell date +%Z | tee -a 01-device-clock.txt
 adb shell getprop persist.sys.timezone | tee -a 01-device-clock.txt
 sleep 1
 adb uninstall "$PKG" > /dev/null 2>&1 || true
