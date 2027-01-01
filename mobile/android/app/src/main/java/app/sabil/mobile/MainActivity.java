@@ -118,6 +118,8 @@ public class MainActivity extends Activity {
         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
     web = new SabilWebView(this);
+    // TEST-ONLY: فحص التخطيط على الجهاز عن طريق CDP. ما ينفعش يروح main.
+    WebView.setWebContentsDebuggingEnabled(true);
     web.setLayoutParams(new FrameLayout.LayoutParams(
         ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     web.setBackgroundColor(Color.parseColor("#F4EDE1"));
