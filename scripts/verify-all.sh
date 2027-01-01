@@ -34,16 +34,13 @@ adb shell dumpsys package "$PKG" | grep -E 'versionName' | head -1 | tee 03-vers
 sleep 2
 
 # ---------- أ) العدّاد عبر نص ليل المدينة (القاهرة ٢٣:٥٨ ثم ٠٠:٠٢) ----------
+# العدّاد مكتوب في هيدر المصحف («قرأت اليوم X من Y»)، فبنفتح من غير ملء الشاشة.
 setclock "123121582026.00"
 open "tab=mushaf&page=447"; sleep 6; adb shell dumpsys window | grep -q "mCurrentFocus.*$PKG" || fail "app not in front A1"
-sleep 14
-open "tab=home"; sleep 6; adb shell input swipe 540 1800 540 700 300 > /dev/null 2>&1 || true; sleep 2
-shot "a-home-before.png"; echo "A before"
+sleep 16; shot "a-count-before.png"; echo "A before"
 setclock "123122022026.00"
 open "tab=mushaf&page=448"; sleep 6; adb shell dumpsys window | grep -q "mCurrentFocus.*$PKG" || fail "app not in front A2"
-sleep 14
-open "tab=home"; sleep 6; adb shell input swipe 540 1800 540 700 300 > /dev/null 2>&1 || true; sleep 2
-shot "b-home-after.png"; echo "A after"
+sleep 16; shot "b-count-after.png"; echo "A after"
 
 # ---------- ب) وضع الصفحتين على بناء الإصلاح (٠٫٢٢٫٤٩-test) ----------
 adb uninstall "$PKG" > /dev/null 2>&1 || true
