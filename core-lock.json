@@ -1,6 +1,6 @@
 {
   "repo": "https://github.com/ahmed-el5hatib/sabil-app.git",
-  "commit": "d1f29e0d6face4a426bf6b344307316d0a7c1a32",
+  "commit": "7445e4cba3ba4736ffac9ca889e9b594535ea0c4",
   "files": {
     "src/renderer/src/components/DownloadTray.tsx": "ba29206c0f919b7217321d2c428b1e36804312c39526db86547db3dbe4cf62b2",
     "src/renderer/src/components/EmptyState.tsx": "8fffd748be489d312868f33fc8541c293b4d8c99cd79845295d0ea1e057861b1",
@@ -88,7 +88,7 @@
     "src/renderer/src/components/Landing.tsx": "5fa1a1f87d9c0bbb16e44ad0506b0c54d82fef37ca9a889ef9db3ddfe79d5f3a",
     "src/renderer/src/components/Library.tsx": "0a14a5beff441364ddb09e1843db28536c8c4558cef10e69d5bc1354e2f4d80c",
     "src/renderer/src/components/Logo.tsx": "826d19b5ad5c2135dab90814121e969edcfc9e0ec079d23c90fd140caf9c35b3",
-    "src/renderer/src/components/Mushaf.tsx": "c6f1eb26020fa8a3f475371e8ff60cae16841e816052e10eb1e3235ba8dd7948",
+    "src/renderer/src/components/Mushaf.tsx": "edb4f7146860338ea5b5cda5a9d9d7c1d64a7ae383771efef09254f5dbb486f5",
     "src/renderer/src/components/MyBooks.tsx": "cf7b1761583de5e8a41c2b9684fb6d675d1e8673a1aa6acde000a3bcbb226468",
     "src/renderer/src/components/Num.tsx": "07c14dd0676c4d33d7585654af665a10372964fd3ddca6a1b8474e6e108f017c",
     "src/renderer/src/components/Player.tsx": "cda1861b11e6d83d9f8d2466c4440b3603f0fe4ec883f3928d23318a84df0bf4",
