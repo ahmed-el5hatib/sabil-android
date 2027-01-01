@@ -545,3 +545,18 @@ Not tested: zoom (adb cannot pinch; the font-size control is behind the overflow
 launcher widget host). Parity unchanged at sabil-app 7445e4c.
 Process lesson: a device layout claim needs the device; a web build with a definite viewport height can pass a layout that
 the device fails. My earlier "structurally fixed" wording overstated the web evidence.
+
+## 1 Jan 10:38-10:45 — spread: the missing stylesheet, and a definite height that overshoots
+Root cause of the "fix" doing nothing: the wrapper div was committed (a6a86a3) but the CSS rule for .mushaf-spread-page
+existed in no source file - it was in the built bundle but not in any .css in either repo. A fresh build therefore had the
+div and no styles.
+Branch sabil-app fix/spread-height d1f29e0 (wrapper re-applied on current main) + mobile.css in sabil-android
+test/spread-height 33dba37:
+  .mushaf-spread { position: absolute; inset: 0 }        /* definite height from the stage box */
+  .mushaf-spread-page { flex: 1 1 0; min-width: 0; min-height: 0; display: flex; align-items: stretch;
+                        justify-content: center; height: 100% }
+Device run 53114669917 at 2340x1080, page 446, two-page mode: the pages now take the full stage height instead of a fifth
+of the screen (height-spread-446.png vs base-spread-446.png) - the definite-height hypothesis was right about the cause -
+but each page is wider than half the stage, so both overflow and the text is clipped behind the bars. Not fixed.
+Next step identified, not applied: size the page by the height it now has while keeping the print aspect
+(.mushaf-spread-page > .qcf-page { height: 100%; width: auto; aspect-ratio: 1 / 2 }).
