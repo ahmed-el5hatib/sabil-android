@@ -1482,3 +1482,23 @@ body,
 .font-prefetch-bar.done {
   opacity: 0;
 }
+
+/* ------------------------------------------------------------------ صفحتين */
+/* الغلاف لازم ياخد ارتفاع حقيقي من الـstage. على الجهاز (١ يناير ٢٠٢٧) وضع
+   الصفحتين طلّع كل صفحة بخُمس ارتفاع الشاشة وهوامش كبيرة: height:100% جوه
+   flex column مش بيحل لارتفاع محدد، فالصفحة بترجع لمقاسها الجوهري. الحل: الغلاف
+   يتمركز على مساحة الـstage بـinset:0، فالسلسلة كلها بتاخد ارتفاع محدد. */
+.mushaf-spread {
+  position: absolute;
+  inset: 0;
+}
+
+.mushaf-spread-page {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  height: 100%;
+}
