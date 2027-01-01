@@ -31,8 +31,8 @@ if [ -n "$SOCK" ]; then
   WS=$(python3 -c "import json,sys;d=json.load(open('04-targets.json'));print(next((t['webSocketDebuggerUrl'] for t in d if t.get('type')=='page'),''))" 2>/dev/null)
   echo "ws=$WS" | tee -a 03-cdp.txt
   if [ -n "$WS" ]; then
-    node scripts/cdp-dump.mjs "$WS" scripts/layout-expr.js > 05-layout.json 2> 05-layout.err || fail "cdp evaluate"
-    cat 05-layout.json
+    node scripts/cdp-dump.mjs "$WS" scripts/layout-expr.js > 05-layout.txt 2> 05-layout-err.txt || fail "cdp evaluate"
+    cat 05-layout.txt
   else
     fail "no ws target"
   fi
