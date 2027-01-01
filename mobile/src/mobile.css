@@ -1498,25 +1498,24 @@ body,
   justify-content: center;
 }
 
-/* النسبة على الغلاف: ارتفاعه من المساحة (ارتفاع محدد)، وعرضه من نسبة الطبعة
-   نفسها ١٤٠٠:٢٠١٧ (نفس اللي الـcore بيعلنها لورقة المصحف)، وحد أقصى نص
-   المساحة. الصفحة جواه بتملاه، فبتاخد نفس النسبة. النسبة على .qcf-page نفسها
-   ما بتشتغلش: الستايل الأساسي بيدّيها width:100% و height:100%، والصراع
-   بيتحسم لصالحهم (اتجربت على الجهاز وما غيّرتش بكسل). */
+/* الغلاف نفسه block مش flex: الصندوق العادي بـheight:100% و width:auto
+   و aspect-ratio بيحسب العرض من الارتفاع (ده سلوك Blink للصناديق العادية).
+   جوه flex row القاعدة بتتجاهل: اتجربت ١ يناير على الجهاز، ١:٢ و ١٤٠٠:٢٠١٧
+   طلّعوا نفس الإطار بالظبط (٢٠٠×٣٥١) والمقاس جه من المحتوى مش من النسبة. */
 .mushaf-spread-page {
   flex: 0 0 auto;
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
+  display: block;
   height: 100%;
   width: auto;
-  aspect-ratio: 1400 / 2017;
   max-width: 50%;
   min-width: 0;
   min-height: 0;
 }
 
+/* نسبة الطبعة ١٤٠٠:٢٠١٧ على الصفحة نفسها، جوه غلاف عادي. */
 .mushaf-spread-page > .qcf-page {
-  width: 100%;
   height: 100%;
+  width: auto;
+  aspect-ratio: 1400 / 2017;
+  margin: 0 auto;
 }
