@@ -19,6 +19,7 @@ adb shell am force-stop "$PKG" > /dev/null 2>&1 || true
 sleep 0.5
 adb shell "am start -W -n $PKG/.MainActivity -e sabilQuery 'tab=mushaf&page=446&full=1'" > /dev/null 2>&1 || true
 sleep 10
+shot "00-single.png"
 adb shell input tap 760 320 > /dev/null 2>&1 || true
 sleep 8
 shot "a-spread.png"
