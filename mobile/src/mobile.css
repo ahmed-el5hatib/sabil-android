@@ -1485,34 +1485,36 @@ body,
 
 /* ------------------------------------------------------------------ صفحتين */
 /* مساحة العرض في ملء الشاشة عندها حشوة فوق (٩٢) وتحت (١٠٤) عشان المحتوى ما
-   ييجي تحت الشرائط. المشكلة إن ارتفاع الغلاف لو جه من height:100% جوه flex
-   column بيبقى غير محدد، فالسلسلة كلها بترجع لمقاس المحتوى (اتقاس ١ يناير:
-   الإطار ٠٫٥٧ في كل نسخة، ١:٢ و ١٤٠٠:٢٠١٧ و block، يعني النسبة ما اشتغلتش
-   أصلًا). الحل: الغلاف مطلق بـinset:0 — الارتفاع يبقى محدد — وبنفس حشوة
-   المساحة عشان يفضل بعيد عن الشرائط. */
+   ييجي تحت الشرائط. القياسات على الجهاز ١ يناير: الإطار طلع ٠٫٥٧ نسبة في كل
+   النسخ (١:٢، ١٤٠٠:٢٠١٧ على الغلاف، block جوه flex، وحتى مع inset:0 + حشوة)
+   — يعني aspect-ratio عمره ما اتحسب. السبب إن الغلاف كان دايمًا flex item،
+   وBlink مش بيستخدم النسبة في حساب flex base size هنا فالعرض بيرجع للمحتوى.
+   الحل: مفيش flex خالص — الغلاف مطلق بـinset:0 (ارتفاع محدد) وحشوة الشرائط،
+   والصفحتين inline-block فالنسبة بتحسب العرض من الارتفاع. */
 .mushaf-spread {
   position: absolute;
   inset: 0;
   box-sizing: border-box;
   padding-top: 92px;
   padding-bottom: calc(104px + env(safe-area-inset-bottom));
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  min-height: 0;
+  display: block;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 0;
 }
 
-/* النسبة على الغلاف: ارتفاعه محدد من فوق، وعرضه من نسبة الطبعة ١٤٠٠:٢٠١٧. */
 .mushaf-spread-page {
-  flex: 0 0 auto;
-  display: block;
+  display: inline-block;
+  vertical-align: top;
   height: 100%;
   width: auto;
   aspect-ratio: 1400 / 2017;
   max-width: 50%;
   min-width: 0;
-  min-height: 0;
+}
+
+.mushaf-spread-page + .mushaf-spread-page {
+  margin-inline-start: 10px;
 }
 
 .mushaf-spread-page > .qcf-page {
