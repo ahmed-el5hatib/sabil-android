@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# وضع الصفحة الواحدة على نفس البناء: «ورقى» عند (٨٥٣،٦٧) و«صفحتين» عند (٦٩١،٦٧)
-# في ٢٣٤٠×١٠٨٠. التطبيق بيرجع وضع الصفحتين من آخر جلسة، فبنضغط «ورقى» الأول.
+# وضع الصفحة الواحدة على نفس البناء: «صفحتين» عند (٦٩١،٦٧) هو زرار الوضع
+# (التطبيق بيرجع وضع آخر جلسة). الضغط عليه بيحوّل لوضع الصفحة الواحدة.
+# ملاحظة: «ورقى»/«أبيض» اللي جنبه زرار ورق/ثيم، مش الوضع (اتقفش ١ يناير).
 set -u
 PKG=app.sabil.mobile
 FAILED=""
@@ -19,10 +20,11 @@ adb shell am force-stop "$PKG" > /dev/null 2>&1 || true
 sleep 0.5
 adb shell "am start -W -n $PKG/.MainActivity -e sabilQuery 'tab=mushaf&page=446&full=1'" > /dev/null 2>&1 || true
 sleep 10
-adb shell input tap 853 67 > /dev/null 2>&1 || true   # ورقى = صفحة واحدة
-sleep 7; shot "a-single.png"
-adb shell input tap 691 67 > /dev/null 2>&1 || true   # صفحتين
-sleep 7; shot "b-spread.png"
+shot "00-asis.png"
+adb shell input tap 691 67 > /dev/null 2>&1 || true   # صفحتين/ورقى = زرار الوضع
+sleep 8; shot "a-single.png"
+adb shell input tap 691 67 > /dev/null 2>&1 || true
+sleep 8; shot "b-spread.png"
 echo -e "failures:$FAILED" | tee 99-failures.txt
 [ -z "$FAILED" ] && echo "all steps ran"
 exit 0
