@@ -1510,7 +1510,11 @@ body,
   min-height: 0;
 }
 
-/* المقاس جاي من JS، فبنمنع الـflex من تمديد الصفحة. */
+/* المقاس جاي من JS، فبنمنع الـflex من تمديد الصفحة. وmargin لازم !important
+   لأن QcfPage بيحط `margin: auto` كـinline style (عشان يوسّط الصفحة لما العرض
+   يبقى هو القيد)، وده بيسحب الصفحتين على طرفي الشاشة جوه flex — اتشاف على
+   الجهاز ١ يناير. التوسيط هنا بيجي من justify-content/align-items. */
 .mushaf-spread > .qcf-page {
   flex: 0 0 auto;
+  margin: 0 !important;
 }
