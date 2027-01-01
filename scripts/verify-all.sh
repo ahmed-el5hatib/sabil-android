@@ -54,7 +54,11 @@ adb shell dumpsys package "$PKG" | grep -E 'versionName' | head -1 | tee 05-vers
 adb shell wm size 2340x1080 > /dev/null 2>&1 || fail "wm size wide"
 adb shell settings put system accelerometer_rotation 0 > /dev/null 2>&1 || true
 sleep 2
-open "tab=mushaf&page=446"; sleep 9; shot "c-wide-single.png"
+open "tab=mushaf&page=446"; sleep 9
+# بناء الاختبار شايف إصدار أحدث، فبيقوم بسؤال تحديث بيغطي الشاشة: «بعدين» عند (١٧٢٠، ٨٤٣) في ٢٣٤٠×١٠٨٠
+adb shell input tap 1720 843 > /dev/null 2>&1 || true
+sleep 3
+shot "c-wide-single.png"
 adb shell input tap 760 320 > /dev/null 2>&1 || true
 sleep 7; shot "d-wide-spread.png"; echo "B spread 446"
 open "tab=mushaf&page=100"; sleep 9; shot "e-wide-100.png"
