@@ -38,31 +38,26 @@ sleep 2
 setclock "123121582026.00"
 open "tab=mushaf&page=447"; sleep 6; adb shell dumpsys window | grep -q "mCurrentFocus.*$PKG" || fail "app not in front A1"
 sleep 14
-adb shell input keyevent 4 > /dev/null 2>&1 || true
+# التطبيق بيرجع لوضع ملء الشاشة من آخر جلسة، والهيدر (فيه العدّاد) مش بيبان
+# فيه. «خروج» عند (٩٤٩،٦٧) بيطلّع من ملء الشاشة؛ زرار الرجوع بيخرج من التطبيق
+# للهوم سكرين (اتقفش ١ يناير: صورة الـafter طلعت لاونشر).
+adb shell input tap 949 67 > /dev/null 2>&1 || true
 sleep 3; shot "a-count-before.png"; echo "A before"
 setclock "123122022026.00"
 open "tab=mushaf&page=448"; sleep 6; adb shell dumpsys window | grep -q "mCurrentFocus.*$PKG" || fail "app not in front A2"
 sleep 14
-adb shell input keyevent 4 > /dev/null 2>&1 || true
+adb shell input tap 949 67 > /dev/null 2>&1 || true
 sleep 3; shot "b-count-after.png"; echo "A after"
+adb shell dumpsys window | grep -q "mCurrentFocus.*$PKG" || fail "app not in front A3"
 
-# ---------- ب) وضع الصفحتين على بناء الإصلاح (٠٫٢٢٫٤٩-test) ----------
-adb uninstall "$PKG" > /dev/null 2>&1 || true
-curl -sL -o /tmp/spread.apk "https://github.com/ahmed-el5hatib/sabil-android/releases/download/v0.22.49-test/Sabil-0.22.49-test.apk" || fail "download spread apk"
-adb install -r /tmp/spread.apk > 04-install-spread.txt 2>&1 || fail "install spread"
-adb shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS > /dev/null 2>&1 || true
-adb shell dumpsys package "$PKG" | grep -E 'versionName' | head -1 | tee 05-version-spread.txt
+# ---------- ب) وضع الصفحتين على نفس البناء ----------
 adb shell wm size 2340x1080 > /dev/null 2>&1 || fail "wm size wide"
 adb shell settings put system accelerometer_rotation 0 > /dev/null 2>&1 || true
 sleep 2
-open "tab=mushaf&page=446"; sleep 9
-# بناء الاختبار شايف إصدار أحدث، فبيقوم بسؤال تحديث بيغطي الشاشة: «بعدين» عند (١٧٢٠، ٨٤٣) في ٢٣٤٠×١٠٨٠
-adb shell input tap 1720 843 > /dev/null 2>&1 || true
-sleep 3
+open "tab=mushaf&page=446&full=1"; sleep 9
 shot "c-wide-single.png"
 adb shell input tap 760 320 > /dev/null 2>&1 || true
 sleep 7; shot "d-wide-spread.png"; echo "B spread 446"
-open "tab=mushaf&page=100"; sleep 9; shot "e-wide-100.png"
 echo -e "failures:$FAILED" | tee 99-failures.txt
 [ -z "$FAILED" ] && echo "all steps ran"
 exit 0
