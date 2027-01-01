@@ -530,3 +530,18 @@ Token: the classic PAT in /tmp/ghtoken expires 2027-01-21 23:07:32 UTC (scopes r
 A one-shot wake on 14 Jan 2027 rotates it through the cloud browser (his saved GitHub login + vault password for the
 confirmation step), verifies the new token, deletes the old, and reports both as account actions.
 Parity: sabil-app main unchanged since 7445e4c, so Android is at parity with desktop 0.49.74.
+
+## 1 Jan 10:21-10:37 — device checks: spread fix REFUTED on device, counter half-proven
+Spread: same window (wm 2340x1080, density 420, page 446, same two-page tap) on two builds.
+- 0.22.55 (no fix): two pages each about a fifth of the screen height, large side margins (base-spread-446.png).
+- 0.22.49-test (fix): identical layout and page size (spread-wide-device-446.png). The APK really carries the wrapper and
+  the rule mushaf-spread-page{flex:1 1 0; height:100%; min-height:0} - checked in its app.js - so the change is present and
+  has no effect on the device. The web render that looked full-height had a definite 937 px stage height; the device spread
+  container apparently does not, so height:100% resolves to auto. Hypothesis, not yet confirmed. Branch stays unmerged.
+Counter: c2-before.png shows the mushaf header at Cairo 23:58 as «صفحة ٤٤٧ من ٦٠٤ · قرأت اليوم ١ من ٤». The after-capture
+failed twice from my own scripting (full-screen mode hid the header; then a tap meant for «خروج» hit the menu button and the
+drawer covered it). Run 53113886970 in flight, wake set.
+Not tested: zoom (adb cannot pinch; the font-size control is behind the overflow menu) and the home-screen widget (needs a
+launcher widget host). Parity unchanged at sabil-app 7445e4c.
+Process lesson: a device layout claim needs the device; a web build with a definite viewport height can pass a layout that
+the device fails. My earlier "structurally fixed" wording overstated the web evidence.
