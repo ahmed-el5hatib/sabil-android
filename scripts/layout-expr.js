@@ -13,8 +13,8 @@
     overlay: one('.mushaf-full-overlay'),
     stage: one('.mushaf-full-stage'),
     spread: one('.mushaf-spread'),
-    pages: [...document.querySelectorAll('.mushaf-spread-page')].map(r),
-    qcf: [...document.querySelectorAll('.mushaf-spread-page > .qcf-page')].map(r),
-    frames: [...document.querySelectorAll('.mushaf-spread-page .qcf-frame')].map(r)
+    pages: [...document.querySelectorAll('.mushaf-spread > *')].map(r),
+    qcf: [...document.querySelectorAll('.mushaf-spread .qcf-page')].map(r),
+    frames: [...document.querySelectorAll('.mushaf-spread .qcf-frame')].map(r)
   })
 })()
