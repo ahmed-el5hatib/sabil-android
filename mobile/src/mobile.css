@@ -1482,3 +1482,39 @@ body,
 .font-prefetch-bar.done {
   opacity: 0;
 }
+
+/* ------------------------------------------------------------------ صفحتين */
+/* الصفحة بتحدد مقاسها بنفسها في JS: QcfPage (سطر ٣٥) `PAGE_RATIO = 1080/2160`
+   وبيحط width/height كـinline style من مقاس المضيف (parentElement). يعني أي
+   aspect-ratio في الـCSS على الصفحة أو على أي غلاف حواليها مالوش أي أثر —
+   ده اتقاس على الجهاز ١ يناير بالـCDP من جوه الـWebView: أربع نسخ CSS مختلفة
+   طلّعوا نفس بكسلات الصفحة بالظبط.
+
+   فالـCSS هنا بيعمل حاجتين بس:
+   ١) يدّي الغلاف ارتفاع محدد. من غير inset:0 الغلاف في flex column مالوش
+      ارتفاع محدد، فالمضيف بيرجع صفر والصفحة بتطلع بخُمس الشاشة (٢٦ ديسمبر).
+   ٢) يبعّد الصفحتين عن شرائط التحكم. الغلاف المطلق بيتحسب على صندوق الحشوة
+      فبيتجاهل حشوة .mushaf-full-stage.hud-open (٩٢/١٠٤)، فبنحط نفس الحشوة
+      على الغلاف نفسه. من غيرها الصفحة بتطلع ورا الشريط العلوي والپلاير. */
+.mushaf-spread {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  padding-top: 92px;
+  padding-bottom: calc(104px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* المقاس جاي من JS، فبنمنع الـflex من تمديد الصفحة. وmargin لازم !important
+   لأن QcfPage بيحط `margin: auto` كـinline style (عشان يوسّط الصفحة لما العرض
+   يبقى هو القيد)، وده بيسحب الصفحتين على طرفي الشاشة جوه flex — اتشاف على
+   الجهاز ١ يناير. التوسيط هنا بيجي من justify-content/align-items. */
+.mushaf-spread > .qcf-page {
+  flex: 0 0 auto;
+  margin: 0 !important;
+}
