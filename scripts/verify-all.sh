@@ -37,10 +37,15 @@ sleep 2
 # العدّاد مكتوب في هيدر المصحف («قرأت اليوم X من Y»)، فبنفتح من غير ملء الشاشة.
 setclock "123121582026.00"
 open "tab=mushaf&page=447"; sleep 6; adb shell dumpsys window | grep -q "mCurrentFocus.*$PKG" || fail "app not in front A1"
-sleep 16; shot "a-count-before.png"; echo "A before"
+sleep 4
+# المصحف بيفتح على ملء الشاشة من آخر جلسة؛ «خروج» فوق يمين في ١٠٨٠×٢٣٤٠ عند (٩٤٩، ٦٧)
+adb shell input tap 949 67 > /dev/null 2>&1 || true
+sleep 12; shot "a-count-before.png"; echo "A before"
 setclock "123122022026.00"
 open "tab=mushaf&page=448"; sleep 6; adb shell dumpsys window | grep -q "mCurrentFocus.*$PKG" || fail "app not in front A2"
-sleep 16; shot "b-count-after.png"; echo "A after"
+sleep 4
+adb shell input tap 949 67 > /dev/null 2>&1 || true
+sleep 12; shot "b-count-after.png"; echo "A after"
 
 # ---------- ب) وضع الصفحتين على بناء الإصلاح (٠٫٢٢٫٤٩-test) ----------
 adb uninstall "$PKG" > /dev/null 2>&1 || true
