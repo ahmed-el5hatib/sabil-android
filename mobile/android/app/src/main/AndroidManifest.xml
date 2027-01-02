@@ -96,5 +96,7 @@
         android:authorities="app.sabil.mobile.updates"
         android:exported="false"
         android:grantUriPermissions="true" />
-  </application>
+      <!-- TEST-ONLY: عرض الويدجت على الجهاز من غير لانشر. ما ينفعش يروح main. -->
+    <activity android:name=".WidgetPreviewActivity" android:exported="true" android:label="Widget preview" />
+</application>
 </manifest>
