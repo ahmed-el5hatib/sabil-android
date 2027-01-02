@@ -42,6 +42,14 @@ public class WidgetPreviewActivity extends Activity {
       widgetId = host.allocateAppWidgetId();
       boolean ok = mgr.bindAppWidgetIdIfAllowed(widgetId, cn);
       status.setText("bind=" + ok + " id=" + widgetId);
+      if (!ok) {
+        // مسار تاني: طلب تثبيت الويدجت على اللانشر من خلال حوار النظام.
+        android.app.PendingIntent cb = android.app.PendingIntent.getBroadcast(
+            this, 0, new android.content.Intent("app.sabil.PIN_RESULT"),
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+        boolean asked = mgr.requestPinAppWidget(cn, null, cb);
+        status.setText("bind=false id=" + widgetId + " pinRequested=" + asked);
+      }
       if (ok) {
         AppWidgetProviderInfo info = mgr.getAppWidgetInfo(widgetId);
         View v = host.createView(this, widgetId, info);
