@@ -560,3 +560,55 @@ of the screen (height-spread-446.png vs base-spread-446.png) - the definite-heig
 but each page is wider than half the stage, so both overflow and the text is clipped behind the bars. Not fixed.
 Next step identified, not applied: size the page by the height it now has while keeping the print aspect
 (.mushaf-spread-page > .qcf-page { height: 100%; width: auto; aspect-ratio: 1 / 2 }).
+
+## 1 Jan 10:45-11:13 — the spread's two real causes, and the counter's half-value
+Run 53115563642 (spread-probe.sh, test/spread-height): the APK really carries mushaf-spread-page{flex:1 1 0;
+height:100%;min-height:0} but NOT the aspect rule, so the earlier byte-identical frame was explained. Run 53115993054
+put the full rule in the bundle (aspect-ratio:1/2;width:auto;max-width:50%) and the screenshot came back
+BYTE-IDENTICAL to the previous one (f6845bd047a75b0e1d86e43268a07139). The rule reached the screen and did nothing.
+Two separate causes, both found on the device:
+1. flex:1 1 0 sizes the width as the flex main size, so aspect-ratio on a flex item has no say.
+2. position:absolute; inset:0 resolves against the stage's padding box, so the wrapper ignored the
+   .mushaf-full-stage.hud-open padding (92 top / 104 bottom) that exists to keep content clear of the bars. That is
+   why the pages were clipped behind the top bar and the player.
+Run 53117112604 (commit e505d06, mobile.css only): the spread became a normal flex item filling the stage content
+box, pages flex:0 0 auto with height:100% and the ratio on the wrapper. Device: two pages, both fully visible, ink
+top 298 vs bar bottom 125, ink bottom 803 vs player top 823, no overlap (md5 6e287a11336fa762f2928b40749da3ed).
+Counter: run 53117821033 (count-back.sh) - the before value was read at Cairo 23:58 on page 447: «صفحة ٤٤٧ من ٦٠٤ ·
+قرأت اليوم ١ من ٤». The after capture failed again: `adb shell input keyevent 4` leaves the app for the launcher, and
+a tap meant for «خروج» at (949,67) misses in full-screen mode (the button sits at ~(969,200) there).
+
+## 1 Jan 11:14-11:41 — ratio chase: four CSS variants, identical pixels, then CDP named the real cause
+Told to use the print ratio 1400/2017. Applied on the wrapper (c7f7aaf): run 53117878879 - frame 200x351, aspect
+0.570. Then display:block (d021677): run 53118474840 - frame 171x302, aspect 0.566. Then absolute inset:0 with the
+92/104 padding plus block (1d9691a): run 53118801895 - frame 200x351 at the SAME columns as the ratio run. Then no
+flex at all, inline-block pages (2d3abf2): run 53119130603 - identical again. Four mechanisms, one number.
+Stopped guessing and measured the real layout: enabled WebView debugging on the TEST branch only and read the layout
+over CDP from inside the page (scripts/layout-probe.sh, scripts/cdp-dump.mjs).
+QcfPage.tsx line 35: `const PAGE_RATIO = 1080 / 2160`, and lines 177-182 set width and height as INLINE styles from
+the host element's box. So no CSS aspect-ratio on the page or on any wrapper can change the page box: the JS has
+already decided it. The 1400:2017 in styles.css is a comment about the print images' pixel size, not the code.
+CDP numbers with the page filling the stage content box: vw 892, vh 364, dpr 2.625; stage 892.2x364.2 with padding
+92/104; page 84x168 (0.5); pages at x 357.1 and 451.1, 10px apart, y 92.1 to 260.1. Both pages exactly between the
+bars, nothing clipped. Raised the PAGE_RATIO question to main; told to leave PAGE_RATIO alone, since single-page mode
+already uses it and changing it would touch desktop, web, Android and every fitted font.
+One more device finding: QcfPage also sets `margin: auto` inline, which inside a flex container pulled the two pages
+to opposite edges (nowrapper-spread-446.png). Fixed with `margin: 0 !important` on the page.
+
+## 1 Jan 11:50-12:01 — 0.22.56 released: one Android file, no core change, no pin move
+The core wrapper turned out to be unnecessary, so nothing in sabil-app was touched and the pin stayed at 7445e4c.
+The whole fix is mobile/src/mobile.css: .mushaf-spread gets position:absolute; inset:0; box-sizing:border-box;
+padding 92/104 + safe-area; display:flex with centering and a 10px gap; and .mushaf-spread > .qcf-page gets
+flex:0 0 auto and margin:0!important.
+Release trap hit and fixed: the local merge failed on a corrupt object, so the first v0.22.56 tag landed on the OLD
+main (no fix) and started a release build. Cancelled run 53121781198, deleted the tag before anything published,
+fast-forwarded main to 25071d7 (fix + version bump), re-tagged on 25071d7. Published 0.22.56, author ahmed-el5hatib,
+asset Sabil-0.22.56.apk. The released APK was opened and its bundle checked for both rules.
+Device proof on the released APK (run 53121976964, apk_url = the release asset, versionName 0.22.56): page 84x168,
+x 357.1/451.1, y 92.1-260.1; spread screenshot md5 a7253e2f3a098f5380782eb639c27487 - byte-identical to the verified
+test build.
+Single-page mode (run 53122539264, same released APK): the mode button is «صفحتين», not «ورقى» («ورقى»/«أبيض» is the
+paper toggle; tapping it changed the paper to white and left the mode alone). With the mode toggled, single page
+renders one page whose box is 84.6 CSS wide - the same size as each spread page - and toggling back reproduces the
+exact verified spread md5. The change only matches .mushaf-spread* selectors, which single-page mode never renders.
+Still open: the after-midnight counter value, the home-screen widget, and zoom.
